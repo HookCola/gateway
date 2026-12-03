@@ -6,8 +6,8 @@
   <title>网络虚拟化与Linux网络管理资源导航</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <!-- Font Awesome Icons -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <!-- Font Awesome Icons (jsDelivr 加速) -->
+  <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -33,10 +33,8 @@
     }
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
-    
     body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
       background: linear-gradient(135deg, #dcfce7 0%, #e0f2fe 30%, #ede9fe 70%, #fae8ff 100%);
       background-attachment: fixed;
       min-height: 100vh;
@@ -283,7 +281,7 @@
     <!-- Category Tabs -->
     <div class="animate-enter delay-2 flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
       <button class="category-btn active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-cyan-600 to-purple-600 text-white shadow-sm shadow-purple-500/20 active:scale-95" data-category="all">
-        全部 (7)
+        全部 (9)
       </button>
       <button class="category-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-800/50 active:scale-95 transition-all" data-category="doc">
         <i class="fa-solid fa-book-open mr-1 text-cyan-500"></i>在线文档
@@ -509,6 +507,68 @@
           <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="https://hookcola.github.io/gateway/image_compressor.html" rel="noopener noreferrer" target="_blank">
             <span>立即使用</span>
             <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </a>
+        </div>
+      </article>
+
+      <!-- 8. eNSP 3天零基础速成备考手册 (在线版) -->
+      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-sky-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 transition-all duration-300 flex flex-col justify-between" data-category="doc" data-keywords="eNSP 3天零基础速成备考手册 华为 备考 手册 教程 在线文档 速成 数通 网络实验 huawei">
+        <div class="spotlight-overlay"></div>
+        <div class="relative z-10">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 text-white flex items-center justify-center text-lg shadow-sm shadow-sky-500/20 group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200/50 dark:border-sky-800/50">
+              在线备考手册
+            </span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+            eNSP 3天零基础速成备考手册
+          </h3>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            华为 eNSP 零基础速成交互式备考手册，支持章节检索与进度追踪
+          </p>
+        </div>
+        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400 flex items-center gap-1">
+            <i class="fa-solid fa-bolt text-sky-500 text-[10px]"></i> 纯本地秒开
+          </span>
+          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="./ensp_guide.html" rel="noopener noreferrer" target="_blank">
+            <span>打开手册</span>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </a>
+        </div>
+      </article>
+
+      <!-- 9. eNSP 3天零基础速成备考手册 (Word) -->
+      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-teal-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-teal-500/10 transition-all duration-300 flex flex-col justify-between" data-category="download" data-keywords="eNSP 3天零基础速成备考手册 word docx 123 蓝奏云 网盘 下载 备考 华为">
+        <div class="spotlight-overlay"></div>
+        <div class="relative z-10">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-600 text-white flex items-center justify-center text-lg shadow-sm shadow-teal-500/20 group-hover:scale-105 transition-transform">
+              <i class="fa-regular fa-file-word"></i>
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/50 dark:border-teal-800/50">
+              Word 手册
+            </span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+            eNSP 备考手册 (Word)
+          </h3>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            eNSP 3天零基础速成备考手册完整版（蓝奏云盘）
+          </p>
+        </div>
+        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+          <button class="copy-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-all active:scale-95" onclick="copyPassword('123', 'eNSP备考手册', this)" title="点击复制提取码">
+            <i class="copy-icon fa-solid fa-key text-amber-500 text-[10px]"></i>
+            <span>密码: <strong class="font-mono text-teal-600 dark:text-teal-400">123</strong></span>
+            <i class="copy-tail-icon fa-regular fa-copy text-[10px] text-slate-400 ml-0.5"></i>
+          </button>
+          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 active:scale-95 shadow-sm transition-all" href="https://wwbxt.lanzoul.com/izJb84ick17i" rel="noopener noreferrer" target="_blank">
+            <span>下载</span>
+            <i class="fa-solid fa-download text-[10px]"></i>
           </a>
         </div>
       </article>

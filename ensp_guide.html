@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>
+try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem("color-scheme")??"light dark";}catch(e){}
+</script>
+<title>华为 eNSP 3天零基础速成备考手册（全量百科版）</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f7fb, #0f172a);
+  --surface: light-dark(#ffffff, #1e293b);
+  --surface-2: light-dark(#f1f5f9, #0b1220);
+  --text: light-dark(#1e293b, #e2e8f0);
+  --muted: light-dark(#475569, #94a3b8);
+  --border: light-dark(#cbd5e1, #334155);
+  --primary: light-dark(#2563eb, #60a5fa);
+  --primary-soft: light-dark(#dbeafe, #1e3a8a);
+  --ok: light-dark(#15803d, #4ade80);
+  --ok-bg: light-dark(#dcfce7, #14532d);
+  --bad: light-dark(#b91c1c, #f87171);
+  --bad-bg: light-dark(#fee2e2, #7f1d1d);
+  --code-bg: #0f172a;
+  --code-fg: #e2e8f0;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.65;
+}
+.layout { display: grid; grid-template-columns: 275px 1fr; min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px;
+}
+.brand { font-size: 1.12rem; font-weight: 800; color: var(--primary); }
+.subbrand { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+.search-box {
+  width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-size: 0.88rem; margin-bottom: 10px;
+}
+.progress-wrap { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; font-size: 0.82rem; }
+.progress-bar { height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+.progress-fill { height: 100%; width: 0%; background: var(--ok); transition: width 0.25s; }
+.filter-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
+.pill-btn {
+  padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--text); cursor: pointer; font-size: 0.8rem; font-weight: 600;
+}
+.pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.nav-links { display: flex; flex-direction: column; gap: 4px; }
+.nav-links a {
+  text-decoration: none; color: var(--text); padding: 5px 8px; border-radius: 6px; font-size: 0.85rem;
+}
+.nav-links a:hover { background: var(--primary-soft); color: var(--primary); }
+.nav-sub { padding-left: 10px; border-left: 2px solid var(--border); margin: 4px 0 6px 6px; display: flex; flex-direction: column; gap: 3px; }
+.nav-sub a { font-size: 0.78rem; color: var(--muted); }
+.tool-btn {
+  margin-top: 8px; width: 100%; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.82rem; font-weight: 600;
+}
+.tool-btn.active { background: #f59e0b; color: #111827; border-color: #d97706; }
+
+.main { padding: 26px 32px; max-width: 1100px; width: 100%; margin: 0 auto; }
+.hero {
+  background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff;
+  padding: 24px 28px; border-radius: 14px; margin-bottom: 22px;
+}
+.hero h1 { margin: 0 0 8px; font-size: 1.65rem; }
+.hero p { margin: 0; opacity: 0.95; font-size: 0.95rem; }
+h2 { margin: 32px 0 14px; font-size: 1.32rem; border-left: 4px solid var(--primary); padding-left: 10px; }
+h3 { margin: 0 0 10px; font-size: 1.08rem; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px 20px; margin-bottom: 16px;
+}
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.plan-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.plan-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.plan-badge { background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 0.8rem; padding: 3px 10px; border-radius: 99px; }
+.chk-label { font-size: 0.8rem; color: var(--muted); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+.plan-card h4 { margin: 4px 0 8px; font-size: 0.98rem; }
+.plan-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+.ch-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.day-tag { font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); }
+.intuition-box {
+  background: var(--surface-2); border-left: 4px solid #10b981; padding: 10px 14px;
+  border-radius: 8px; margin: 10px 0 14px; font-size: 0.92rem;
+}
+.ws-box { background: var(--surface-2); padding: 12px 14px; border-radius: 8px; margin-bottom: 10px; }
+.ws-box h4 { margin: 0 0 6px; }
+.ws-box p { margin: 0; font-size: 0.92rem; }
+
+.table-wrapper {
+  overflow: auto; max-inline-size: 100%; max-block-size: min(500px, 72vh);
+  container-type: inline-size; border: 1px solid var(--border); border-radius: 8px;
+}
+.resp-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; }
+.resp-table th, .resp-table td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.resp-table thead { position: sticky; inset-block-start: 0; z-index: 2; }
+.resp-table thead th { background: var(--surface-2); font-weight: 700; }
+.resp-table tbody th { background: var(--surface); font-weight: 700; color: var(--primary); }
+
+.cmd-item { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+.cmd-item:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+.cmd-head, .tpl-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cmd-syntax { font-family: Consolas, monospace; font-size: 0.96rem; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 3px 8px; border-radius: 6px; }
+.cmd-meaning, .cmd-param { margin: 5px 0; font-size: 0.91rem; }
+.copy-btn {
+  padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 0.8rem; font-weight: 600;
+}
+.copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+pre {
+  background: var(--code-bg); color: var(--code-fg); padding: 12px 14px; border-radius: 8px;
+  overflow-x: auto; font-family: Consolas, "Courier New", monospace; font-size: 0.86rem; margin: 8px 0 0;
+}
+.topo-box { background: #1e293b; border: 1px dashed #64748b; color: #93c5fd; }
+.adv-details { margin-top: 14px; border: 1px dashed var(--border); border-radius: 8px; padding: 10px 12px; background: var(--surface-2); }
+.adv-details summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: var(--primary); }
+.adv-details[open] summary { margin-bottom: 10px; }
+
+/* 背诵遮罩模式 */
+body.recite-mode .recitable {
+  filter: blur(5px); transition: filter 0.15s; cursor: pointer; user-select: none;
+}
+body.recite-mode .recitable:hover,
+body.recite-mode .recitable.revealed {
+  filter: none; user-select: text;
+}
+
+.err-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid #f59e0b; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+.err-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 6px; }
+.quiz-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 12px; }
+.quiz-q { font-weight: 700; margin: 0 0 10px; font-size: 0.95rem; }
+.quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.quiz-opt {
+  text-align: left; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); cursor: pointer; font-size: 0.88rem;
+}
+.quiz-opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.quiz-opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.quiz-exp { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: var(--surface-2); font-size: 0.88rem; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+
+@media (max-width: 880px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .main { padding: 16px 12px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">eNSP 3天速成备考手册</div>
+    <div class="subbrand">全设备 + 9章全命令 + 9套模板 + 20题</div>
+    <input type="search" id="searchInput" class="search-box" placeholder="搜命令/设备/报错 (如 bgp, 40)..." aria-label="全局搜索">
+    <div class="progress-wrap">
+      <div>复习打卡进度：<strong id="progText">0 / 3 天</strong></div>
+      <div class="progress-bar"><div id="progFill" class="progress-fill"></div></div>
+    </div>
+    <div class="filter-row" role="group" aria-label="按备考天数筛选">
+      <button type="button" class="pill-btn active" data-filter="all">全部内容</button>
+      <button type="button" class="pill-btn" data-filter="day1">Day 1 基础</button>
+      <button type="button" class="pill-btn" data-filter="day2">Day 2 路由VLAN</button>
+      <button type="button" class="pill-btn" data-filter="day3">Day 3 服务安全</button>
+    </div>
+    <nav class="nav-links">
+      <a href="#sec-plan">📅 3天冲刺计划</a>
+      <a href="#sec-op">🖱️ 界面操作与7种连线</a>
+      <a href="#sec-dev">🖥️ 全设备图鉴（40款全收录）</a>
+      <a href="#sec-vrp">⌨️ VRP 认路与报错翻译</a>
+      <a href="#sec-ws">🦈 Wireshark 抓包看图指南</a>
+      <a href="#sec-cmd">📖 9章命令全典（双轨制）</a>
+      <div class="nav-sub"><a href="#ch1">第 1 章 · 系统基础、视图切换与</a><a href="#ch2">第 2 章 · 接口配置、子接口与广</a><a href="#ch3">第 3 章 · 二层核心 —— VL</a><a href="#ch4">第 4 章 · 二层防环（STP/R</a><a href="#ch5">第 5 章 · 路由全家族（静态路由</a><a href="#ch6">第 6 章 · 网关冗余与高可靠性（</a><a href="#ch7">第 7 章 · 网络服务与安全控制（</a><a href="#ch8">第 8 章 · 防火墙 USG600</a><a href="#ch9">第 9 章 · 无线局域网 WLAN</a></div>
+      <a href="#sec-tpl">🧩 9套考场万能模板</a>
+      <a href="#sec-err">🚑 10大失误与报错急救包</a>
+      <a href="#sec-quiz">📝 20道考前模拟自测题</a>
+    </nav>
+    <button type="button" id="reciteToggle" class="tool-btn">🙈 开启背诵遮罩（考前默写）</button>
+    <button type="button" id="themeToggle" class="tool-btn">🌓 切换亮/暗阅读模式</button>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <h1>华为 eNSP 3天零基础速成备考手册（全量百科版）</h1>
+      <p>100% 对齐 eNSP 全部设备与 7 种连线，覆盖基础/二层/路由(静态·RIP·OSPF·IS-IS·BGP)/VRRP/DHCP/ACL/NAT/防火墙/无线全套命令。双击浏览器即开，支持按天筛选与背诵遮罩！</p>
+    </header>
+
+    <h2 id="sec-plan">📅 一、3天极限冲刺计划（勾选即可保存打卡）</h2>
+    <div class="plan-grid">
+    <div class="plan-card" data-day="day1">
+      <div class="plan-top">
+        <span class="plan-badge">Day 1 · 打通基础（约 2~3 小时）</span>
+        <label class="chk-label"><input type="checkbox" class="day-chk" data-chk="day1"> 已完成打卡</label>
+      </div>
+      <h4>环境不报错 + 认全设备与连线 + 会敲 VRP 命令行</h4>
+      <p>1. 核对软件配套版本（VirtualBox 5.2.x + WinPcap 4.1.3），遇到 40/41/42 直接看急救包；<br>2. 对照设备图鉴记住考试主力设备（AR2220、S3700、S5700、PC、Server）及 7 种连线；<br>3. 彻底分清 VRP 四大视图（用户/系统/接口/协议），背熟 Tab、?、undo、Ctrl+Z、save；<br>4. 完成第 1~2 章基础与接口 IP 练习，能用 dis ip int b 看懂 UP/DOWN。</p>
+    </div>
+    <div class="plan-card" data-day="day2">
+      <div class="plan-top">
+        <span class="plan-badge">Day 2 · 拿下大题（约 3~4 小时）</span>
+        <label class="chk-label"><input type="checkbox" class="day-chk" data-chk="day2"> 已完成打卡</label>
+      </div>
+      <h4>VLAN + 二层防环 + 静态/RIP/OSPF（占实验 70% 分数）</h4>
+      <p>1. 吃透 Access / Trunk / Hybrid 三种端口区别与配置（第 3 章）；<br>2. 了解 STP/RSTP/MSTP 防环与 Eth-Trunk 链路聚合（第 4 章）；<br>3. 动手敲通【单臂路由】和【三层交换机 Vlanif】两种跨 VLAN 互通模板；<br>4. 掌握【静态路由】【RIPv2】【OSPF 动态路由】，重点练熟反掩码计算（第 5 章）。</p>
+    </div>
+    <div class="plan-card" data-day="day3">
+      <div class="plan-top">
+        <span class="plan-badge">Day 3 · 收割满分（约 2~3 小时）</span>
+        <label class="chk-label"><input type="checkbox" class="day-chk" data-chk="day3"> 已完成打卡</label>
+      </div>
+      <h4>VRRP / DHCP / ACL / NAT / 防火墙 / 无线 + 刷题</h4>
+      <p>1. 掌握 DHCP 三种模式、ACL 规则顺序、NAT Easy-IP 与 NAT Server（第 6~7 章）；<br>2. 按考纲选看：防火墙 USG6000V 安全区域/策略（第 8 章）或无线 AC+AP 上线（第 9 章）；<br>3. 学会用 Wireshark 抓包看懂 ARP/ICMP/DHCP/OSPF 报文；<br>4. 开启网页【背诵遮罩】模式过一遍核心命令，刷完 20 道模拟题！</p>
+    </div></div>
+
+    <h2 id="sec-op">🖱️ 二、界面操作流程与 7 种连线全解</h2>
+    <section class="card day-block" data-day="day1">
+      <h3>2.1 保姆级操作 5 步走</h3>
+      <ul>
+        <li><strong>环境要求</strong>：eNSP V100R003C00SPC100 + VirtualBox 5.2.x + WinPcap 4.1.3 + Wireshark。</li>
+        <li><strong>拖设备 & 显示接口号</strong>：左边拖出设备连好线后，务必点顶部工具栏 <strong>“显示所有接口名称”</strong>，避免接错口。</li>
+        <li><strong>开机看绿灯</strong>：框选设备 → 点顶部绿色三角启动 → 等设备上方指示灯变<strong>绿</strong>，双击打开 CLI 黑框。</li>
+        <li><strong>Cloud 桥接真机</strong>：拖出 Cloud → 双击添加网卡（如 VirtualBox Host-Only）→ 添加端口映射即可让真机访问模拟设备。</li>
+        <li><strong>交卷保存双保险</strong>：① 先在每台设备 <code>&lt;Huawei&gt;</code> 下敲 <code>save</code> 回车输 <code>y</code>；② 再点 eNSP 顶部保存图标。</li>
+      </ul>
+      <h3>2.2 左侧栏 7 种设备连线怎么选</h3>
+      <div tabindex="0" role="region" aria-label="7种设备连线对照表" class="table-wrapper">
+        <table class="resp-table">
+          <thead><tr><th>连线名称</th><th>物理含义</th><th>什么时候用它</th></tr></thead>
+          <tbody><tr><th>Auto（闪电图标）</th><td>自动选择接口连接</td><td>最省心！软件会自动挑两端合适的接口连上，新手 90% 情况直接用它。</td></tr><tr><th>Copper（黑实线）</th><td>以太网双绞线（网线）</td><td>连接路由器/交换机/防火墙/PC 的 Ethernet 或 GigabitEthernet 电口。</td></tr><tr><th>Serial（黑斜线）</th><td>串口线（广域网）</td><td>连接路由器 Serial 串口（如 S1/0/0），做 PPP/HDLC/帧中继实验时必用。</td></tr><tr><th>POS（橙实线）</th><td>POS 广域网光口线</td><td>用于高端路由器（如 NE40E/AR3260 插 POS 板卡）高速广域网互联，课程极少用。</td></tr><tr><th>E1（红实线）</th><td>E1 语音/数字中继线</td><td>连接 E1 接口卡（2.048Mbps 专线模拟），常规课程不考。</td></tr><tr><th>ATM（红虚线）</th><td>ATM 异步传输线</td><td>连接 ATM 板卡，老式广域网技术，现已淘汰。</td></tr><tr><th>CTL（绿弧线）</th><td>控制线</td><td>用于特定设备控制连接（如早期无线或特殊集群控制口），常规实验不用。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <h2 id="sec-dev">🖥️ 三、eNSP 全设备百科图鉴（对齐软件全部 40 款设备）</h2>
+    
+        <section class="card searchable-block" data-day="day1" data-search="一、路由器（Router）—— 10 款全收录（三层设备，负责跨网段指路与出口 NAT）">
+          <h3 id="dev-cap-0">一、路由器（Router）—— 10 款全收录（三层设备，负责跨网段指路与出口 NAT）</h3>
+          <div tabindex="0" role="region" aria-labelledby="dev-cap-0" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>eNSP 型号</th><th>定位与特点</th><th>是否需额外镜像</th><th>新手 / 考试选型建议</th></tr></thead>
+              <tbody><tr><th>AR201</th><td>入门级小型企业路由器，接口极少</td><td>不需要</td><td>一般不用，接口不够连复杂拓扑。</td></tr><tr><th>AR1220</th><td>入门级企业路由器，带基本千兆口</td><td>不需要</td><td>简单两台路由器互通实验可用。</td></tr><tr><th>AR2220</th><td>【最推荐主力路由器】支持完整 VRP 特性，接口数量适中</td><td>不需要</td><td>期末考试、HCIA 实验 95% 场景首选！</td></tr><tr><th>AR2240</th><td>中高端多槽位路由器，可扩展 Serial/E1 等板卡</td><td>不需要</td><td>题目要求用 Serial 串口线配 PPP/HDLC 时选用。</td></tr><tr><th>AR3260</th><td>高性能企业汇聚路由器，扩展槽位更多</td><td>不需要</td><td>大型多分支广域网实验可选用。</td></tr><tr><th>Router（通用）</th><td>最轻量级基础模拟器，秒开，省内存</td><td>不需要</td><td>仅做最基础的静态路由/RIP/OSPF 时可用，部分高级命令缺失。</td></tr><tr><th>NE40E</th><td>运营商级核心路由器（支持 MPLS VPN、SRv6 等）</td><td>需要导入镜像</td><td>占内存大，大学课程不考，HCIE/运营商方向才用。</td></tr><tr><th>NE5000E</th><td>运营商骨干集群核心路由器</td><td>需要导入镜像</td><td>占内存极大，常规实验与考试完全不用。</td></tr><tr><th>NE9000</th><td>超大型骨干路由器</td><td>需要导入镜像</td><td>常规实验与考试完全不用。</td></tr><tr><th>CX</th><td>第三方集成设备接口模型（用于对接外部设备）</td><td>视集成对象而定</td><td>常规教学与期末考试不考。</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card searchable-block" data-day="day1" data-search="二、交换机（Switch）—— 4 款全收录（二层隔离广播域 / 三层高速转发）">
+          <h3 id="dev-cap-1">二、交换机（Switch）—— 4 款全收录（二层隔离广播域 / 三层高速转发）</h3>
+          <div tabindex="0" role="region" aria-labelledby="dev-cap-1" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>eNSP 型号</th><th>定位与特点</th><th>是否需额外镜像</th><th>新手 / 考试选型建议</th></tr></thead>
+              <tbody><tr><th>S5700（S5700-28C-HI）</th><td>【最推荐主力三层交换机】24个千兆口+管理/Console口，支持三层路由</td><td>不需要</td><td>核心/汇聚层首选！可配 Vlanif 网关、OSPF、DHCP、VRRP、STP。</td></tr><tr><th>S3700</th><td>经典【二层】接入交换机，不能配业务 Vlanif 路由</td><td>不需要</td><td>接入层专用：练 VLAN 划分、Access/Trunk/Hybrid、STP、Eth-Trunk。</td></tr><tr><th>CE6800</th><td>数据中心盒式交换机（万兆接入，支持 VXLAN/EVPN）</td><td>需要导入镜像</td><td>占内存大，云计算/数据中心方向实验用，普通课程不考。</td></tr><tr><th>CE12800</th><td>数据中心框式核心交换机</td><td>需要导入镜像</td><td>占内存约 2GB/台，普通课程不考。</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card searchable-block" data-day="day1" data-search="三、无线局域网（WLAN）—— 15 款全收录（AC 控制器 + 各型 AP）">
+          <h3 id="dev-cap-2">三、无线局域网（WLAN）—— 15 款全收录（AC 控制器 + 各型 AP）</h3>
+          <div tabindex="0" role="region" aria-labelledby="dev-cap-2" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>eNSP 型号</th><th>定位与特点</th><th>是否需额外镜像</th><th>新手 / 考试选型建议</th></tr></thead>
+              <tbody><tr><th>AC6005（AC6005-8）</th><td>【推荐主力无线控制器】6个千兆电口+2个Combo口，管理瘦 AP</td><td>不需要</td><td>无线实验首选 AC！通过 CAPWAP 隧道给 AP 下发 Wi-Fi 配置。</td></tr><tr><th>AC6605</th><td>大容量企业级无线控制器</td><td>不需要</td><td>与 AC6005 配置命令几乎一致，大型无线拓扑可用。</td></tr><tr><th>AP2050 / AP3030 / AP4030 / AP4050 / AP5030 / AP6050</th><td>常规室内吸顶/面板瘦接入点（Fit AP）</td><td>不需要</td><td>做 AC+AP 实验时任选 AP6050 或 AP4050 即可，命令行完全通用！</td></tr><tr><th>AP7030 / AP7050 / AP8030 / AP8130 / AP9131</th><td>高密/室外/轨道交通等专用瘦 AP</td><td>不需要</td><td>图标和射频规格不同，eNSP 里基础配置命令与 AP6050 一致。</td></tr><tr><th>AD9430</th><td>敏捷分布式中心 AP（需配合远端单元 R250D）</td><td>不需要</td><td>特殊分布式无线架构演示用，期末基本不考。</td></tr><tr><th>R250D</th><td>敏捷分布式远端接入单元（RU）</td><td>不需要</td><td>配合 AD9430 使用，常规实验不用。</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card searchable-block" data-day="day1" data-search="四、防火墙（Firewall）—— 2 款全收录">
+          <h3 id="dev-cap-3">四、防火墙（Firewall）—— 2 款全收录</h3>
+          <div tabindex="0" role="region" aria-labelledby="dev-cap-3" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>eNSP 型号</th><th>定位与特点</th><th>是否需额外镜像</th><th>新手 / 考试选型建议</th></tr></thead>
+              <tbody><tr><th>USG6000V</th><td>【主力下一代防火墙】默认阻断所有跨区域流量</td><td>需要导入镜像</td><td>安全实验必用！默认账密 admin / Admin@123（首次登录强制改密）。</td></tr><tr><th>USG5500</th><td>早期保留型号（官方标注：只做保留，不再维护）</td><td>不需要（旧版内置）</td><td>仅老旧实验指导书里会出现，新实验统一用 USG6000V。</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card searchable-block" data-day="day1" data-search="五、终端（End Devices）—— 6 款全收录">
+          <h3 id="dev-cap-4">五、终端（End Devices）—— 6 款全收录</h3>
+          <div tabindex="0" role="region" aria-labelledby="dev-cap-4" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>eNSP 型号</th><th>定位与特点</th><th>常见考法与用途</th><th>新手必踩提醒</th></tr></thead>
+              <tbody><tr><th>PC</th><td>普通台式电脑（1个以太网口）</td><td>配静态 IP/掩码/网关，或选 DHCP；命令行用 ping / tracert / ipconfig。</td><td>改完 IP 必须点右下角【应用】！</td></tr><tr><th>MCS</th><td>组播源（Multicast Server）</td><td>向网络发送组播视频流（配合组播实验）。</td><td>普通单播实验不用它。</td></tr><tr><th>Client</th><td>模拟客户端</td><td>图形化界面模拟浏览器访问 HTTP 网页，或当 FTP 客户端传文件。</td><td>测试 Server 业务时用。</td></tr><tr><th>Server</th><td>模拟服务器</td><td>可一键启动 HTTP / FTP / DNS 服务，常放拓扑最右侧模拟“外网网站”。</td><td>做 NAT/ACL 禁止访问服务器必用！</td></tr><tr><th>STA</th><td>无线终端（笔记本电脑）</td><td>搜索并连接 AP 放出的 Wi-Fi SSID，测试无线获取 IP 与 Ping。</td><td>WLAN 无线实验专用。</td></tr><tr><th>Cellphone</th><td>无线手机终端</td><td>功能与 STA 类似，模拟手机连 Wi-Fi。</td><td>WLAN 无线实验专用。</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card searchable-block" data-day="day1" data-search="六、其它设备（Other）—— 3 款全收录">
+          <h3 id="dev-cap-5">六、其它设备（Other）—— 3 款全收录</h3>
+          <div tabindex="0" role="region" aria-labelledby="dev-cap-5" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>eNSP 型号</th><th>定位与特点</th><th>常见考法与用途</th><th>备注</th></tr></thead>
+              <tbody><tr><th>Cloud（云朵）</th><td>桥接真实物理机网卡 / VirtualBox 虚拟网卡</td><td>将 eNSP 内部拓扑与你真实 Windows 电脑打通（如真机浏览器登防火墙 Web 后台）。</td><td>需在 Cloud 里绑定网卡并做端口映射。</td></tr><tr><th>FRSW</th><td>帧中继交换机（Frame Relay Switch）</td><td>模拟老式广域网帧中继虚电路交换。</td><td>老教材内容，现已基本淘汰。</td></tr><tr><th>HUB（集线器）</th><td>物理层设备，无配置界面，收到数据全口泛洪</td><td>仅用于老师演示“冲突域”或与交换机抓包对比（所有口都能抓到包）。</td><td>注意：eNSP 把它归在【其它设备】里！</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+    <h2 id="sec-vrp">⌨️ 四、VRP 命令行“认路指南”与常见英文报错翻译</h2>
+    <section class="card day-block" data-day="day1">
+      <h3>4.1 四大视图（先看括号再敲命令）</h3>
+      <div tabindex="0" role="region" aria-label="VRP四大视图表" class="table-wrapper">
+        <table class="resp-table">
+          <thead><tr><th>视图名称</th><th>提示符</th><th>主要用途</th><th>进入 / 退出方法</th></tr></thead>
+          <tbody><tr><th>用户视图</th><td><code>&lt;Huawei&gt;</code></td><td>查看运行状态(display)、测连通(ping/tracert)、保存(save)、重启(reboot)</td><td>开机默认进入；任何视图按 Ctrl+Z 或输入 return 一键退回</td></tr><tr><th>系统视图</th><td><code>[Huawei]</code></td><td>修改设备名(sysname)、建VLAN、开DHCP/OSPF/ACL、写静态路由</td><td>在用户视图输入 system-view（简写 sys）进入</td></tr><tr><th>接口视图</th><td><code>[Huawei-GigabitEthernet0/0/0]</code></td><td>配IP地址、开关接口、配Access/Trunk/Hybrid、调用NAT/ACL</td><td>在系统视图输入 int g0/0/0 进入；输入 quit（简写 q）退回上一级</td></tr><tr><th>协议/功能视图</th><td><code>[Huawei-ospf-1] / [Huawei-acl-adv-3000]</code></td><td>配置具体的路由协议网段、ACL 规则、地址池等</td><td>在系统视图输入对应功能命令（如 ospf 1、acl 3000）进入</td></tr></tbody>
+        </table>
+      </div>
+      <h3 style="margin-top:16px;">4.2 敲命令常见英文报错翻译</h3>
+      <div tabindex="0" role="region" aria-label="VRP常见报错表" class="table-wrapper">
+        <table class="resp-table">
+          <thead><tr><th>黑框报错英文</th><th>大白话原因</th><th>怎么解决</th></tr></thead>
+          <tbody><tr><th><code>Error: Unrecognized command found at &#x27;^&#x27; position.</code></th><td>命令拼写错了，或者【当前所在的视图不对】！</td><td>例如在 &lt;用户视图&gt; 敲了 sysname，或者在 [系统视图] 敲了 ip address。先看括号再敲！</td></tr><tr><th><code>Error: Incomplete command found at &#x27;^&#x27; position.</code></th><td>命令没敲完整，后面还缺参数。</td><td>在末尾打一个空格加 ?（如 ip address ?），系统会提示后面缺什么。</td></tr><tr><th><code>Error: Wrong parameter found at &#x27;^&#x27; position.</code></th><td>参数格式或数值范围写错了。</td><td>比如把掩码写成了 255.255.255.256，或 VLAN 号写了 5000（最大 4094）。</td></tr><tr><th><code>Error: Too many parameters found at &#x27;^&#x27; position.</code></th><td>后面多敲了多余的词或参数。</td><td>检查是不是多加了空格或多余关键字。</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <h2 id="sec-ws">🦈 五、Wireshark 抓包看图指南（实验报告必考）</h2>
+    <section class="card day-block" data-day="day3"><div class='ws-box'><h4>1. 怎么在 eNSP 里抓包？</h4><p>在任意两台设备的连线上【右键 → 数据抓包 → 选择一端接口】，Wireshark 会自动弹出。先点抓包再在 PC 上 Ping，才能抓到完整过程！</p></div><div class='ws-box'><h4>2. 过滤框常用过滤词（在 Wireshark 顶部绿色输入框敲回车）</h4><p>• arp ：只看 ARP 地址解析（谁在问“这个 IP 的 MAC 地址是多少？”）<br>• icmp ：只看 Ping 包（Echo request 请求 / Echo reply 应答，有去无回就是缺回程路由！）<br>• bootp 或 dhcp ：只看 DHCP 获取 IP 的四步过程（Discover → Offer → Request → ACK，口诀 DORA）<br>• ospf ：只看 OSPF 协议报文（Hello 找邻居、DBD 传目录、LSR/LSU/LSAck 同步路由）<br>• tcp.port == 80 或 http ：只看网页访问（能看到 TCP 三次握手 SYN → SYN/ACK → ACK）</p></div></section>
+
+    <h2 id="sec-cmd">📖 六、9 大章节全量命令字典（大白话原理 + 进阶参数表）</h2>
+    
+        <section id="ch1" class="card day-block" data-day="day1">
+          <div class="ch-header">
+            <h3>第 1 章：系统基础、视图切换与排错查看（每台设备必用）</h3>
+            <span class="day-tag">DAY1</span>
+          </div>
+          <div class="intuition-box">💡 <strong>零基础大白话原理：</strong>所有华为设备（路由器、交换机、防火墙、AC）开机都先进入 &lt;Huawei&gt; 用户视图。想改配置就敲 sys 进 [Huawei] 系统视图；想看状态或保存就退回 &lt;Huawei&gt; 敲 display 或 save。</div>
+          
+            <div class="cmd-item searchable-block" data-search="system-view（简写 sys） 从【用户视图 &lt;Huawei&gt;】进入【系统视图 [Huawei]】 system-view：系统视图。无参数，敲完提示符尖括号变方括号。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">system-view（简写 sys）</code>
+                <button type="button" class="copy-btn" data-copy="sys">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>从【用户视图 &lt;Huawei&gt;】进入【系统视图 [Huawei]】</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>system-view：系统视图。无参数，敲完提示符尖括号变方括号。</p>
+              <pre class="cmd-example recitable"><code>sys</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="sysname &lt;设备名&gt; 给设备改名，防止多台设备开着黑框分不清谁是谁 sysname：system name 缩写；&lt;设备名&gt;：如 R1、SW1、FW1。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">sysname &lt;设备名&gt;</code>
+                <button type="button" class="copy-btn" data-copy="sysname R1">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>给设备改名，防止多台设备开着黑框分不清谁是谁</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>sysname：system name 缩写；&lt;设备名&gt;：如 R1、SW1、FW1。</p>
+              <pre class="cmd-example recitable"><code>sysname R1</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="undo terminal monitor / undo info-center enable 关闭烦人的控制台日志弹窗（做实验不被刷屏打断） undo：取消；terminal monitor 在用户视图敲；info-center enable 在系统视图敲。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">undo terminal monitor / undo info-center enable</code>
+                <button type="button" class="copy-btn" data-copy="&lt;Huawei&gt; undo terminal monitor
+[R1] undo info-center enable">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>关闭烦人的控制台日志弹窗（做实验不被刷屏打断）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>undo：取消；terminal monitor 在用户视图敲；info-center enable 在系统视图敲。</p>
+              <pre class="cmd-example recitable"><code>&lt;Huawei&gt; undo terminal monitor
+[R1] undo info-center enable</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="display ip interface brief（简写 dis ip int b） 【排错第一神技】一眼看清所有接口 IP、物理状态(Physical)、协议状态(Protocol) brief：摘要。两个状态都是 up 才算正常通电连通！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">display ip interface brief（简写 dis ip int b）</code>
+                <button type="button" class="copy-btn" data-copy="dis ip int b">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>【排错第一神技】一眼看清所有接口 IP、物理状态(Physical)、协议状态(Protocol)</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>brief：摘要。两个状态都是 up 才算正常通电连通！</p>
+              <pre class="cmd-example recitable"><code>dis ip int b</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="display current-configuration（简写 dis cu） 查看当前生效的全部配置（检查漏敲/错敲了哪行） 按空格翻下一页，按回车翻下一行，按 q 退出查看。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">display current-configuration（简写 dis cu）</code>
+                <button type="button" class="copy-btn" data-copy="dis cu">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>查看当前生效的全部配置（检查漏敲/错敲了哪行）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>按空格翻下一页，按回车翻下一行，按 q 退出查看。</p>
+              <pre class="cmd-example recitable"><code>dis cu</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="ping [-a 源IP] [-c 次数] &lt;目标IP&gt; 测试网络通不通。普通 ping 直接 ping 192.168.1.1 -a：指定从哪个源 IP 发包（多网段排错常用）；-c：发几个包（默认 5 个）。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">ping [-a 源IP] [-c 次数] &lt;目标IP&gt;</code>
+                <button type="button" class="copy-btn" data-copy="ping 192.168.1.1
+ping -a 1.1.1.1 -c 4 2.2.2.2">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>测试网络通不通。普通 ping 直接 ping 192.168.1.1</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>-a：指定从哪个源 IP 发包（多网段排错常用）；-c：发几个包（默认 5 个）。</p>
+              <pre class="cmd-example recitable"><code>ping 192.168.1.1
+ping -a 1.1.1.1 -c 4 2.2.2.2</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="tracert &lt;目标IP&gt; 追踪数据包经过了哪几台路由器（定位卡在哪一跳断了） 每一行代表经过的一台三层设备，显示 * * * 表示该跳超时。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">tracert &lt;目标IP&gt;</code>
+                <button type="button" class="copy-btn" data-copy="tracert 200.1.1.2">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>追踪数据包经过了哪几台路由器（定位卡在哪一跳断了）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>每一行代表经过的一台三层设备，显示 * * * 表示该跳超时。</p>
+              <pre class="cmd-example recitable"><code>tracert 200.1.1.2</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="save 保存配置到闪存（必须在 &lt;用户视图&gt; 敲！不然重启全没） 输入 save 回车，提示 Are you sure? 时输入 y 回车。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">save</code>
+                <button type="button" class="copy-btn" data-copy="&lt;R1&gt; save">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>保存配置到闪存（必须在 &lt;用户视图&gt; 敲！不然重启全没）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>输入 save 回车，提示 Are you sure? 时输入 y 回车。</p>
+              <pre class="cmd-example recitable"><code>&lt;R1&gt; save</code></pre>
+            </div>
+          
+        <details class="adv-details">
+          <summary>📚 展开本章进阶 / 完整参数速查表（共 8 条）</summary>
+          <div tabindex="0" role="region" aria-label="第 1 章：系统基础、视图切换与排错查看（每台设备必用）进阶命令表" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>命令格式</th><th>所在视图</th><th>详细说明</th></tr></thead>
+              <tbody><tr><th><code class='recitable'>quit（简写 q）</code></th><td>系统/接口/协议视图</td><td>退回到上一级视图</td></tr><tr><th><code class='recitable'>return 或 Ctrl+Z</code></th><td>任意非用户视图</td><td>一步直接退回 &lt;用户视图&gt;</td></tr><tr><th><code class='recitable'>display saved-configuration</code></th><td>任意视图</td><td>查看已保存到 Flash 里的配置（对比 dis cu 看有没有忘保存）</td></tr><tr><th><code class='recitable'>display version</code></th><td>任意视图</td><td>查看设备型号、VRP 系统版本及开机运行时长</td></tr><tr><th><code class='recitable'>reset saved-configuration</code></th><td>用户视图</td><td>清空已保存的配置（做错重来时用，敲完需 reboot 重启生效）</td></tr><tr><th><code class='recitable'>reboot</code></th><td>用户视图</td><td>重启设备（提示是否保存时选 n 才能彻底清空）</td></tr><tr><th><code class='recitable'>header login information &quot;...&quot;</code></th><td>系统视图</td><td>设置登录前欢迎标语（部分安全考题会要求）</td></tr><tr><th><code class='recitable'>clock datetime HH:MM:SS YYYY-MM-DD</code></th><td>用户视图</td><td>手动校准设备系统时间</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        </section>
+        <section id="ch2" class="card day-block" data-day="day1">
+          <div class="ch-header">
+            <h3>第 2 章：接口配置、子接口与广域网链路</h3>
+            <span class="day-tag">DAY1</span>
+          </div>
+          <div class="intuition-box">💡 <strong>零基础大白话原理：</strong>路由器每个物理口就像不同的“门”，必须先进入对应接口视图（如 int g0/0/0）再配 IP 地址。如果接的是 Serial 串口线，还需要在串口下配广域网协议（如 PPP）。</div>
+          
+            <div class="cmd-item searchable-block" data-search="interface GigabitEthernet 0/0/0（简写 int g0/0/0） 进入千兆以太网接口 0/0/0（百兆口叫 Ethernet 或 e0/0/1） 0/0/0 代表 槽位号/子卡号/端口号，对照拓扑图上的接口标签敲。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">interface GigabitEthernet 0/0/0（简写 int g0/0/0）</code>
+                <button type="button" class="copy-btn" data-copy="int g0/0/0">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>进入千兆以太网接口 0/0/0（百兆口叫 Ethernet 或 e0/0/1）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>0/0/0 代表 槽位号/子卡号/端口号，对照拓扑图上的接口标签敲。</p>
+              <pre class="cmd-example recitable"><code>int g0/0/0</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="ip address &lt;IP&gt; &lt;掩码或位数&gt; 给当前接口配 IP 地址与子网掩码 掩码写 255.255.255.0 或简写 24 效果完全一样！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">ip address &lt;IP&gt; &lt;掩码或位数&gt;</code>
+                <button type="button" class="copy-btn" data-copy="ip address 192.168.1.1 24">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>给当前接口配 IP 地址与子网掩码</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>掩码写 255.255.255.0 或简写 24 效果完全一样！</p>
+              <pre class="cmd-example recitable"><code>ip address 192.168.1.1 24</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="undo shutdown / shutdown 手动开启接口 / 手动关闭接口 接口被老师题目关了或排错时显示 DOWN，就进接口敲 undo shutdown。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">undo shutdown / shutdown</code>
+                <button type="button" class="copy-btn" data-copy="undo shutdown">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>手动开启接口 / 手动关闭接口</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>接口被老师题目关了或排错时显示 DOWN，就进接口敲 undo shutdown。</p>
+              <pre class="cmd-example recitable"><code>undo shutdown</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="interface LoopBack &lt;0~1023&gt; 创建虚拟环回口（永不宕机，常做 OSPF/BGP 的 Router-ID 或模拟内网） 一般配 32 位主机掩码，比如 1.1.1.1 32。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">interface LoopBack &lt;0~1023&gt;</code>
+                <button type="button" class="copy-btn" data-copy="int LoopBack 0
+ ip address 1.1.1.1 32">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>创建虚拟环回口（永不宕机，常做 OSPF/BGP 的 Router-ID 或模拟内网）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>一般配 32 位主机掩码，比如 1.1.1.1 32。</p>
+              <pre class="cmd-example recitable"><code>int LoopBack 0
+ ip address 1.1.1.1 32</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="interface g0/0/0.10（子接口，单臂路由必用） 把一个物理口虚拟拆成多个逻辑子接口（.10 对应 VLAN 10） dot1q termination vid 10：识别 VLAN 10 标签；arp broadcast enable：必敲！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">interface g0/0/0.10（子接口，单臂路由必用）</code>
+                <button type="button" class="copy-btn" data-copy="int g0/0/0.10
+ dot1q termination vid 10
+ ip address 192.168.10.254 24
+ arp broadcast enable">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>把一个物理口虚拟拆成多个逻辑子接口（.10 对应 VLAN 10）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>dot1q termination vid 10：识别 VLAN 10 标签；arp broadcast enable：必敲！</p>
+              <pre class="cmd-example recitable"><code>int g0/0/0.10
+ dot1q termination vid 10
+ ip address 192.168.10.254 24
+ arp broadcast enable</code></pre>
+            </div>
+          
+        <details class="adv-details">
+          <summary>📚 展开本章进阶 / 完整参数速查表（共 6 条）</summary>
+          <div tabindex="0" role="region" aria-label="第 2 章：接口配置、子接口与广域网链路进阶命令表" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>命令格式</th><th>所在视图</th><th>详细说明</th></tr></thead>
+              <tbody><tr><th><code class='recitable'>description &lt;文本&gt;</code></th><td>接口视图</td><td>给接口写备注（如 description To_SW1），方便大型拓扑认线</td></tr><tr><th><code class='recitable'>display interface g0/0/0</code></th><td>任意视图</td><td>查看该接口详细速率、双工模式、收发包与错包统计</td></tr><tr><th><code class='recitable'>link-protocol ppp</code></th><td>Serial 串口视图</td><td>将串口封装协议设为 PPP（默认就是 PPP，可改 hdlc）</td></tr><tr><th><code class='recitable'>ppp authentication-mode chap / pap</code></th><td>Serial 串口视图</td><td>配置 PPP 链路认证（CHAP 加密更安全，PAP 明文）</td></tr><tr><th><code class='recitable'>ppp chap user &lt;名&gt; / password cipher &lt;密码&gt;</code></th><td>Serial 串口视图</td><td>被认证方配置发起 CHAP 认证的账号密码</td></tr><tr><th><code class='recitable'>speed 100 / duplex full</code></th><td>以太网接口视图</td><td>手动指定接口速率(10/100/1000)和全双工模式</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        </section>
+        <section id="ch3" class="card day-block" data-day="day2">
+          <div class="ch-header">
+            <h3>第 3 章：二层核心 —— VLAN 与 Access / Trunk / Hybrid（期末必考）</h3>
+            <span class="day-tag">DAY2</span>
+          </div>
+          <div class="intuition-box">💡 <strong>零基础大白话原理：</strong>VLAN 就像在交换机里砌墙“分部门”，不同 VLAN 默认不能互通。连电脑用 Access 口（只进一个部门）；连交换机用 Trunk 口（一根线同时运多个部门的数据）；华为独有的 Hybrid 口则能自定义剥不剥标签。</div>
+          
+            <div class="cmd-item searchable-block" data-search="vlan batch &lt;编号1&gt; &lt;编号2&gt; / &lt;起&gt; to &lt;止&gt; 批量创建 VLAN（不先创建 VLAN，后面端口划不进去！） batch：批量。空格隔开多个，to 表示连续范围。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">vlan batch &lt;编号1&gt; &lt;编号2&gt; / &lt;起&gt; to &lt;止&gt;</code>
+                <button type="button" class="copy-btn" data-copy="vlan batch 10 20 30
+vlan batch 10 to 20">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>批量创建 VLAN（不先创建 VLAN，后面端口划不进去！）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>batch：批量。空格隔开多个，to 表示连续范围。</p>
+              <pre class="cmd-example recitable"><code>vlan batch 10 20 30
+vlan batch 10 to 20</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="port link-type access + port default vlan &lt;ID&gt; 把接口设为 Access 模式并划入指定 VLAN（专门连 PC/Server） link-type：链路类型；default vlan：默认所属 VLAN。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">port link-type access + port default vlan &lt;ID&gt;</code>
+                <button type="button" class="copy-btn" data-copy="int g0/0/1
+ port link-type access
+ port default vlan 10">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>把接口设为 Access 模式并划入指定 VLAN（专门连 PC/Server）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>link-type：链路类型；default vlan：默认所属 VLAN。</p>
+              <pre class="cmd-example recitable"><code>int g0/0/1
+ port link-type access
+ port default vlan 10</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="port link-type trunk + port trunk allow-pass vlan &lt;ID|all&gt; 把接口设为 Trunk 模式并放行指定 VLAN（专门连交换机/单臂路由） 【极易漏敲】默认 Trunk 只放行 VLAN 1，必须手动 allow-pass 放行业务 VLAN！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">port link-type trunk + port trunk allow-pass vlan &lt;ID|all&gt;</code>
+                <button type="button" class="copy-btn" data-copy="int g0/0/24
+ port link-type trunk
+ port trunk allow-pass vlan 10 20">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>把接口设为 Trunk 模式并放行指定 VLAN（专门连交换机/单臂路由）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>【极易漏敲】默认 Trunk 只放行 VLAN 1，必须手动 allow-pass 放行业务 VLAN！</p>
+              <pre class="cmd-example recitable"><code>int g0/0/24
+ port link-type trunk
+ port trunk allow-pass vlan 10 20</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="port link-type hybrid（华为默认模式） 灵活控制入方向打标(pvid)和出方向是否剥离标签(untagged/tagged) 连 PC 用 untagged（剥标）；连交换机用 tagged（留标）。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">port link-type hybrid（华为默认模式）</code>
+                <button type="button" class="copy-btn" data-copy="int g0/0/2
+ port link-type hybrid
+ port hybrid pvid vlan 10
+ port hybrid untagged vlan 10 20">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>灵活控制入方向打标(pvid)和出方向是否剥离标签(untagged/tagged)</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>连 PC 用 untagged（剥标）；连交换机用 tagged（留标）。</p>
+              <pre class="cmd-example recitable"><code>int g0/0/2
+ port link-type hybrid
+ port hybrid pvid vlan 10
+ port hybrid untagged vlan 10 20</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="interface Vlanif &lt;ID&gt; 在【三层交换机 S5700】上给 VLAN 配网关 IP，实现跨 VLAN 互通 Vlanif：VLAN 虚接口。配好后该 VLAN 下 PC 把网关指到这里。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">interface Vlanif &lt;ID&gt;</code>
+                <button type="button" class="copy-btn" data-copy="int Vlanif 10
+ ip address 192.168.10.254 24">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>在【三层交换机 S5700】上给 VLAN 配网关 IP，实现跨 VLAN 互通</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>Vlanif：VLAN 虚接口。配好后该 VLAN 下 PC 把网关指到这里。</p>
+              <pre class="cmd-example recitable"><code>int Vlanif 10
+ ip address 192.168.10.254 24</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="display vlan / display port vlan 查看已创建的 VLAN 及每个端口属于哪个 VLAN 排错时一眼看出是不是端口漏划 VLAN 或 Trunk 漏放行。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">display vlan / display port vlan</code>
+                <button type="button" class="copy-btn" data-copy="dis vlan
+dis port vlan">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>查看已创建的 VLAN 及每个端口属于哪个 VLAN</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>排错时一眼看出是不是端口漏划 VLAN 或 Trunk 漏放行。</p>
+              <pre class="cmd-example recitable"><code>dis vlan
+dis port vlan</code></pre>
+            </div>
+          
+        <details class="adv-details">
+          <summary>📚 展开本章进阶 / 完整参数速查表（共 5 条）</summary>
+          <div tabindex="0" role="region" aria-label="第 3 章：二层核心 —— VLAN 与 Access / Trunk / Hybrid（期末必考）进阶命令表" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>命令格式</th><th>所在视图</th><th>详细说明</th></tr></thead>
+              <tbody><tr><th><code class='recitable'>port trunk pvid vlan &lt;ID&gt;</code></th><td>Trunk 接口视图</td><td>修改 Trunk 口的缺省 VLAN（默认是 VLAN 1）</td></tr><tr><th><code class='recitable'>undo port default vlan</code></th><td>Access 接口视图</td><td>把接口从当前 VLAN 退回默认 VLAN 1</td></tr><tr><th><code class='recitable'>display mac-address</code></th><td>任意视图</td><td>查看交换机学习到的 MAC 地址表（排错二层转发）</td></tr><tr><th><code class='recitable'>port-group group-member g0/0/1 to g0/0/10</code></th><td>系统视图</td><td>创建临时端口组，一次性给 10 个口批量敲相同 VLAN 配置！</td></tr><tr><th><code class='recitable'>mac-address static &lt;MAC&gt; g0/0/1 vlan 10</code></th><td>系统视图</td><td>手动绑定静态 MAC 地址，防止 MAC 欺骗</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        </section>
+        <section id="ch4" class="card day-block" data-day="day2">
+          <div class="ch-header">
+            <h3>第 4 章：二层防环（STP/RSTP/MSTP）、链路聚合与端口安全</h3>
+            <span class="day-tag">DAY2</span>
+          </div>
+          <div class="intuition-box">💡 <strong>零基础大白话原理：</strong>两台交换机连两根线会形成环路，引发“广播风暴”直接卡死全网。STP 会自动阻塞一条备用线防环；而 Eth-Trunk 则是把多根线捆成一根逻辑粗线，既防环又让带宽翻倍！</div>
+          
+            <div class="cmd-item searchable-block" data-search="stp mode &lt;stp | rstp | mstp&gt; 切换生成树协议模式（华为交换机默认已开启 mstp） rstp 比老旧的 stp 收敛快得多；mstp 支持多实例负载均衡。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">stp mode &lt;stp | rstp | mstp&gt;</code>
+                <button type="button" class="copy-btn" data-copy="stp mode rstp">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>切换生成树协议模式（华为交换机默认已开启 mstp）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>rstp 比老旧的 stp 收敛快得多；mstp 支持多实例负载均衡。</p>
+              <pre class="cmd-example recitable"><code>stp mode rstp</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="stp root primary / secondary 指定本交换机为【主根桥】或【备份根桥】 primary 优先级自动变 0（全网最小当老大）；secondary 自动变 4096。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">stp root primary / secondary</code>
+                <button type="button" class="copy-btn" data-copy="stp root primary">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>指定本交换机为【主根桥】或【备份根桥】</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>primary 优先级自动变 0（全网最小当老大）；secondary 自动变 4096。</p>
+              <pre class="cmd-example recitable"><code>stp root primary</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="stp edged-port enable 把连 PC 的接口设为【边缘端口】（插上网线秒通，跳过 30 秒等待） edged-port：边缘端口，不参与 STP 状态计算。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">stp edged-port enable</code>
+                <button type="button" class="copy-btn" data-copy="int g0/0/1
+ stp edged-port enable">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>把连 PC 的接口设为【边缘端口】（插上网线秒通，跳过 30 秒等待）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>edged-port：边缘端口，不参与 STP 状态计算。</p>
+              <pre class="cmd-example recitable"><code>int g0/0/1
+ stp edged-port enable</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="interface Eth-Trunk &lt;编号&gt; + trunkport 创建链路聚合口，把多根物理线捆成一根（手工模式） 两端捆绑的接口数量和速率必须一致。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">interface Eth-Trunk &lt;编号&gt; + trunkport</code>
+                <button type="button" class="copy-btn" data-copy="int Eth-Trunk 1
+ trunkport GigabitEthernet 0/0/1 to 0/0/2">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>创建链路聚合口，把多根物理线捆成一根（手工模式）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>两端捆绑的接口数量和速率必须一致。</p>
+              <pre class="cmd-example recitable"><code>int Eth-Trunk 1
+ trunkport GigabitEthernet 0/0/1 to 0/0/2</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="mode lacp-static（动态 LACP 聚合） 在 Eth-Trunk 下开启 LACP 协商模式，支持活动口+备份口 max active-linknumber 2：最多同时用 2 条线转发，第 3 条做备份。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">mode lacp-static（动态 LACP 聚合）</code>
+                <button type="button" class="copy-btn" data-copy="int Eth-Trunk 1
+ mode lacp-static
+ trunkport g0/0/1 to g0/0/3
+ max active-linknumber 2">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>在 Eth-Trunk 下开启 LACP 协商模式，支持活动口+备份口</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>max active-linknumber 2：最多同时用 2 条线转发，第 3 条做备份。</p>
+              <pre class="cmd-example recitable"><code>int Eth-Trunk 1
+ mode lacp-static
+ trunkport g0/0/1 to g0/0/3
+ max active-linknumber 2</code></pre>
+            </div>
+          
+        <details class="adv-details">
+          <summary>📚 展开本章进阶 / 完整参数速查表（共 6 条）</summary>
+          <div tabindex="0" role="region" aria-label="第 4 章：二层防环（STP/RSTP/MSTP）、链路聚合与端口安全进阶命令表" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>命令格式</th><th>所在视图</th><th>详细说明</th></tr></thead>
+              <tbody><tr><th><code class='recitable'>display stp brief</code></th><td>任意视图</td><td>查看各接口生成树角色(ROOT/DESI/ALTE)和状态(FORWARDING/DISCARDING)</td></tr><tr><th><code class='recitable'>stp priority &lt;0~61440&gt;</code></th><td>系统视图</td><td>手动设桥优先级（必须是 4096 的倍数，越小越优先当根桥）</td></tr><tr><th><code class='recitable'>stp cost &lt;值&gt;</code></th><td>接口视图</td><td>修改接口路径开销，控制哪条线被阻塞</td></tr><tr><th><code class='recitable'>stp bpdu-protection</code></th><td>系统视图</td><td>开启 BPDU 保护（防止边缘端口收到非法 BPDU 导致网络震荡）</td></tr><tr><th><code class='recitable'>port-security enable</code></th><td>接口视图</td><td>开启端口安全（限制一个口最多接几个 MAC 地址，防私接路由器）</td></tr><tr><th><code class='recitable'>dhcp snooping enable</code></th><td>系统视图</td><td>开启 DHCP 监听（防内网有人私接小路由器乱发 IP，信任口配 dhcp snooping trusted）</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        </section>
+        <section id="ch5" class="card day-block" data-day="day2">
+          <div class="ch-header">
+            <h3>第 5 章：路由全家族（静态路由 / RIP / OSPF / IS-IS / BGP）</h3>
+            <span class="day-tag">DAY2</span>
+          </div>
+          <div class="intuition-box">💡 <strong>零基础大白话原理：</strong>路由器只认识自己直连的网段。想去远方的网段，要么管理员手写【静态路由】，要么让路由器之间开【动态路由协议】（RIP、OSPF、IS-IS、BGP）互相交换地图。</div>
+          
+            <div class="cmd-item searchable-block" data-search="ip route-static &lt;目标网段&gt; &lt;掩码&gt; &lt;下一跳IP&gt; 手动配置静态路由（去某网段该交给隔壁哪个接口） 下一跳 IP = 对面路由器直连接口的 IP！去程和回程都要配。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">ip route-static &lt;目标网段&gt; &lt;掩码&gt; &lt;下一跳IP&gt;</code>
+                <button type="button" class="copy-btn" data-copy="ip route-static 192.168.2.0 24 10.0.0.2">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>手动配置静态路由（去某网段该交给隔壁哪个接口）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>下一跳 IP = 对面路由器直连接口的 IP！去程和回程都要配。</p>
+              <pre class="cmd-example recitable"><code>ip route-static 192.168.2.0 24 10.0.0.2</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="ip route-static 0.0.0.0 0 &lt;下一跳IP&gt; 配置【默认路由】（路由表里找不到的地址全往这发，常指外网） 0.0.0.0 0 等同于 0.0.0.0 0.0.0.0。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">ip route-static 0.0.0.0 0 &lt;下一跳IP&gt;</code>
+                <button type="button" class="copy-btn" data-copy="ip route-static 0.0.0.0 0 10.0.0.2">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>配置【默认路由】（路由表里找不到的地址全往这发，常指外网）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>0.0.0.0 0 等同于 0.0.0.0 0.0.0.0。</p>
+              <pre class="cmd-example recitable"><code>ip route-static 0.0.0.0 0 10.0.0.2</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="ip route-static ... preference &lt;值&gt; 配置【浮动静态路由】（当主链路断掉时自动切换到备用线） 静态路由默认优先级是 60（越小越优先），把备用路由设成 80 或 100 即可。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">ip route-static ... preference &lt;值&gt;</code>
+                <button type="button" class="copy-btn" data-copy="ip route-static 192.168.2.0 24 20.0.0.2 preference 80">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>配置【浮动静态路由】（当主链路断掉时自动切换到备用线）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>静态路由默认优先级是 60（越小越优先），把备用路由设成 80 或 100 即可。</p>
+              <pre class="cmd-example recitable"><code>ip route-static 192.168.2.0 24 20.0.0.2 preference 80</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="rip 1 + version 2 + undo summary 配置 RIPv2 动态路由（早期课程常考，支持无类掩码） network 后面只能写自然主类网段（如 192.168.1.0 或 10.0.0.0），不能带掩码！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">rip 1 + version 2 + undo summary</code>
+                <button type="button" class="copy-btn" data-copy="rip 1
+ version 2
+ undo summary
+ network 192.168.1.0
+ network 10.0.0.0">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>配置 RIPv2 动态路由（早期课程常考，支持无类掩码）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>network 后面只能写自然主类网段（如 192.168.1.0 或 10.0.0.0），不能带掩码！</p>
+              <pre class="cmd-example recitable"><code>rip 1
+ version 2
+ undo summary
+ network 192.168.1.0
+ network 10.0.0.0</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="ospf &lt;进程号&gt; router-id &lt;ID&gt; + area &lt;区号&gt; 启动 OSPF 并进入区域（单区域全进 area 0，多区域必须连着 area 0） router-id 格式像 IP（如 1.1.1.1），全网绝对不能重复！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">ospf &lt;进程号&gt; router-id &lt;ID&gt; + area &lt;区号&gt;</code>
+                <button type="button" class="copy-btn" data-copy="ospf 1 router-id 1.1.1.1
+ area 0">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>启动 OSPF 并进入区域（单区域全进 area 0，多区域必须连着 area 0）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>router-id 格式像 IP（如 1.1.1.1），全网绝对不能重复！</p>
+              <pre class="cmd-example recitable"><code>ospf 1 router-id 1.1.1.1
+ area 0</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="network &lt;网段&gt; &lt;反掩码&gt; 在 OSPF 区域里宣告自己直连的网段 【必考计算】反掩码 = 255.255.255.255 - 正掩码！如 /24→0.0.0.255，/30→0.0.0.3，单IP→0.0.0.0。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">network &lt;网段&gt; &lt;反掩码&gt;</code>
+                <button type="button" class="copy-btn" data-copy="network 192.168.1.0 0.0.0.255
+network 10.0.0.0 0.0.0.3">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>在 OSPF 区域里宣告自己直连的网段</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>【必考计算】反掩码 = 255.255.255.255 - 正掩码！如 /24→0.0.0.255，/30→0.0.0.3，单IP→0.0.0.0。</p>
+              <pre class="cmd-example recitable"><code>network 192.168.1.0 0.0.0.255
+network 10.0.0.0 0.0.0.3</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="display ospf peer brief / display ip routing-table 查看 OSPF 邻居是否达到 Full 状态 / 查看最终生成的路由表 OSPF 必须看到 State 为 Full 才算邻居成功！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">display ospf peer brief / display ip routing-table</code>
+                <button type="button" class="copy-btn" data-copy="dis ospf peer brief
+dis ip routing-table">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>查看 OSPF 邻居是否达到 Full 状态 / 查看最终生成的路由表</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>OSPF 必须看到 State 为 Full 才算邻居成功！</p>
+              <pre class="cmd-example recitable"><code>dis ospf peer brief
+dis ip routing-table</code></pre>
+            </div>
+          
+        <details class="adv-details">
+          <summary>📚 展开本章进阶 / 完整参数速查表（共 8 条）</summary>
+          <div tabindex="0" role="region" aria-label="第 5 章：路由全家族（静态路由 / RIP / OSPF / IS-IS / BGP）进阶命令表" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>命令格式</th><th>所在视图</th><th>详细说明</th></tr></thead>
+              <tbody><tr><th><code class='recitable'>silent-interface g0/0/0</code></th><td>OSPF 视图</td><td>将连 PC 的接口设为静默接口（不往 PC 发 OSPF Hello 包，省资源又安全）</td></tr><tr><th><code class='recitable'>default-route-advertise [always]</code></th><td>OSPF 视图</td><td>把本路由器上的默认路由下发给全网 OSPF 邻居（出口路由器必用）</td></tr><tr><th><code class='recitable'>ospf dr-priority &lt;0~255&gt;</code></th><td>接口视图</td><td>修改接口选举 DR/BDR 的优先级（默认 1，设为 0 则不参与选举）</td></tr><tr><th><code class='recitable'>ospf cost &lt;值&gt;</code></th><td>接口视图</td><td>修改 OSPF 接口开销，控制选路偏好</td></tr><tr><th><code class='recitable'>isis 1 + network-entity &lt;NET&gt;</code></th><td>系统/ISIS视图</td><td>配置 IS-IS 协议（如 49.0001.0000.0000.0001.00），接口下敲 isis enable 1</td></tr><tr><th><code class='recitable'>bgp &lt;AS号&gt; + router-id &lt;ID&gt;</code></th><td>系统视图</td><td>启动 BGP（用于跨自治系统 AS 互联）</td></tr><tr><th><code class='recitable'>peer &lt;IP&gt; as-number &lt;对方AS号&gt;</code></th><td>BGP 视图</td><td>手动指定 BGP 邻居 IP 和对方的 AS 号</td></tr><tr><th><code class='recitable'>network &lt;网段&gt; &lt;掩码&gt;</code></th><td>BGP 视图</td><td>BGP 宣告路由（注意：BGP 用的是【正掩码】，且该路由必须在路由表里已存在！）</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        </section>
+        <section id="ch6" class="card day-block" data-day="day3">
+          <div class="ch-header">
+            <h3>第 6 章：网关冗余与高可靠性（VRRP）</h3>
+            <span class="day-tag">DAY3</span>
+          </div>
+          <div class="intuition-box">💡 <strong>零基础大白话原理：</strong>如果公司只有一台网关路由器，它坏了全公司就断网。VRRP 可以让两台设备（比如两台 S5700）虚拟出一个“共享网关 IP”，平时老大(Master)干活，老大挂了老二(Backup) 1 秒内顶上，PC 完全无感知！</div>
+          
+            <div class="cmd-item searchable-block" data-search="vrrp vrid &lt;编号&gt; virtual-ip &lt;虚拟IP&gt; 在接口（或 Vlanif）下创建 VRRP 备份组并指定虚拟网关 IP vrid 两台设备必须一致（如都为 1）；virtual-ip 是 PC 真正填写的网关。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">vrrp vrid &lt;编号&gt; virtual-ip &lt;虚拟IP&gt;</code>
+                <button type="button" class="copy-btn" data-copy="int Vlanif 10
+ vrrp vrid 1 virtual-ip 192.168.10.254">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>在接口（或 Vlanif）下创建 VRRP 备份组并指定虚拟网关 IP</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>vrid 两台设备必须一致（如都为 1）；virtual-ip 是 PC 真正填写的网关。</p>
+              <pre class="cmd-example recitable"><code>int Vlanif 10
+ vrrp vrid 1 virtual-ip 192.168.10.254</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="vrrp vrid &lt;编号&gt; priority &lt;值&gt; 修改 VRRP 优先级（默认 100，越大越当老大 Master） 主设备通常设为 120，备设备保持默认 100。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">vrrp vrid &lt;编号&gt; priority &lt;值&gt;</code>
+                <button type="button" class="copy-btn" data-copy="vrrp vrid 1 priority 120">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>修改 VRRP 优先级（默认 100，越大越当老大 Master）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>主设备通常设为 120，备设备保持默认 100。</p>
+              <pre class="cmd-example recitable"><code>vrrp vrid 1 priority 120</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="vrrp vrid &lt;编号&gt; track interface g0/0/24 reduced &lt;值&gt; 上行链路追踪：如果主设备的上行外网口断了，自动降优先级让出老大位置 比如本来 120，reduced 30 后变 90（低于备机 100），立刻切换！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">vrrp vrid &lt;编号&gt; track interface g0/0/24 reduced &lt;值&gt;</code>
+                <button type="button" class="copy-btn" data-copy="vrrp vrid 1 track interface g0/0/24 reduced 30">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>上行链路追踪：如果主设备的上行外网口断了，自动降优先级让出老大位置</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>比如本来 120，reduced 30 后变 90（低于备机 100），立刻切换！</p>
+              <pre class="cmd-example recitable"><code>vrrp vrid 1 track interface g0/0/24 reduced 30</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="display vrrp brief 查看本机 VRRP 状态是 Master 还是 Backup 排错确认主备是否按预期生效。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">display vrrp brief</code>
+                <button type="button" class="copy-btn" data-copy="dis vrrp brief">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>查看本机 VRRP 状态是 Master 还是 Backup</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>排错确认主备是否按预期生效。</p>
+              <pre class="cmd-example recitable"><code>dis vrrp brief</code></pre>
+            </div>
+          
+        <details class="adv-details">
+          <summary>📚 展开本章进阶 / 完整参数速查表（共 2 条）</summary>
+          <div tabindex="0" role="region" aria-label="第 6 章：网关冗余与高可靠性（VRRP）进阶命令表" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>命令格式</th><th>所在视图</th><th>详细说明</th></tr></thead>
+              <tbody><tr><th><code class='recitable'>vrrp vrid 1 preempt-mode timer delay 5</code></th><td>接口/Vlanif视图</td><td>设置抢占延迟 5 秒（防止上行路由还没收敛就急着抢回 Master）</td></tr><tr><th><code class='recitable'>vrrp vrid 1 authentication-mode md5 &lt;密码&gt;</code></th><td>接口/Vlanif视图</td><td>开启 VRRP 报文 MD5 认证，防止非法设备冒充 Master</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        </section>
+        <section id="ch7" class="card day-block" data-day="day3">
+          <div class="ch-header">
+            <h3>第 7 章：网络服务与安全控制（DHCP / ACL / NAT / Telnet / SSH）</h3>
+            <span class="day-tag">DAY3</span>
+          </div>
+          <div class="intuition-box">💡 <strong>零基础大白话原理：</strong>DHCP 让 PC 自动拿 IP；ACL 像门卫拿着“黑白名单”决定谁能过谁不能过；NAT 把内网私有 IP（192.168.x.x）翻译成公网 IP 上网；VTY 则是允许管理员远程登录配置设备。</div>
+          
+            <div class="cmd-item searchable-block" data-search="dhcp enable 全局开启 DHCP 服务（第一步必敲，否则接口下配了也不发 IP） 在系统视图下输入。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">dhcp enable</code>
+                <button type="button" class="copy-btn" data-copy="dhcp enable">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>全局开启 DHCP 服务（第一步必敲，否则接口下配了也不发 IP）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>在系统视图下输入。</p>
+              <pre class="cmd-example recitable"><code>dhcp enable</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="dhcp select interface / global 接口下选择用【接口自身网段】或【全局 ip pool】发 IP 小实验用 interface 最快；三层跨网段或需要排除 IP 时用 global。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">dhcp select interface / global</code>
+                <button type="button" class="copy-btn" data-copy="int g0/0/0
+ dhcp select interface
+ dhcp server dns-list 8.8.8.8">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>接口下选择用【接口自身网段】或【全局 ip pool】发 IP</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>小实验用 interface 最快；三层跨网段或需要排除 IP 时用 global。</p>
+              <pre class="cmd-example recitable"><code>int g0/0/0
+ dhcp select interface
+ dhcp server dns-list 8.8.8.8</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="ip pool &lt;池名&gt;（全局地址池） 自定义网段、网关、DNS、租期以及排除不分配的 IP excluded-ip-address 可防止把服务器固定 IP 分配给别人。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">ip pool &lt;池名&gt;（全局地址池）</code>
+                <button type="button" class="copy-btn" data-copy="ip pool v10
+ network 192.168.10.0 mask 24
+ gateway-list 192.168.10.254
+ dns-list 223.5.5.5
+ excluded-ip-address 192.168.10.200 192.168.10.253">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>自定义网段、网关、DNS、租期以及排除不分配的 IP</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>excluded-ip-address 可防止把服务器固定 IP 分配给别人。</p>
+              <pre class="cmd-example recitable"><code>ip pool v10
+ network 192.168.10.0 mask 24
+ gateway-list 192.168.10.254
+ dns-list 223.5.5.5
+ excluded-ip-address 192.168.10.200 192.168.10.253</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="acl &lt;2000~2999 | 3000~3999&gt; 2000-2999 基本 ACL（只匹配源 IP）；3000-3999 高级 ACL（可匹配源目 IP+协议+端口） rule 编号按从小到大匹配（默认步长 5），匹配到就停止！反掩码写法同 OSPF。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">acl &lt;2000~2999 | 3000~3999&gt;</code>
+                <button type="button" class="copy-btn" data-copy="acl 3000
+ rule 5 deny tcp source 192.168.1.0 0.0.0.255 destination 10.0.0.10 0 destination-port eq 80
+ rule 10 permit ip">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>2000-2999 基本 ACL（只匹配源 IP）；3000-3999 高级 ACL（可匹配源目 IP+协议+端口）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>rule 编号按从小到大匹配（默认步长 5），匹配到就停止！反掩码写法同 OSPF。</p>
+              <pre class="cmd-example recitable"><code>acl 3000
+ rule 5 deny tcp source 192.168.1.0 0.0.0.255 destination 10.0.0.10 0 destination-port eq 80
+ rule 10 permit ip</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="traffic-filter inbound/outbound acl &lt;编号&gt; 把 ACL 规则挂到接口的入方向(inbound)或出方向(outbound)生效 【极易漏敲】光建 ACL 不挂接口完全不生效！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">traffic-filter inbound/outbound acl &lt;编号&gt;</code>
+                <button type="button" class="copy-btn" data-copy="int g0/0/0
+ traffic-filter inbound acl 3000">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>把 ACL 规则挂到接口的入方向(inbound)或出方向(outbound)生效</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>【极易漏敲】光建 ACL 不挂接口完全不生效！</p>
+              <pre class="cmd-example recitable"><code>int g0/0/0
+ traffic-filter inbound acl 3000</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="nat outbound &lt;ACL编号&gt;（Easy-IP） 把 ACL 允许的内网私有 IP 转换成【当前外网出口接口 IP】上网 必须在外网出口接口下敲！不用额外买公网 IP 池。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">nat outbound &lt;ACL编号&gt;（Easy-IP）</code>
+                <button type="button" class="copy-btn" data-copy="int g0/0/1
+ nat outbound 2000">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>把 ACL 允许的内网私有 IP 转换成【当前外网出口接口 IP】上网</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>必须在外网出口接口下敲！不用额外买公网 IP 池。</p>
+              <pre class="cmd-example recitable"><code>int g0/0/1
+ nat outbound 2000</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="nat server（端口映射 / 公网访问内网服务器） 把公网 IP 的某个端口映射到内网服务器私网 IP（如把 200.1.1.10:80 映到 192.168.1.100:80） 在外网出口接口下配置。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">nat server（端口映射 / 公网访问内网服务器）</code>
+                <button type="button" class="copy-btn" data-copy="int g0/0/1
+ nat server protocol tcp global 200.1.1.10 www inside 192.168.1.100 www">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>把公网 IP 的某个端口映射到内网服务器私网 IP（如把 200.1.1.10:80 映到 192.168.1.100:80）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>在外网出口接口下配置。</p>
+              <pre class="cmd-example recitable"><code>int g0/0/1
+ nat server protocol tcp global 200.1.1.10 www inside 192.168.1.100 www</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="aaa + user-interface vty 0 4 配置远程登录账号密码并允许 Telnet/SSH 连入 privilege level 15 为最高管理员权限。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">aaa + user-interface vty 0 4</code>
+                <button type="button" class="copy-btn" data-copy="aaa
+ local-user admin password cipher Admin@123
+ local-user admin privilege level 15
+ local-user admin service-type telnet ssh
+user-interface vty 0 4
+ authentication-mode aaa
+ protocol inbound all">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>配置远程登录账号密码并允许 Telnet/SSH 连入</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>privilege level 15 为最高管理员权限。</p>
+              <pre class="cmd-example recitable"><code>aaa
+ local-user admin password cipher Admin@123
+ local-user admin privilege level 15
+ local-user admin service-type telnet ssh
+user-interface vty 0 4
+ authentication-mode aaa
+ protocol inbound all</code></pre>
+            </div>
+          
+        <details class="adv-details">
+          <summary>📚 展开本章进阶 / 完整参数速查表（共 5 条）</summary>
+          <div tabindex="0" role="region" aria-label="第 7 章：网络服务与安全控制（DHCP / ACL / NAT / Telnet / SSH）进阶命令表" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>命令格式</th><th>所在视图</th><th>详细说明</th></tr></thead>
+              <tbody><tr><th><code class='recitable'>dhcp select relay + dhcp relay server-ip &lt;IP&gt;</code></th><td>接口/Vlanif视图</td><td>配置 DHCP 中继（当 PC 和 DHCP 服务器不在同一个网段时，帮 PC 转发请求）</td></tr><tr><th><code class='recitable'>nat address-group 1 &lt;起始IP&gt; &lt;结束IP&gt;</code></th><td>系统视图</td><td>创建公网地址池，配合 nat outbound 2000 address-group 1 做 NAPT 多对多转换</td></tr><tr><th><code class='recitable'>nat static global &lt;公IP&gt; inside &lt;私IP&gt;</code></th><td>外网接口视图</td><td>一对一静态 NAT 映射</td></tr><tr><th><code class='recitable'>display nat session all</code></th><td>任意视图</td><td>查看当前正在转换的 NAT 会话表（验证 NAT 是否生效）</td></tr><tr><th><code class='recitable'>stelnet server enable + rsa local-key-pair create</code></th><td>系统视图</td><td>开启安全加密的 SSH 登录（比明文 Telnet 更安全，需生成 RSA 密钥）</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        </section>
+        <section id="ch8" class="card day-block" data-day="day3">
+          <div class="ch-header">
+            <h3>第 8 章：防火墙 USG6000V 专章（安全区域与安全策略）</h3>
+            <span class="day-tag">DAY3</span>
+          </div>
+          <div class="intuition-box">💡 <strong>零基础大白话原理：</strong>路由器默认“全放行”，防火墙默认“全阻断”！防火墙上所有接口必须先划入安全区域（Trust 内网、Untrust 外网、DMZ 服务器区），再写一条 security-policy 允许从 A 区到 B 区，流量才能过去。</div>
+          
+            <div class="cmd-item searchable-block" data-search="firewall zone &lt;trust | untrust | dmz&gt; 进入安全区域并将接口加进去 内网口加 trust（优先级 85），外网口加 untrust（5），服务器区加 dmz（50）。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">firewall zone &lt;trust | untrust | dmz&gt;</code>
+                <button type="button" class="copy-btn" data-copy="firewall zone trust
+ add interface g1/0/0
+firewall zone untrust
+ add interface g1/0/1">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>进入安全区域并将接口加进去</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>内网口加 trust（优先级 85），外网口加 untrust（5），服务器区加 dmz（50）。</p>
+              <pre class="cmd-example recitable"><code>firewall zone trust
+ add interface g1/0/0
+firewall zone untrust
+ add interface g1/0/1</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="service-manage &lt;ping | https | ssh&gt; permit 允许直连测试 Ping 防火墙接口或用浏览器/SSH 管理防火墙 【必踩大坑】USG6000V 接口默认禁 Ping，排错时必须开 ping permit！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">service-manage &lt;ping | https | ssh&gt; permit</code>
+                <button type="button" class="copy-btn" data-copy="int g1/0/0
+ service-manage ping permit
+ service-manage https permit">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>允许直连测试 Ping 防火墙接口或用浏览器/SSH 管理防火墙</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>【必踩大坑】USG6000V 接口默认禁 Ping，排错时必须开 ping permit！</p>
+              <pre class="cmd-example recitable"><code>int g1/0/0
+ service-manage ping permit
+ service-manage https permit</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="security-policy + rule name &lt;名&gt; 编写安全策略放行跨区域流量（如允许 Trust 访问 Untrust） source-zone 源区；destination-zone 目的区；action permit 放行。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">security-policy + rule name &lt;名&gt;</code>
+                <button type="button" class="copy-btn" data-copy="security-policy
+ rule name T_to_U
+  source-zone trust
+  destination-zone untrust
+  action permit">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>编写安全策略放行跨区域流量（如允许 Trust 访问 Untrust）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>source-zone 源区；destination-zone 目的区；action permit 放行。</p>
+              <pre class="cmd-example recitable"><code>security-policy
+ rule name T_to_U
+  source-zone trust
+  destination-zone untrust
+  action permit</code></pre>
+            </div>
+          
+        <details class="adv-details">
+          <summary>📚 展开本章进阶 / 完整参数速查表（共 3 条）</summary>
+          <div tabindex="0" role="region" aria-label="第 8 章：防火墙 USG6000V 专章（安全区域与安全策略）进阶命令表" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>命令格式</th><th>所在视图</th><th>详细说明</th></tr></thead>
+              <tbody><tr><th><code class='recitable'>nat-policy + rule name ...</code></th><td>系统视图</td><td>USG6000V 专属策略 NAT（与路由器 nat outbound 不同，需在 nat-policy 里配 source-zone/egress-interface/action source-nat easy-ip）</td></tr><tr><th><code class='recitable'>display firewall session table</code></th><td>任意视图</td><td>查看防火墙当前建立的状态会话表（排错核心）</td></tr><tr><th><code class='recitable'>hrp enable + hrp interface ...</code></th><td>系统视图</td><td>USG 防火墙双机热备（HRP 协议同步会话状态）</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        </section>
+        <section id="ch9" class="card day-block" data-day="day3">
+          <div class="ch-header">
+            <h3>第 9 章：无线局域网 WLAN 专章（AC6005 + Fit AP 上线）</h3>
+            <span class="day-tag">DAY3</span>
+          </div>
+          <div class="intuition-box">💡 <strong>零基础大白话原理：</strong>瘦 AP（Fit AP）自己不会干活，必须先通过 DHCP 拿到 IP 并找到无线控制器 AC，建立一条叫 CAPWAP 的管理隧道；然后管理员只在 AC 上配好 Wi-Fi 名称(SSID)和密码，AC 会自动把配置推送给所有 AP！</div>
+          
+            <div class="cmd-item searchable-block" data-search="capwap source interface &lt;Vlanif编号&gt; 指定 AC 用哪个接口 IP 和 AP 建立 CAPWAP 管理隧道 只要 AC 和 AP 的管理 VLAN 路由互通，隧道就能建起来。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">capwap source interface &lt;Vlanif编号&gt;</code>
+                <button type="button" class="copy-btn" data-copy="capwap source interface Vlanif 100">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>指定 AC 用哪个接口 IP 和 AP 建立 CAPWAP 管理隧道</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>只要 AC 和 AP 的管理 VLAN 路由互通，隧道就能建起来。</p>
+              <pre class="cmd-example recitable"><code>capwap source interface Vlanif 100</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="wlan → ap-id &lt;0&gt; ap-mac &lt;MAC&gt; 进入 WLAN 视图，按 MAC 地址注册允许 AP 上线（或 ap auth-mode no-auth 免认证） 在 AP 上敲 dis system mac-address 可查 MAC。">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">wlan → ap-id &lt;0&gt; ap-mac &lt;MAC&gt;</code>
+                <button type="button" class="copy-btn" data-copy="wlan
+ ap-auth-mode no-auth
+ # 或指定 MAC：
+ ap-id 0 ap-mac 00e0-fc12-3456">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>进入 WLAN 视图，按 MAC 地址注册允许 AP 上线（或 ap auth-mode no-auth 免认证）</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>在 AP 上敲 dis system mac-address 可查 MAC。</p>
+              <pre class="cmd-example recitable"><code>wlan
+ ap-auth-mode no-auth
+ # 或指定 MAC：
+ ap-id 0 ap-mac 00e0-fc12-3456</code></pre>
+            </div>
+            <div class="cmd-item searchable-block" data-search="ssid-profile + security-profile + vap-profile 配置三件套：Wi-Fi 名字、Wi-Fi 密码、业务 VLAN，并绑定成 VAP 模板 最后在 ap-group 里调用 vap-profile 即可放出信号！">
+              <div class="cmd-head">
+                <code class="cmd-syntax recitable">ssid-profile + security-profile + vap-profile</code>
+                <button type="button" class="copy-btn" data-copy="wlan
+ ssid-profile name wifi-1
+  ssid Huawei-Test
+ security-profile name sec-1
+  security wpa-wpa2 psk pass-phrase Admin@123 aes
+ vap-profile name vap-1
+  service-vlan vlan-id 101
+  ssid-profile wifi-1
+  security-profile sec-1
+ ap-group name default
+  vap-profile vap-1 wlan 1 radio all">复制示例</button>
+              </div>
+              <p class="cmd-meaning"><strong>大白话作用：</strong>配置三件套：Wi-Fi 名字、Wi-Fi 密码、业务 VLAN，并绑定成 VAP 模板</p>
+              <p class="cmd-param"><strong>词义与参数拆解：</strong>最后在 ap-group 里调用 vap-profile 即可放出信号！</p>
+              <pre class="cmd-example recitable"><code>wlan
+ ssid-profile name wifi-1
+  ssid Huawei-Test
+ security-profile name sec-1
+  security wpa-wpa2 psk pass-phrase Admin@123 aes
+ vap-profile name vap-1
+  service-vlan vlan-id 101
+  ssid-profile wifi-1
+  security-profile sec-1
+ ap-group name default
+  vap-profile vap-1 wlan 1 radio all</code></pre>
+            </div>
+          
+        <details class="adv-details">
+          <summary>📚 展开本章进阶 / 完整参数速查表（共 3 条）</summary>
+          <div tabindex="0" role="region" aria-label="第 9 章：无线局域网 WLAN 专章（AC6005 + Fit AP 上线）进阶命令表" class="table-wrapper">
+            <table class="resp-table">
+              <thead><tr><th>命令格式</th><th>所在视图</th><th>详细说明</th></tr></thead>
+              <tbody><tr><th><code class='recitable'>display ap all</code></th><td>任意视图</td><td>查看所有 AP 是否上线成功（State 显示 nor 即 Normal 正常！）</td></tr><tr><th><code class='recitable'>forward-mode tunnel / direct-forward</code></th><td>VAP 模板视图</td><td>指定无线数据是“隧道转发（全过 AC）”还是“直接转发（本地出）”</td></tr><tr><th><code class='recitable'>option 43 sub-option 3 ascii &lt;AC_IP&gt;</code></th><td>AC 管理地址池视图</td><td>当 AC 和 AP 跨三层网段时，用 DHCP Option 43 告诉 AP 去哪找 AC</td></tr></tbody>
+            </table>
+          </div>
+        </details>
+        </section>
+
+    <h2 id="sec-tpl">🧩 七、9 套考场高频“直接套用”万能模板</h2>
+    
+        <section class="card day-block searchable-block" data-day="day2" data-search="模板 1：单臂路由（AR2220 + S3700 二层交换机实现跨 VLAN 互通） 题目只给二层交换机 S3700 和路由器 AR2220，要求 VLAN 10 和 VLAN 20 互通。">
+          <div class="tpl-head">
+            <h3>模板 1：单臂路由（AR2220 + S3700 二层交换机实现跨 VLAN 互通） <span class="day-tag">DAY2</span></h3>
+            <button type="button" class="copy-btn" data-copy="# === 1. S3700 交换机 ===
+sysname SW1
+vlan batch 10 20
+int g0/0/1
+ port link-type access
+ port default vlan 10
+int g0/0/2
+ port link-type access
+ port default vlan 20
+int g0/0/24                 # 连路由器必须配 Trunk 并放行所有业务 VLAN
+ port link-type trunk
+ port trunk allow-pass vlan 10 20
+
+# === 2. AR2220 路由器 ===
+sysname R1
+int g0/0/0.10
+ dot1q termination vid 10
+ ip address 192.168.10.254 24
+ arp broadcast enable       # 【必敲！】不敲绝对 Ping 不通
+int g0/0/0.20
+ dot1q termination vid 20
+ ip address 192.168.20.254 24
+ arp broadcast enable">一键复制整套配置</button>
+          </div>
+          <p class="muted"><strong>适用考题：</strong>题目只给二层交换机 S3700 和路由器 AR2220，要求 VLAN 10 和 VLAN 20 互通。</p>
+          <pre class="topo-box"><code>PC1(G0/0/1) ── [S3700] G0/0/24 ═══ G0/0/0 [AR2220]
+PC2(G0/0/2) ┘</code></pre>
+          <pre class="cmd-example recitable"><code># === 1. S3700 交换机 ===
+sysname SW1
+vlan batch 10 20
+int g0/0/1
+ port link-type access
+ port default vlan 10
+int g0/0/2
+ port link-type access
+ port default vlan 20
+int g0/0/24                 # 连路由器必须配 Trunk 并放行所有业务 VLAN
+ port link-type trunk
+ port trunk allow-pass vlan 10 20
+
+# === 2. AR2220 路由器 ===
+sysname R1
+int g0/0/0.10
+ dot1q termination vid 10
+ ip address 192.168.10.254 24
+ arp broadcast enable       # 【必敲！】不敲绝对 Ping 不通
+int g0/0/0.20
+ dot1q termination vid 20
+ ip address 192.168.20.254 24
+ arp broadcast enable</code></pre>
+        </section>
+        <section class="card day-block searchable-block" data-day="day2" data-search="模板 2：三层交换机 S5700 跨 VLAN 互通 + DHCP 自动发 IP 使用 S5700 三层交换机作为网关，自动给各 VLAN 的 PC 分配 IP 并互通。">
+          <div class="tpl-head">
+            <h3>模板 2：三层交换机 S5700 跨 VLAN 互通 + DHCP 自动发 IP <span class="day-tag">DAY2</span></h3>
+            <button type="button" class="copy-btn" data-copy="sysname SW1
+vlan batch 10 20
+dhcp enable
+
+int g0/0/1
+ port link-type access
+ port default vlan 10
+int g0/0/2
+ port link-type access
+ port default vlan 20
+
+int Vlanif 10
+ ip address 192.168.10.254 24
+ dhcp select interface
+int Vlanif 20
+ ip address 192.168.20.254 24
+ dhcp select interface">一键复制整套配置</button>
+          </div>
+          <p class="muted"><strong>适用考题：</strong>使用 S5700 三层交换机作为网关，自动给各 VLAN 的 PC 分配 IP 并互通。</p>
+          <pre class="topo-box"><code>PC1(G0/0/1, VLAN10) ── [S5700] ── PC2(G0/0/2, VLAN20)</code></pre>
+          <pre class="cmd-example recitable"><code>sysname SW1
+vlan batch 10 20
+dhcp enable
+
+int g0/0/1
+ port link-type access
+ port default vlan 10
+int g0/0/2
+ port link-type access
+ port default vlan 20
+
+int Vlanif 10
+ ip address 192.168.10.254 24
+ dhcp select interface
+int Vlanif 20
+ ip address 192.168.20.254 24
+ dhcp select interface</code></pre>
+        </section>
+        <section class="card day-block searchable-block" data-day="day2" data-search="模板 3：静态路由 + 浮动备份路由（双链路冗余） R1 到 R2 有主备两条线，要求平时走主线(10.0.0.0/30)，主线断了自动切备线(20.0.0.0/30)。">
+          <div class="tpl-head">
+            <h3>模板 3：静态路由 + 浮动备份路由（双链路冗余） <span class="day-tag">DAY2</span></h3>
+            <button type="button" class="copy-btn" data-copy="# === R1 ===
+sysname R1
+int g0/0/0
+ ip address 192.168.1.254 24
+int g0/0/1
+ ip address 10.0.0.1 30
+int g0/0/2
+ ip address 20.0.0.1 30
+
+ip route-static 192.168.2.0 24 10.0.0.2                # 主路由（默认优先级60）
+ip route-static 192.168.2.0 24 20.0.0.2 preference 80  # 备用浮动路由
+
+# === R2（必须配回程路由！）===
+sysname R2
+int g0/0/0
+ ip address 192.168.2.254 24
+int g0/0/1
+ ip address 10.0.0.2 30
+int g0/0/2
+ ip address 20.0.0.2 30
+
+ip route-static 192.168.1.0 24 10.0.0.1
+ip route-static 192.168.1.0 24 20.0.0.1 preference 80">一键复制整套配置</button>
+          </div>
+          <p class="muted"><strong>适用考题：</strong>R1 到 R2 有主备两条线，要求平时走主线(10.0.0.0/30)，主线断了自动切备线(20.0.0.0/30)。</p>
+          <pre class="topo-box"><code>PC1(192.168.1.0/24) ── [R1] ══(10.0.0.0/30 主 / 20.0.0.0/30 备)══ [R2] ── PC2(192.168.2.0/24)</code></pre>
+          <pre class="cmd-example recitable"><code># === R1 ===
+sysname R1
+int g0/0/0
+ ip address 192.168.1.254 24
+int g0/0/1
+ ip address 10.0.0.1 30
+int g0/0/2
+ ip address 20.0.0.1 30
+
+ip route-static 192.168.2.0 24 10.0.0.2                # 主路由（默认优先级60）
+ip route-static 192.168.2.0 24 20.0.0.2 preference 80  # 备用浮动路由
+
+# === R2（必须配回程路由！）===
+sysname R2
+int g0/0/0
+ ip address 192.168.2.254 24
+int g0/0/1
+ ip address 10.0.0.2 30
+int g0/0/2
+ ip address 20.0.0.2 30
+
+ip route-static 192.168.1.0 24 10.0.0.1
+ip route-static 192.168.1.0 24 20.0.0.1 preference 80</code></pre>
+        </section>
+        <section class="card day-block searchable-block" data-day="day2" data-search="模板 4：RIPv2 动态路由全网互通 老教材或基础课程要求用 RIP 版本 2 实现多台路由器互通。">
+          <div class="tpl-head">
+            <h3>模板 4：RIPv2 动态路由全网互通 <span class="day-tag">DAY2</span></h3>
+            <button type="button" class="copy-btn" data-copy="# === R1 ===
+rip 1
+ version 2
+ undo summary               # 关闭自动汇总，支持变长子网掩码
+ network 192.168.1.0
+ network 10.0.0.0           # 注意：RIP 只能写主类自然网段！
+
+# === R2 ===
+rip 1
+ version 2
+ undo summary
+ network 10.0.0.0
+ network 192.168.2.0">一键复制整套配置</button>
+          </div>
+          <p class="muted"><strong>适用考题：</strong>老教材或基础课程要求用 RIP 版本 2 实现多台路由器互通。</p>
+          <pre class="topo-box"><code>PC1(192.168.1.0/24) ── [R1] ──(10.0.0.0/30)── [R2] ── PC2(192.168.2.0/24)</code></pre>
+          <pre class="cmd-example recitable"><code># === R1 ===
+rip 1
+ version 2
+ undo summary               # 关闭自动汇总，支持变长子网掩码
+ network 192.168.1.0
+ network 10.0.0.0           # 注意：RIP 只能写主类自然网段！
+
+# === R2 ===
+rip 1
+ version 2
+ undo summary
+ network 10.0.0.0
+ network 192.168.2.0</code></pre>
+        </section>
+        <section class="card day-block searchable-block" data-day="day2" data-search="模板 5：OSPF 多区域动态路由（Area 0 + Area 1） 多台路由器跨区域 OSPF 组网（R2 同时连接 Area 0 和 Area 1 做 ABR 区域边界路由器）。">
+          <div class="tpl-head">
+            <h3>模板 5：OSPF 多区域动态路由（Area 0 + Area 1） <span class="day-tag">DAY2</span></h3>
+            <button type="button" class="copy-btn" data-copy="# === R1 (Area 0) ===
+ospf 1 router-id 1.1.1.1
+ area 0
+  network 192.168.1.0 0.0.0.255
+  network 10.0.0.0 0.0.0.3
+
+# === R2 (ABR：左口进 Area 0，右口进 Area 1) ===
+ospf 1 router-id 2.2.2.2
+ area 0
+  network 10.0.0.0 0.0.0.3
+ area 1
+  network 20.0.0.0 0.0.0.3
+
+# === R3 (Area 1) ===
+ospf 1 router-id 3.3.3.3
+ area 1
+  network 20.0.0.0 0.0.0.3
+  network 192.168.3.0 0.0.0.255">一键复制整套配置</button>
+          </div>
+          <p class="muted"><strong>适用考题：</strong>多台路由器跨区域 OSPF 组网（R2 同时连接 Area 0 和 Area 1 做 ABR 区域边界路由器）。</p>
+          <pre class="topo-box"><code>192.168.1.0/24 ── [R1] ──(Area 0: 10.0.0.0/30)── [R2] ──(Area 1: 20.0.0.0/30)── [R3] ── 192.168.3.0/24</code></pre>
+          <pre class="cmd-example recitable"><code># === R1 (Area 0) ===
+ospf 1 router-id 1.1.1.1
+ area 0
+  network 192.168.1.0 0.0.0.255
+  network 10.0.0.0 0.0.0.3
+
+# === R2 (ABR：左口进 Area 0，右口进 Area 1) ===
+ospf 1 router-id 2.2.2.2
+ area 0
+  network 10.0.0.0 0.0.0.3
+ area 1
+  network 20.0.0.0 0.0.0.3
+
+# === R3 (Area 1) ===
+ospf 1 router-id 3.3.3.3
+ area 1
+  network 20.0.0.0 0.0.0.3
+  network 192.168.3.0 0.0.0.255</code></pre>
+        </section>
+        <section class="card day-block searchable-block" data-day="day2" data-search="模板 6：BGP 跨自治系统互联基础（EBGP） R1 属于 AS 100，R2 属于 AS 200，建立 EBGP 邻居并互传业务网段。">
+          <div class="tpl-head">
+            <h3>模板 6：BGP 跨自治系统互联基础（EBGP） <span class="day-tag">DAY2</span></h3>
+            <button type="button" class="copy-btn" data-copy="# === R1 (AS 100) ===
+bgp 100
+ router-id 1.1.1.1
+ peer 10.0.0.2 as-number 200
+ network 1.1.1.1 32         # BGP 用正掩码（32 或 255.255.255.255）
+
+# === R2 (AS 200) ===
+bgp 200
+ router-id 2.2.2.2
+ peer 10.0.0.1 as-number 100
+ network 2.2.2.2 32
+
+# 验证：dis bgp peer 看 State 是否为 Established">一键复制整套配置</button>
+          </div>
+          <p class="muted"><strong>适用考题：</strong>R1 属于 AS 100，R2 属于 AS 200，建立 EBGP 邻居并互传业务网段。</p>
+          <pre class="topo-box"><code>LoopBack0(1.1.1.1/32) [R1 AS100] ──(10.0.0.1/30 ↔ 10.0.0.2/30)── [R2 AS200] LoopBack0(2.2.2.2/32)</code></pre>
+          <pre class="cmd-example recitable"><code># === R1 (AS 100) ===
+bgp 100
+ router-id 1.1.1.1
+ peer 10.0.0.2 as-number 200
+ network 1.1.1.1 32         # BGP 用正掩码（32 或 255.255.255.255）
+
+# === R2 (AS 200) ===
+bgp 200
+ router-id 2.2.2.2
+ peer 10.0.0.1 as-number 100
+ network 2.2.2.2 32
+
+# 验证：dis bgp peer 看 State 是否为 Established</code></pre>
+        </section>
+        <section class="card day-block searchable-block" data-day="day3" data-search="模板 7：双核心网关冗余（VRRP + MSTP 常见企业网架构） SW1 和 SW2 两台三层交换机共同做 VLAN 10 的网关(192.168.10.254)，SW1 为主，SW2 为备。">
+          <div class="tpl-head">
+            <h3>模板 7：双核心网关冗余（VRRP + MSTP 常见企业网架构） <span class="day-tag">DAY3</span></h3>
+            <button type="button" class="copy-btn" data-copy="# === SW1（主核心）===
+vlan batch 10
+int Vlanif 10
+ ip address 192.168.10.252 24
+ vrrp vrid 1 virtual-ip 192.168.10.254
+ vrrp vrid 1 priority 120
+ vrrp vrid 1 preempt-mode timer delay 5
+
+# === SW2（备核心）===
+vlan batch 10
+int Vlanif 10
+ ip address 192.168.10.253 24
+ vrrp vrid 1 virtual-ip 192.168.10.254
+ # 优先级默认 100，低于 SW1 的 120，自动当 Backup">一键复制整套配置</button>
+          </div>
+          <p class="muted"><strong>适用考题：</strong>SW1 和 SW2 两台三层交换机共同做 VLAN 10 的网关(192.168.10.254)，SW1 为主，SW2 为备。</p>
+          <pre class="topo-box"><code>[SW1 主] ═══ [SW2 备]（下面接二层交换机 SW3 与 PC）</code></pre>
+          <pre class="cmd-example recitable"><code># === SW1（主核心）===
+vlan batch 10
+int Vlanif 10
+ ip address 192.168.10.252 24
+ vrrp vrid 1 virtual-ip 192.168.10.254
+ vrrp vrid 1 priority 120
+ vrrp vrid 1 preempt-mode timer delay 5
+
+# === SW2（备核心）===
+vlan batch 10
+int Vlanif 10
+ ip address 192.168.10.253 24
+ vrrp vrid 1 virtual-ip 192.168.10.254
+ # 优先级默认 100，低于 SW1 的 120，自动当 Backup</code></pre>
+        </section>
+        <section class="card day-block searchable-block" data-day="day3" data-search="模板 8：期末压轴综合大题（S5700 + AR2220 + DHCP + NAT + ACL） 内网 PC 自动拿 IP，VLAN10/20 互通，允许 NAT 上网，但禁止 VLAN20 访问外网 Server(200.1.1.2)。">
+          <div class="tpl-head">
+            <h3>模板 8：期末压轴综合大题（S5700 + AR2220 + DHCP + NAT + ACL） <span class="day-tag">DAY3</span></h3>
+            <button type="button" class="copy-btn" data-copy="# === 1. S5700 核心交换机 ===
+sysname SW1
+vlan batch 10 20 100
+dhcp enable
+
+int g0/0/1
+ port link-type access
+ port default vlan 10
+int g0/0/2
+ port link-type access
+ port default vlan 20
+int g0/0/3
+ port link-type access
+ port default vlan 100
+
+int Vlanif 10
+ ip address 192.168.10.254 24
+ dhcp select interface
+int Vlanif 20
+ ip address 192.168.20.254 24
+ dhcp select interface
+int Vlanif 100
+ ip address 10.0.0.1 30
+
+ip route-static 0.0.0.0 0 10.0.0.2
+
+# === 2. AR2220 出口路由器 ===
+sysname R1
+int g0/0/0
+ ip address 10.0.0.2 30
+int g0/0/1
+ ip address 200.1.1.1 24
+
+ip route-static 192.168.10.0 24 10.0.0.1
+ip route-static 192.168.20.0 24 10.0.0.1
+
+acl 3000
+ rule 5 deny ip source 192.168.20.0 0.0.0.255 destination 200.1.1.2 0
+ rule 10 permit ip
+int g0/0/0
+ traffic-filter inbound acl 3000
+
+acl 2000
+ rule 5 permit source 192.168.0.0 0.0.255.255
+int g0/0/1
+ nat outbound 2000">一键复制整套配置</button>
+          </div>
+          <p class="muted"><strong>适用考题：</strong>内网 PC 自动拿 IP，VLAN10/20 互通，允许 NAT 上网，但禁止 VLAN20 访问外网 Server(200.1.1.2)。</p>
+          <pre class="topo-box"><code>PC1(VLAN10) ── [S5700] G0/0/3(VLAN100) ── G0/0/0 [AR2220] G0/0/1 ── [Server 200.1.1.2]
+PC2(VLAN20) ┘</code></pre>
+          <pre class="cmd-example recitable"><code># === 1. S5700 核心交换机 ===
+sysname SW1
+vlan batch 10 20 100
+dhcp enable
+
+int g0/0/1
+ port link-type access
+ port default vlan 10
+int g0/0/2
+ port link-type access
+ port default vlan 20
+int g0/0/3
+ port link-type access
+ port default vlan 100
+
+int Vlanif 10
+ ip address 192.168.10.254 24
+ dhcp select interface
+int Vlanif 20
+ ip address 192.168.20.254 24
+ dhcp select interface
+int Vlanif 100
+ ip address 10.0.0.1 30
+
+ip route-static 0.0.0.0 0 10.0.0.2
+
+# === 2. AR2220 出口路由器 ===
+sysname R1
+int g0/0/0
+ ip address 10.0.0.2 30
+int g0/0/1
+ ip address 200.1.1.1 24
+
+ip route-static 192.168.10.0 24 10.0.0.1
+ip route-static 192.168.20.0 24 10.0.0.1
+
+acl 3000
+ rule 5 deny ip source 192.168.20.0 0.0.0.255 destination 200.1.1.2 0
+ rule 10 permit ip
+int g0/0/0
+ traffic-filter inbound acl 3000
+
+acl 2000
+ rule 5 permit source 192.168.0.0 0.0.255.255
+int g0/0/1
+ nat outbound 2000</code></pre>
+        </section>
+        <section class="card day-block searchable-block" data-day="day3" data-search="模板 9：防火墙 USG6000V 双区隔离 + 无线 AC+AP 精简上线 安全方向（Trust 访问 Untrust）或无线方向（AC6005 带 AP6050 放信号）快速套用。">
+          <div class="tpl-head">
+            <h3>模板 9：防火墙 USG6000V 双区隔离 + 无线 AC+AP 精简上线 <span class="day-tag">DAY3</span></h3>
+            <button type="button" class="copy-btn" data-copy="# === A. 防火墙 USG6000V 基础放行 + 策略 NAT ===
+sysname FW1
+int g1/0/0
+ ip address 192.168.1.254 24
+ service-manage ping permit
+int g1/0/1
+ ip address 200.1.1.1 24
+ service-manage ping permit
+
+firewall zone trust
+ add interface g1/0/0
+firewall zone untrust
+ add interface g1/0/1
+
+security-policy
+ rule name Trust_to_Untrust
+  source-zone trust
+  destination-zone untrust
+  action permit
+
+nat-policy
+ rule name EasyIP_Out
+  source-zone trust
+  egress-interface g1/0/1
+  action source-nat easy-ip">一键复制整套配置</button>
+          </div>
+          <p class="muted"><strong>适用考题：</strong>安全方向（Trust 访问 Untrust）或无线方向（AC6005 带 AP6050 放信号）快速套用。</p>
+          <pre class="topo-box"><code>内网(Trust G1/0/0) ── [USG6000V] ── (Untrust G1/0/1) 外网</code></pre>
+          <pre class="cmd-example recitable"><code># === A. 防火墙 USG6000V 基础放行 + 策略 NAT ===
+sysname FW1
+int g1/0/0
+ ip address 192.168.1.254 24
+ service-manage ping permit
+int g1/0/1
+ ip address 200.1.1.1 24
+ service-manage ping permit
+
+firewall zone trust
+ add interface g1/0/0
+firewall zone untrust
+ add interface g1/0/1
+
+security-policy
+ rule name Trust_to_Untrust
+  source-zone trust
+  destination-zone untrust
+  action permit
+
+nat-policy
+ rule name EasyIP_Out
+  source-zone trust
+  egress-interface g1/0/1
+  action source-nat easy-ip</code></pre>
+        </section>
+
+    <h2 id="sec-err">🚑 八、新手 10 大低级失误与报错急救包</h2>
+    
+    <div class="err-card searchable-block" data-search="【低级失误 NO.1】PC 配完 IP 还是 Ping 不通（甚至 ipconfig 还是 0.0.0.0） 改完 PC / Server / Client 的 IP 参数后，直接点了右上角 X 关闭，忘了点右下角【应用】！ 打开 PC 配置面板，确认 IP/掩码/网关填完后，务必点击右下角的【应用】按钮！">
+      <div class="err-title">🚑 【低级失误 NO.1】PC 配完 IP 还是 Ping 不通（甚至 ipconfig 还是 0.0.0.0）</div>
+      <p><strong>为什么会这样：</strong>改完 PC / Server / Client 的 IP 参数后，直接点了右上角 X 关闭，忘了点右下角【应用】！</p>
+      <p><strong>一分钟急救：</strong><br>打开 PC 配置面板，确认 IP/掩码/网关填完后，务必点击右下角的【应用】按钮！</p>
+    </div>
+    <div class="err-card searchable-block" data-search="【低级失误 NO.2】敲命令一直报 Unrecognized command 90% 是当前所在的【视图不对】！比如在 &lt;Huawei&gt; 敲 sysname，或在 [Huawei] 敲 ip address。 先看命令行最左边的提示符括号：尖括号 &lt; &gt; 只能看和保存；方括号 [Huawei] 配全局；[Huawei-g0/0/0] 才配接口 IP。">
+      <div class="err-title">🚑 【低级失误 NO.2】敲命令一直报 Unrecognized command</div>
+      <p><strong>为什么会这样：</strong>90% 是当前所在的【视图不对】！比如在 &lt;Huawei&gt; 敲 sysname，或在 [Huawei] 敲 ip address。</p>
+      <p><strong>一分钟急救：</strong><br>先看命令行最左边的提示符括号：尖括号 &lt; &gt; 只能看和保存；方括号 [Huawei] 配全局；[Huawei-g0/0/0] 才配接口 IP。</p>
+    </div>
+    <div class="err-card searchable-block" data-search="【低级失误 NO.3】eNSP 设备一直冒 ### 或报错 40 / 41 / 42 Windows 的 Hyper-V 冲突、VirtualBox 网卡异常、或防火墙拦截。 ① 控制面板关闭 Hyper-V 和 虚拟机平台；② eNSP 菜单【工具 → 注册设备】全选重新注册；③ 放行或暂关防火墙。">
+      <div class="err-title">🚑 【低级失误 NO.3】eNSP 设备一直冒 ### 或报错 40 / 41 / 42</div>
+      <p><strong>为什么会这样：</strong>Windows 的 Hyper-V 冲突、VirtualBox 网卡异常、或防火墙拦截。</p>
+      <p><strong>一分钟急救：</strong><br>① 控制面板关闭 Hyper-V 和 虚拟机平台；② eNSP 菜单【工具 → 注册设备】全选重新注册；③ 放行或暂关防火墙。</p>
+    </div>
+    <div class="err-card searchable-block" data-search="【低级失误 NO.4】单臂路由配置全对就是 Ping 不通 路由器子接口（如 g0/0/0.10）忘了敲 arp broadcast enable，或交换机连路由器的口没配 Trunk。 进子接口补敲 arp broadcast enable，并检查交换机互联口是否为 port link-type trunk + allow-pass vlan all。">
+      <div class="err-title">🚑 【低级失误 NO.4】单臂路由配置全对就是 Ping 不通</div>
+      <p><strong>为什么会这样：</strong>路由器子接口（如 g0/0/0.10）忘了敲 arp broadcast enable，或交换机连路由器的口没配 Trunk。</p>
+      <p><strong>一分钟急救：</strong><br>进子接口补敲 arp broadcast enable，并检查交换机互联口是否为 port link-type trunk + allow-pass vlan all。</p>
+    </div>
+    <div class="err-card searchable-block" data-search="【低级失误 NO.5】静态路由写了去程，Ping 还是 Request timeout 【只写去程，忘写回程！】通信是双向的，包能去但对方路由器不知道怎么把回包送回来。 用 Wireshark 抓包如果看到“只有请求没有应答”，立刻去对端路由器补写指向源网段的回程静态路由！">
+      <div class="err-title">🚑 【低级失误 NO.5】静态路由写了去程，Ping 还是 Request timeout</div>
+      <p><strong>为什么会这样：</strong>【只写去程，忘写回程！】通信是双向的，包能去但对方路由器不知道怎么把回包送回来。</p>
+      <p><strong>一分钟急救：</strong><br>用 Wireshark 抓包如果看到“只有请求没有应答”，立刻去对端路由器补写指向源网段的回程静态路由！</p>
+    </div>
+    <div class="err-card searchable-block" data-search="【低级失误 NO.6】OSPF 邻居起不来（dis ospf peer brief 看不到 Full） 两台设备 router-id 重复、area 号不一致、或者 network 后面错写成了正掩码。 ① 确保全网每台路由器 router-id 唯一；② 相邻接口在同一 area；③ network 后必须写【反掩码】（如 0.0.0.3）。">
+      <div class="err-title">🚑 【低级失误 NO.6】OSPF 邻居起不来（dis ospf peer brief 看不到 Full）</div>
+      <p><strong>为什么会这样：</strong>两台设备 router-id 重复、area 号不一致、或者 network 后面错写成了正掩码。</p>
+      <p><strong>一分钟急救：</strong><br>① 确保全网每台路由器 router-id 唯一；② 相邻接口在同一 area；③ network 后必须写【反掩码】（如 0.0.0.3）。</p>
+    </div>
+    <div class="err-card searchable-block" data-search="【低级失误 NO.7】ACL 规则写了但流量照样过，根本没拦住 只建了 acl 3000 和 rule，忘了进接口敲 traffic-filter inbound/outbound acl 3000；或 permit 写在了 deny 前面。 进对应接口调用 traffic-filter，并确保 rule 编号小的(如 rule 5)是 deny，大的(rule 10)才是 permit。">
+      <div class="err-title">🚑 【低级失误 NO.7】ACL 规则写了但流量照样过，根本没拦住</div>
+      <p><strong>为什么会这样：</strong>只建了 acl 3000 和 rule，忘了进接口敲 traffic-filter inbound/outbound acl 3000；或 permit 写在了 deny 前面。</p>
+      <p><strong>一分钟急救：</strong><br>进对应接口调用 traffic-filter，并确保 rule 编号小的(如 rule 5)是 deny，大的(rule 10)才是 permit。</p>
+    </div>
+    <div class="err-card searchable-block" data-search="【低级失误 NO.8】防火墙 USG6000V 直连都 Ping 不通 防火墙接口默认禁 Ping，且默认禁止所有跨区域流量。 ① 接口下敲 service-manage ping permit；② 确认接口已加入 trust/untrust；③ 确认已写 security-policy 放行。">
+      <div class="err-title">🚑 【低级失误 NO.8】防火墙 USG6000V 直连都 Ping 不通</div>
+      <p><strong>为什么会这样：</strong>防火墙接口默认禁 Ping，且默认禁止所有跨区域流量。</p>
+      <p><strong>一分钟急救：</strong><br>① 接口下敲 service-manage ping permit；② 确认接口已加入 trust/untrust；③ 确认已写 security-policy 放行。</p>
+    </div>
+    <div class="err-card searchable-block" data-search="【低级失误 NO.9】关闭重开工程后，设备里的配置全清空了！ 只点了 eNSP 顶部的保存图标，没在每台设备黑框里敲 save。 交卷/关闭前双保险：① 每台设备 &lt;用户视图&gt; 下敲 save 回车输 y；② 再点 eNSP 顶部保存图标。">
+      <div class="err-title">🚑 【低级失误 NO.9】关闭重开工程后，设备里的配置全清空了！</div>
+      <p><strong>为什么会这样：</strong>只点了 eNSP 顶部的保存图标，没在每台设备黑框里敲 save。</p>
+      <p><strong>一分钟急救：</strong><br>交卷/关闭前双保险：① 每台设备 &lt;用户视图&gt; 下敲 save 回车输 y；② 再点 eNSP 顶部保存图标。</p>
+    </div>
+    <div class="err-card searchable-block" data-search="【低级失误 NO.10】交换机之间插了两根线，结果连不上甚至卡死 二层环路引发广播风暴，或者没做 Eth-Trunk 却把 STP 关了。 保持 STP 开启（默认已开），或者把多根互联线捆绑成 Eth-Trunk 1。">
+      <div class="err-title">🚑 【低级失误 NO.10】交换机之间插了两根线，结果连不上甚至卡死</div>
+      <p><strong>为什么会这样：</strong>二层环路引发广播风暴，或者没做 Eth-Trunk 却把 STP 关了。</p>
+      <p><strong>一分钟急救：</strong><br>保持 STP 开启（默认已开），或者把多根互联线捆绑成 Eth-Trunk 1。</p>
+    </div>
+
+    <h2 id="sec-quiz">📝 九、20 道考前模拟自测题库（支持错题筛选与重测）</h2>
+    <div class="card quiz-bar">
+      <div id="quizScore"><strong>自测进度：</strong>点击下方任意选项开始测试（共 20 题）。</div>
+      <div>
+        <button type="button" id="wrongOnlyBtn" class="copy-btn">只看错题</button>
+        <button type="button" id="resetQuizBtn" class="copy-btn">全部重测</button>
+      </div>
+    </div>
+    
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">1. 在 eNSP 界面中，哪种连线可以由软件自动挑选两端合适接口，最适合新手日常使用？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="0" data-oi="0">A. Serial</button><button type="button" class="quiz-opt" data-qi="0" data-oi="1">B. Auto</button><button type="button" class="quiz-opt" data-qi="0" data-oi="2">C. POS</button><button type="button" class="quiz-opt" data-qi="0" data-oi="3">D. CTL</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>Auto（闪电图标）会自动匹配两端可用接口。</div>
+        </div>
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">2. 下面哪款交换机是【纯二层交换机】，不能配置业务 Vlanif 网关实现跨 VLAN 路由？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="1" data-oi="0">A. S5700</button><button type="button" class="quiz-opt" data-qi="1" data-oi="1">B. S3700</button><button type="button" class="quiz-opt" data-qi="1" data-oi="2">C. CE6800</button><button type="button" class="quiz-opt" data-qi="1" data-oi="3">D. CE12800</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>S3700 是经典二层接入交换机；S5700 才是主力三层交换机。</div>
+        </div>
+        <div class="quiz-card" data-ans="2">
+          <p class="quiz-q">3. 在 eNSP 中，HUB（集线器）被归类在左侧哪个图标分类下？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="2" data-oi="0">A. 交换机</button><button type="button" class="quiz-opt" data-qi="2" data-oi="1">B. 路由器</button><button type="button" class="quiz-opt" data-qi="2" data-oi="2">C. 其它设备</button><button type="button" class="quiz-opt" data-qi="2" data-oi="3">D. 终端</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>对照软件界面，HUB 和 Cloud、FRSW 一起放在【其它设备】分类下。</div>
+        </div>
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">4. 从接口视图 [Huawei-g0/0/0] 一步直接退回到用户视图 &lt;Huawei&gt;，最快按什么？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="3" data-oi="0">A. quit</button><button type="button" class="quiz-opt" data-qi="3" data-oi="1">B. Ctrl + Z</button><button type="button" class="quiz-opt" data-qi="3" data-oi="2">C. Ctrl + C</button><button type="button" class="quiz-opt" data-qi="3" data-oi="3">D. undo</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>Ctrl+Z 或 return 可从任何视图一步退回用户视图；quit 只退一级。</div>
+        </div>
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">5. 敲命令时系统提示 Error: Unrecognized command found at &#x27;^&#x27; position，最常见原因是什么？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="4" data-oi="0">A. 网线没插好</button><button type="button" class="quiz-opt" data-qi="4" data-oi="1">B. 当前所在的配置视图不对或命令拼写错误</button><button type="button" class="quiz-opt" data-qi="4" data-oi="2">C. 内存不足</button><button type="button" class="quiz-opt" data-qi="4" data-oi="3">D. 防火墙没关</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>90% 是站在了错误的视图里（比如在用户视图敲了 sysname）。</div>
+        </div>
+        <div class="quiz-card" data-ans="2">
+          <p class="quiz-q">6. 下面哪条命令可以一键查看设备所有接口的 IP、物理状态和协议状态？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="5" data-oi="0">A. dis cu</button><button type="button" class="quiz-opt" data-qi="5" data-oi="1">B. dis ip routing-table</button><button type="button" class="quiz-opt" data-qi="5" data-oi="2">C. dis ip int b</button><button type="button" class="quiz-opt" data-qi="5" data-oi="3">D. dis vlan</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>display ip interface brief（简写 dis ip int b）是排错第一步。</div>
+        </div>
+        <div class="quiz-card" data-ans="0">
+          <p class="quiz-q">7. 交换机连接普通 PC 电脑的端口，通常应该配置成哪种链路类型？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="6" data-oi="0">A. Access</button><button type="button" class="quiz-opt" data-qi="6" data-oi="1">B. Trunk</button><button type="button" class="quiz-opt" data-qi="6" data-oi="2">C. LoopBack</button><button type="button" class="quiz-opt" data-qi="6" data-oi="3">D. Serial</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>Access 口只属于一个 VLAN，专门用来连接 PC/Server 等终端。</div>
+        </div>
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">8. 交换机之间互联的 Trunk 端口，默认只放行哪个 VLAN？必须手动敲什么命令放行业务 VLAN？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="7" data-oi="0">A. 默认放行所有</button><button type="button" class="quiz-opt" data-qi="7" data-oi="1">B. 默认只放行 VLAN 1，需敲 port trunk allow-pass vlan ...</button><button type="button" class="quiz-opt" data-qi="7" data-oi="2">C. 默认全禁止</button><button type="button" class="quiz-opt" data-qi="7" data-oi="3">D. 需敲 port default vlan</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>Trunk 默认仅放行 VLAN 1，漏敲 port trunk allow-pass vlan 是跨交换机不通的头号杀手。</div>
+        </div>
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">9. 配置单臂路由时，路由器子接口下必须配置哪条命令才能正常解析 ARP？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="8" data-oi="0">A. undo shutdown</button><button type="button" class="quiz-opt" data-qi="8" data-oi="1">B. arp broadcast enable</button><button type="button" class="quiz-opt" data-qi="8" data-oi="2">C. stp edged-port enable</button><button type="button" class="quiz-opt" data-qi="8" data-oi="3">D. dhcp enable</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>华为子接口默认关闭 ARP 广播，必须手动开启 arp broadcast enable。</div>
+        </div>
+        <div class="quiz-card" data-ans="2">
+          <p class="quiz-q">10. 华为交换机默认开启的生成树协议模式是哪一种？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="9" data-oi="0">A. STP</button><button type="button" class="quiz-opt" data-qi="9" data-oi="1">B. RSTP</button><button type="button" class="quiz-opt" data-qi="9" data-oi="2">C. MSTP</button><button type="button" class="quiz-opt" data-qi="9" data-oi="3">D. 关闭状态</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>华为 S 系列交换机默认开启 MSTP（多生成树协议）。</div>
+        </div>
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">11. 想让连接 PC 的交换机端口插上网线立刻转发数据，不经历 30 秒 STP 等待，应配置什么？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="10" data-oi="0">A. stp root primary</button><button type="button" class="quiz-opt" data-qi="10" data-oi="1">B. stp edged-port enable</button><button type="button" class="quiz-opt" data-qi="10" data-oi="2">C. port link-type trunk</button><button type="button" class="quiz-opt" data-qi="10" data-oi="3">D. undo stp enable</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>配置为边缘端口（stp edged-port enable）即可跳过 30 秒监听/学习状态。</div>
+        </div>
+        <div class="quiz-card" data-ans="2">
+          <p class="quiz-q">12. 把多根物理网线捆绑成一根逻辑链路以增加带宽和冗余，使用的技术命令是？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="11" data-oi="0">A. interface Vlanif</button><button type="button" class="quiz-opt" data-qi="11" data-oi="1">B. interface LoopBack</button><button type="button" class="quiz-opt" data-qi="11" data-oi="2">C. interface Eth-Trunk</button><button type="button" class="quiz-opt" data-qi="11" data-oi="3">D. interface Tunnel</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>Eth-Trunk 即以太网链路聚合。</div>
+        </div>
+        <div class="quiz-card" data-ans="0">
+          <p class="quiz-q">13. 配置默认路由（所有未知目的地址都发给下一跳 10.0.0.2），命令怎么写？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="12" data-oi="0">A. ip route-static 0.0.0.0 0 10.0.0.2</button><button type="button" class="quiz-opt" data-qi="12" data-oi="1">B. ip route-static 10.0.0.2 24 0.0.0.0</button><button type="button" class="quiz-opt" data-qi="12" data-oi="2">C. ospf default 10.0.0.2</button><button type="button" class="quiz-opt" data-qi="12" data-oi="3">D. nat outbound 10.0.0.2</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>默认路由目的网段与掩码均为 0（0.0.0.0 0.0.0.0 或简写 0.0.0.0 0）。</div>
+        </div>
+        <div class="quiz-card" data-ans="2">
+          <p class="quiz-q">14. 静态路由默认优先级为 60，若想配一条“主线断了才启用”的浮动备用路由，priority/preference 应设为？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="13" data-oi="0">A. 10</button><button type="button" class="quiz-opt" data-qi="13" data-oi="1">B. 50</button><button type="button" class="quiz-opt" data-qi="13" data-oi="2">C. 80（大于 60 的值）</button><button type="button" class="quiz-opt" data-qi="13" data-oi="3">D. 0</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>路由优先级数值越小越优先，备用路由必须设得比 60 大（如 80 或 100）。</div>
+        </div>
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">15. 在 OSPF 中宣告 192.168.10.0/24（掩码 255.255.255.0）网段，network 后面应跟的反掩码是？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="14" data-oi="0">A. 255.255.255.0</button><button type="button" class="quiz-opt" data-qi="14" data-oi="1">B. 0.0.0.255</button><button type="button" class="quiz-opt" data-qi="14" data-oi="2">C. 0.0.0.3</button><button type="button" class="quiz-opt" data-qi="14" data-oi="3">D. 0.0.0.0</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>反掩码 = 255.255.255.255 - 255.255.255.0 = 0.0.0.255。</div>
+        </div>
+        <div class="quiz-card" data-ans="3">
+          <p class="quiz-q">16. 执行 display ospf peer brief 后，看到邻居 State 为何值才表示 OSPF 邻接关系完全建立成功？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="15" data-oi="0">A. Init</button><button type="button" class="quiz-opt" data-qi="15" data-oi="1">B. 2-Way</button><button type="button" class="quiz-opt" data-qi="15" data-oi="2">C. ExStart</button><button type="button" class="quiz-opt" data-qi="15" data-oi="3">D. Full</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>Full 状态代表双方 LSDB 链路状态数据库已完全同步。</div>
+        </div>
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">17. 配置 BGP 时，下面哪项说法是正确的？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="16" data-oi="0">A. BGP network 命令后面跟的是反掩码</button><button type="button" class="quiz-opt" data-qi="16" data-oi="1">B. BGP 宣告的路由必须先存在于本地 IP 路由表中，且用正掩码</button><button type="button" class="quiz-opt" data-qi="16" data-oi="2">C. BGP 只能在同一个 AS 内使用</button><button type="button" class="quiz-opt" data-qi="16" data-oi="3">D. BGP 不需要指定 peer</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>BGP 使用正掩码，且只宣告本地路由表中已存在的精确路由。</div>
+        </div>
+        <div class="quiz-card" data-ans="2">
+          <p class="quiz-q">18. 想要配置高级 ACL（既匹配源 IP 又匹配目的 IP 和 TCP 80 端口），ACL 编号范围应选？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="17" data-oi="0">A. 1000~1999</button><button type="button" class="quiz-opt" data-qi="17" data-oi="1">B. 2000~2999</button><button type="button" class="quiz-opt" data-qi="17" data-oi="2">C. 3000~3999</button><button type="button" class="quiz-opt" data-qi="17" data-oi="3">D. 4000~4999</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>2000~2999 为基本 ACL（仅匹配源 IP）；3000~3999 为高级 ACL。</div>
+        </div>
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">19. 路由器外网出口接口上配置 nat outbound 2000 属于哪种 NAT 方式？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="18" data-oi="0">A. 静态一对一 NAT</button><button type="button" class="quiz-opt" data-qi="18" data-oi="1">B. Easy-IP（直接借用出口接口公网 IP）</button><button type="button" class="quiz-opt" data-qi="18" data-oi="2">C. NAT Server 端口映射</button><button type="button" class="quiz-opt" data-qi="18" data-oi="3">D. DHCP 中继</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>不带 address-group 的 nat outbound 即 Easy-IP，最省事常用。</div>
+        </div>
+        <div class="quiz-card" data-ans="1">
+          <p class="quiz-q">20. 防火墙 USG6000V 默认账密是 admin / Admin@123，若直连测试 Ping 不通防火墙接口，需在接口下补哪条命令？</p>
+          <div class="quiz-opts"><button type="button" class="quiz-opt" data-qi="19" data-oi="0">A. undo shutdown</button><button type="button" class="quiz-opt" data-qi="19" data-oi="1">B. service-manage ping permit</button><button type="button" class="quiz-opt" data-qi="19" data-oi="2">C. firewall zone trust</button><button type="button" class="quiz-opt" data-qi="19" data-oi="3">D. arp broadcast enable</button></div>
+          <div class="quiz-exp" hidden><strong>解析：</strong>USG6000V 接口默认关闭所有管理流量，必须开启 service-manage ping permit。</div>
+        </div>
+  </main>
+</div>
+
+<script>
+// 复制按钮
+document.querySelectorAll('.copy-btn[data-copy]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.getAttribute('data-copy'));
+      const old = btn.textContent;
+      btn.textContent = '已复制 ✓';
+      setTimeout(() => btn.textContent = old, 1400);
+    } catch (e) {
+      alert('请手动选中代码按 Ctrl+C 复制');
+    }
+  });
+});
+
+// 全局搜索
+document.getElementById('searchInput').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.searchable-block').forEach(el => {
+    const txt = (el.getAttribute('data-search') + ' ' + el.textContent).toLowerCase();
+    el.classList.toggle('hidden', q !== '' && !txt.includes(q));
+  });
+});
+
+// 按天筛选
+document.querySelectorAll('.pill-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.getAttribute('data-filter');
+    document.querySelectorAll('.day-block').forEach(el => {
+      el.classList.toggle('hidden', f !== 'all' && el.getAttribute('data-day') !== f);
+    });
+  });
+});
+
+// 背诵遮罩模式
+const reciteBtn = document.getElementById('reciteToggle');
+reciteBtn.addEventListener('click', () => {
+  const on = document.body.classList.toggle('recite-mode');
+  reciteBtn.classList.toggle('active', on);
+  reciteBtn.textContent = on ? '👀 关闭背诵遮罩（当前可点击单条查看）' : '🙈 开启背诵遮罩（考前默写）';
+});
+document.querySelectorAll('.recitable').forEach(el => {
+  el.addEventListener('click', () => el.classList.toggle('revealed'));
+});
+
+// 打卡进度条持久化
+const chks = document.querySelectorAll('.day-chk');
+function updateProgress() {
+  let done = 0;
+  chks.forEach(c => { if (c.checked) done++; });
+  document.getElementById('progText').textContent = `${done} / ${chks.length} 天`;
+  document.getElementById('progFill').style.width = `${(done / chks.length) * 100}%`;
+}
+chks.forEach(c => {
+  const k = 'ensp_chk_' + c.getAttribute('data-chk');
+  try { if (localStorage.getItem(k) === '1') c.checked = true; } catch(e) {}
+  c.addEventListener('change', () => {
+    try { localStorage.setItem(k, c.checked ? '1' : '0'); } catch(e) {}
+    updateProgress();
+  });
+});
+updateProgress();
+
+// 亮暗模式切换
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const curDark = meta.content === 'dark' || (meta.content === 'light dark' && sysDark);
+  const target = curDark ? 'light' : 'dark';
+  const sysScheme = sysDark ? 'dark' : 'light';
+  try {
+    if (target === sysScheme) { localStorage.removeItem('color-scheme'); meta.content = 'light dark'; }
+    else { localStorage.setItem('color-scheme', target); meta.content = target; }
+  } catch (e) { meta.content = target; }
+});
+
+// 20题自测 + 错题筛选 + 重测
+let answered = new Map();
+function refreshScore() {
+  let right = 0;
+  answered.forEach(v => { if (v) right++; });
+  document.getElementById('quizScore').innerHTML =
+    `<strong>当前进度：</strong>已答 ${answered.size} / 20 题，答对 <span style="color:var(--ok);font-weight:700;">${right}</span> 题`;
+}
+document.querySelectorAll('.quiz-opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const card = opt.closest('.quiz-card');
+    const qi = opt.getAttribute('data-qi');
+    if (answered.has(qi)) return;
+    const oi = Number(opt.getAttribute('data-oi'));
+    const ans = Number(card.getAttribute('data-ans'));
+    const allOpts = card.querySelectorAll('.quiz-opt');
+    allOpts[ans].classList.add('correct');
+    const ok = oi === ans;
+    if (!ok) { opt.classList.add('wrong'); card.setAttribute('data-wrong', '1'); }
+    else { card.setAttribute('data-wrong', '0'); }
+    answered.set(qi, ok);
+    card.querySelector('.quiz-exp').hidden = false;
+    refreshScore();
+  });
+});
+let wrongOnly = false;
+document.getElementById('wrongOnlyBtn').addEventListener('click', e => {
+  wrongOnly = !wrongOnly;
+  e.target.textContent = wrongOnly ? '显示全部题目' : '只看错题';
+  document.querySelectorAll('.quiz-card').forEach(c => {
+    c.classList.toggle('hidden', wrongOnly && c.getAttribute('data-wrong') !== '1');
+  });
+});
+document.getElementById('resetQuizBtn').addEventListener('click', () => {
+  answered.clear(); wrongOnly = false;
+  document.getElementById('wrongOnlyBtn').textContent = '只看错题';
+  document.querySelectorAll('.quiz-card').forEach(c => {
+    c.classList.remove('hidden'); c.removeAttribute('data-wrong');
+    c.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+    c.querySelector('.quiz-exp').hidden = true;
+  });
+  refreshScore();
+});
+</script>
+</body>
+</html>
