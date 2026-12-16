@@ -2,8 +2,10 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>网络虚拟化与Linux网络管理资源导航</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="color-scheme" content="light dark"/>
+  <title>HookCola 工具箱与学习导航</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/bear-logo.svg"/>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <!-- Font Awesome Icons (jsDelivr 加速) -->
@@ -30,9 +32,21 @@
           }
         }
       }
-    }
+    };
+
+    // Apply saved or system theme before paint to minimize FOUC
+    (function () {
+      const saved = localStorage.getItem('theme');
+      const isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    })();
   </script>
   <style>
+    :root {
+      color-scheme: light dark;
+    }
+
     body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans SC', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
       background: linear-gradient(135deg, #dcfce7 0%, #e0f2fe 30%, #ede9fe 70%, #fae8ff 100%);
@@ -44,7 +58,12 @@
       background: linear-gradient(135deg, #041a24 0%, #08152e 35%, #150d30 70%, #1e092b 100%);
       background-attachment: fixed;
     }
-    
+
+    :where(a, button, input):focus-visible {
+      outline: 2.5px solid #06b6d4;
+      outline-offset: 2px;
+    }
+
     /* Ambient Floating Mesh Orbs (青紫色氛围光斑) */
     .ambient-orb {
       position: fixed;
@@ -104,11 +123,11 @@
     }
     .animate-enter {
       opacity: 0;
-      animation: heroFadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: heroFadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .delay-1 { animation-delay: 0.05s; }
-    .delay-2 { animation-delay: 0.12s; }
-    .delay-3 { animation-delay: 0.18s; }
+    .delay-1 { animation-delay: 0.04s; }
+    .delay-2 { animation-delay: 0.1s; }
+    .delay-3 { animation-delay: 0.16s; }
 
     /* Interactive 3D Tilt Card */
     .tilt-card {
@@ -158,6 +177,18 @@
       transition: left 0.75s ease-in-out;
     }
 
+    /* Favorite Star Button */
+    .fav-btn {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.18s, background-color 0.18s;
+    }
+    .fav-btn:hover {
+      transform: scale(1.12);
+    }
+    .fav-btn.is-fav {
+      color: #f59e0b;
+      background-color: rgba(245, 158, 11, 0.14);
+    }
+
     /* Key press bounce */
     .key-bounce {
       animation: pulseKey 0.35s ease-out;
@@ -178,13 +209,22 @@
     }
 
     /* Custom scrollbar */
-    .custom-scrollbar::-webkit-scrollbar {
-      height: 4px;
-      width: 6px;
+    .custom-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(168, 85, 247, 0.35) transparent;
     }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background-color: rgba(168, 85, 247, 0.3);
-      border-radius: 9999px;
+    @supports not (scrollbar-color: auto) {
+      .custom-scrollbar {
+        scrollbar-width: auto;
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        height: 4px;
+        width: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: rgba(168, 85, 247, 0.3);
+        border-radius: 9999px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -201,38 +241,39 @@
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-500 relative overflow-x-hidden selection:bg-purple-500 selection:text-white">
 
   <!-- Ambient Blurred Orbs for Cyan-Purple Theme -->
-  <div class="ambient-orb ambient-orb-1"></div>
-  <div class="ambient-orb ambient-orb-2"></div>
-  <div class="ambient-orb ambient-orb-3"></div>
+  <div class="ambient-orb ambient-orb-1" aria-hidden="true"></div>
+  <div class="ambient-orb ambient-orb-2" aria-hidden="true"></div>
+  <div class="ambient-orb ambient-orb-3" aria-hidden="true"></div>
 
   <!-- Toast Notification -->
-  <div class="fixed top-5 right-5 z-50 transform -translate-y-24 scale-90 opacity-0 pointer-events-none transition-all duration-300 cubic-bezier(0.34, 1.56, 0.64, 1) flex items-center gap-2.5 px-4 py-2.5 rounded-2xl shadow-2xl bg-slate-900/90 dark:bg-white/95 backdrop-blur-md text-white dark:text-slate-900 text-sm font-medium border border-white/10 dark:border-slate-800/20" id="toast">
+  <div class="fixed top-5 right-5 z-50 transform -translate-y-24 scale-90 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl shadow-2xl bg-slate-900/90 dark:bg-white/95 backdrop-blur-md text-white dark:text-slate-900 text-sm font-medium border border-white/10 dark:border-slate-800/20" id="toast" role="status" aria-live="polite">
     <div class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 dark:text-emerald-600 flex items-center justify-center text-xs">
-      <i class="fa-solid fa-check" id="toast-icon"></i>
+      <i class="fa-solid fa-check" id="toast-icon" aria-hidden="true"></i>
     </div>
-    <span id="toast-msg">已复制密码！</span>
+    <span id="toast-msg">操作成功</span>
   </div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 w-full border-b border-white/40 dark:border-purple-950/40 bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl transition-all duration-300 shadow-sm">
+  <header class="sticky top-0 z-40 w-full border-b border-white/40 dark:border-purple-950/40 bg-white/65 dark:bg-slate-950/65 backdrop-blur-xl transition-all duration-300 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between relative z-10 gap-3">
       <!-- Logo & Title -->
-      <div class="flex items-center gap-3 cursor-pointer select-none" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20 hover:scale-105 transition-transform duration-300">
-          <i class="fa-solid fa-network-wired text-lg"></i>
+      <button type="button" class="flex items-center gap-3 cursor-pointer select-none text-left rounded-xl focus-visible:outline-none" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="回到顶部">
+        <div class="w-10 h-10 rounded-xl bg-white/95 dark:bg-slate-100/95 p-1 flex items-center justify-center shadow-md shadow-cyan-500/15 border border-cyan-200/70 dark:border-purple-400/40 hover:scale-105 hover:-rotate-3 transition-transform duration-300 shrink-0">
+          <img src="./assets/bear-logo.svg" alt="" class="w-full h-full object-contain"/>
         </div>
         <div class="hidden sm:block">
-          <h1 class="font-bold text-base tracking-tight bg-gradient-to-r from-cyan-700 via-indigo-600 to-purple-600 dark:from-cyan-400 dark:via-indigo-300 dark:to-purple-400 bg-clip-text text-transparent">
-            网络虚拟化与Linux网络管理资源导航
-          </h1>
+          <span class="block font-extrabold text-base tracking-tight bg-gradient-to-r from-cyan-700 via-indigo-600 to-purple-600 dark:from-cyan-400 dark:via-indigo-300 dark:to-purple-400 bg-clip-text text-transparent">
+            HookCola 工具箱与学习导航
+          </span>
         </div>
-      </div>
+      </button>
 
       <!-- Quick Search Bar -->
       <div class="flex-1 max-w-sm mx-2">
         <div class="relative group/search">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs transition-colors group-focus-within/search:text-cyan-500" id="search-icon"></i>
-          <input class="w-full pl-8 pr-12 py-1.5 bg-white/70 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-900 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-xs sm:text-sm border border-slate-200/60 dark:border-purple-900/40 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all placeholder:text-slate-400 shadow-inner" id="search-input" placeholder="搜索资源或输入提取码..." type="text"/>
+          <label for="search-input" class="sr-only">搜索工具、实训或学习资料</label>
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs transition-colors group-focus-within/search:text-cyan-500" id="search-icon" aria-hidden="true"></i>
+          <input class="w-full pl-8 pr-12 py-1.5 bg-white/75 dark:bg-slate-900/75 hover:bg-white dark:hover:bg-slate-900 focus:bg-white dark:focus:bg-slate-900 rounded-xl text-xs sm:text-sm border border-slate-200/60 dark:border-purple-900/40 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all placeholder:text-slate-400 shadow-inner" id="search-input" placeholder="搜索 PDF、图片、NetLab 或笔记..." type="search" autocomplete="off"/>
           <span class="hidden md:flex items-center absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded transition-all pointer-events-none select-none" id="ctrl-k-badge">
             Ctrl K
           </span>
@@ -241,416 +282,523 @@
 
       <!-- Actions -->
       <div class="flex items-center gap-2">
-        <button aria-label="切换浅色/深色模式" class="p-2 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 active:scale-90 transition-all duration-300" id="theme-toggle">
-          <i class="fa-regular fa-moon text-sm dark:hidden" id="theme-moon"></i>
-          <i class="fa-regular fa-sun text-sm hidden dark:inline-block text-amber-300" id="theme-sun"></i>
+        <button type="button" aria-label="切换浅色或深色模式" class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 active:scale-90 transition-all duration-300" id="theme-toggle">
+          <i class="fa-regular fa-moon text-sm dark:hidden" id="theme-moon" aria-hidden="true"></i>
+          <i class="fa-regular fa-sun text-sm hidden dark:inline-block text-amber-300" id="theme-sun" aria-hidden="true"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero Header (精简风格) -->
-  <section class="py-8 px-4 sm:px-6 max-w-6xl mx-auto w-full relative z-10">
-    <div class="animate-enter delay-1 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl border border-white/60 dark:border-purple-900/30 rounded-3xl p-6 sm:p-7 shadow-sm">
-      <div>
-        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          网络虚拟化与Linux网络管理资源导航
-        </h2>
-        <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-          在线文档查阅、笔记下载与工具快捷入口，供大朋友们学习使用诶
-        </p>
+  <!-- Hero Header -->
+  <section class="pt-7 pb-5 px-4 sm:px-6 max-w-6xl mx-auto w-full relative z-10">
+    <div class="animate-enter delay-1 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 bg-white/45 dark:bg-slate-900/45 backdrop-blur-xl border border-white/65 dark:border-purple-900/35 rounded-3xl p-6 sm:p-7 shadow-sm">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/95 dark:bg-slate-100/95 p-1.5 flex items-center justify-center shadow-lg shadow-purple-500/10 border border-white dark:border-purple-400/40 shrink-0">
+          <img src="./assets/bear-logo.svg" alt="HookCola 小熊徽标" class="w-full h-full object-contain"/>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            HookCola 工具箱与学习导航
+          </h1>
+          <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            纯本地零上传效率工具、路由交换实训平台与网工学习笔记入口，供大朋友们学习提效使用诶
+          </p>
+        </div>
       </div>
 
-      <!-- Quick Password Tag -->
-      <div class="flex items-center gap-3 shrink-0">
-        <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-cyan-200/50 dark:border-purple-800/40 px-4 py-2 rounded-2xl flex items-center gap-3 shadow-xs hover:border-purple-400/60 transition-all cursor-pointer group" onclick="copyPassword('123', '统一提取码')" title="点击复制提取码">
-          <div class="text-left">
-            <div class="text-[10px] text-slate-400">蓝奏云统一提取码</div>
-            <div class="font-mono font-bold text-sm text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
-              <span>123</span>
-              <i class="fa-regular fa-copy text-xs text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors"></i>
-            </div>
-          </div>
+      <!-- Dynamic Site Overview Stats -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-rose-200/60 dark:border-rose-900/40 px-3.5 py-2 rounded-2xl text-center min-w-[74px]">
+          <div class="text-base font-extrabold text-rose-600 dark:text-rose-400 leading-tight" id="stat-tools">4</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400">效率工具</div>
+        </div>
+        <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-teal-200/60 dark:border-teal-900/40 px-3.5 py-2 rounded-2xl text-center min-w-[74px]">
+          <div class="text-base font-extrabold text-teal-600 dark:text-teal-400 leading-tight" id="stat-labs">1</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400">互动实训</div>
+        </div>
+        <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-indigo-200/60 dark:border-indigo-900/40 px-3.5 py-2 rounded-2xl text-center min-w-[74px]">
+          <div class="text-base font-extrabold text-indigo-600 dark:text-indigo-400 leading-tight" id="stat-study">6</div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400">文档笔记</div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 pb-12 space-y-6 relative z-10">
+  <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 pb-14 space-y-6 relative z-10">
     <!-- Category Tabs -->
-    <div class="animate-enter delay-2 flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
-      <button class="category-btn active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-cyan-600 to-purple-600 text-white shadow-sm shadow-purple-500/20 active:scale-95" data-category="all">
-        全部 (11)
+    <nav aria-label="资源分类筛选" class="animate-enter delay-2 flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+      <button type="button" class="category-btn active px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-cyan-600 to-purple-600 text-white shadow-sm shadow-purple-500/20 active:scale-95 shrink-0" data-category="all">
+        全部 <span class="tab-count opacity-85 ml-0.5" data-count-for="all"></span>
       </button>
-      <button class="category-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-800/50 active:scale-95 transition-all" data-category="doc">
-        <i class="fa-solid fa-book-open mr-1 text-cyan-500"></i>在线文档
+      <button type="button" class="category-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/55 dark:hover:bg-slate-800/55 active:scale-95 transition-all shrink-0" data-category="tool">
+        <i class="fa-solid fa-wand-magic-sparkles mr-1 text-rose-500" aria-hidden="true"></i>效率工具 <span class="tab-count opacity-75 ml-0.5" data-count-for="tool"></span>
       </button>
-      <button class="category-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-800/50 active:scale-95 transition-all" data-category="download">
-        <i class="fa-solid fa-download mr-1 text-purple-500"></i>笔记下载
+      <button type="button" class="category-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/55 dark:hover:bg-slate-800/55 active:scale-95 transition-all shrink-0" data-category="lab">
+        <i class="fa-solid fa-terminal mr-1 text-teal-500" aria-hidden="true"></i>互动实训 <span class="tab-count opacity-75 ml-0.5" data-count-for="lab"></span>
       </button>
-      <button class="category-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-800/50 active:scale-95 transition-all" data-category="tool">
-        <i class="fa-solid fa-wrench mr-1 text-pink-500"></i>实用工具
+      <button type="button" class="category-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/55 dark:hover:bg-slate-800/55 active:scale-95 transition-all shrink-0" data-category="doc">
+        <i class="fa-solid fa-book-open mr-1 text-cyan-500" aria-hidden="true"></i>在线文档 <span class="tab-count opacity-75 ml-0.5" data-count-for="doc"></span>
       </button>
-    </div>
+      <button type="button" class="category-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/55 dark:hover:bg-slate-800/55 active:scale-95 transition-all shrink-0" data-category="download">
+        <i class="fa-solid fa-download mr-1 text-purple-500" aria-hidden="true"></i>笔记下载 <span class="tab-count opacity-75 ml-0.5" data-count-for="download"></span>
+      </button>
+      <button type="button" class="category-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/55 dark:hover:bg-slate-800/55 active:scale-95 transition-all shrink-0" data-category="fav" id="fav-tab-btn">
+        <i class="fa-solid fa-star mr-1 text-amber-500" aria-hidden="true"></i>我的收藏 <span class="tab-count opacity-75 ml-0.5" data-count-for="fav"></span>
+      </button>
+    </nav>
 
-    <!-- Cards Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 animate-enter delay-3" id="main-grid">
-
-      <!-- 0. NetLab 路由交换全能实训练习平台 -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-teal-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-teal-500/10 transition-all duration-300 flex flex-col justify-between" data-category="tool" data-keywords="netlab 路由交换 实训 练习 平台 cli 模拟器 交换机 路由器 cs6200 vlan ospf dhcp nat pat acl 排错 刷题">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-cyan-600 text-white flex items-center justify-center text-lg shadow-sm shadow-teal-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-terminal"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/50 dark:border-teal-800/50">
-              互动实训
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-            NetLab 路由交换实训平台
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            11 大真机 CLI 仿真关卡 · 交互拓扑 · 故障排错 · 题库与跨端同步
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400 flex items-center gap-1">
-            <i class="fa-solid fa-mobile-screen text-[10px]"></i> 多端护眼适配
+    <!-- Section 1: 效率工具箱 -->
+    <section class="resource-section space-y-4 animate-enter delay-3" id="section-tools" data-section="tools">
+      <div class="section-heading flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-5 rounded-full bg-gradient-to-b from-rose-500 to-purple-600" aria-hidden="true"></span>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">效率工具箱</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50/90 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/50 font-medium">
+            纯本地运行 · 零上传
           </span>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-teal-500 to-cyan-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="./netlab/">
-            <span>开始练习</span>
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-          </a>
         </div>
-      </article>
-
-      <!-- 1. 网络虚拟化 (飞书) -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-cyan-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-cyan-500/10 transition-all duration-300 flex flex-col justify-between" data-category="doc" data-keywords="网络虚拟化 飞书 知识库 在线文档 笔记 wiki">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center text-lg shadow-sm shadow-cyan-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-cloud"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200/50 dark:border-cyan-800/50">
-              飞书文档
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
-            网络虚拟化
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            飞书在线知识库与学习文档
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400 flex items-center gap-1">
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> 随开随学
-          </span>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="https://hcnrxqmame49.feishu.cn/wiki/AIw3wZyxxinMbSkK0H8c8J51nFe?from=from_copylink" rel="noopener noreferrer" target="_blank">
-            <span>打开文档</span>
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-          </a>
-        </div>
-      </article>
-
-      <!-- 2. Linux网络管理 (飞书) -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-emerald-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-300 flex flex-col justify-between" data-category="doc" data-keywords="Linux网络管理 飞书 知识库 在线文档 笔记 wiki linux">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center text-lg shadow-sm shadow-emerald-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-brands fa-linux"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/50">
-              飞书文档
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-            Linux网络管理
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            飞书在线知识库与学习文档
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400 flex items-center gap-1">
-            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> 随开随学
-          </span>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="https://hcnrxqmame49.feishu.cn/wiki/Ay0mwBvTwifLbPkthpKcrIRunDb?from=from_copylink" rel="noopener noreferrer" target="_blank">
-            <span>打开文档</span>
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-          </a>
-        </div>
-      </article>
-
-      <!-- 3. 网络虚拟化无水印单文件word -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-indigo-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300 flex flex-col justify-between" data-category="download" data-keywords="网络虚拟化 无水印 单文件 word 123 蓝奏云 网盘 下载 笔记">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-blue-600 text-white flex items-center justify-center text-lg shadow-sm shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-regular fa-file-word"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/50">
-              无水印 Word
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-            网络虚拟化笔记 (Word)
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            无水印完整单文件（蓝奏云盘）
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <button class="copy-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-all active:scale-95" onclick="copyPassword('123', '网络虚拟化', this)" title="点击复制提取码">
-            <i class="copy-icon fa-solid fa-key text-amber-500 text-[10px]"></i>
-            <span>密码: <strong class="font-mono text-indigo-600 dark:text-indigo-400">123</strong></span>
-            <i class="copy-tail-icon fa-regular fa-copy text-[10px] text-slate-400 ml-0.5"></i>
-          </button>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 shadow-sm transition-all" href="https://wwbxt.lanzoul.com/b00jfni8bg" rel="noopener noreferrer" target="_blank">
-            <span>下载</span>
-            <i class="fa-solid fa-download text-[10px]"></i>
-          </a>
-        </div>
-      </article>
-
-      <!-- 4. Linux网络管理无水印单文件word -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-purple-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-purple-500/10 transition-all duration-300 flex flex-col justify-between" data-category="download" data-keywords="Linux网络管理 无水印 单文件 word 123 蓝奏云 网盘 下载 笔记">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-600 text-white flex items-center justify-center text-lg shadow-sm shadow-purple-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-file-word"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200/50 dark:border-purple-800/50">
-              无水印 Word
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-            Linux网络管理笔记 (Word)
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            无水印完整单文件（蓝奏云盘）
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <button class="copy-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-all active:scale-95" onclick="copyPassword('123', 'Linux网络管理', this)" title="点击复制提取码">
-            <i class="copy-icon fa-solid fa-key text-amber-500 text-[10px]"></i>
-            <span>密码: <strong class="font-mono text-purple-600 dark:text-purple-400">123</strong></span>
-            <i class="copy-tail-icon fa-regular fa-copy text-[10px] text-slate-400 ml-0.5"></i>
-          </button>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 active:scale-95 shadow-sm transition-all" href="https://wwbxt.lanzoul.com/b00jfni8ch" rel="noopener noreferrer" target="_blank">
-            <span>下载</span>
-            <i class="fa-solid fa-download text-[10px]"></i>
-          </a>
-        </div>
-      </article>
-
-      <!-- 5. 水印工具 -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-pink-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-pink-500/10 transition-all duration-300 flex flex-col justify-between" data-category="tool" data-keywords="水印工具 watermark 图片加水印 word加水印 批量加水印 hookcola">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-500 to-purple-600 text-white flex items-center justify-center text-lg shadow-sm shadow-pink-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-stamp"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-pink-50 dark:bg-pink-950/50 text-pink-700 dark:text-pink-300 border border-pink-200/50 dark:border-pink-800/50">
-              在线工具
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-pink-600 dark:group-hover:text-pink-400 transition-colors">
-            水印工具
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            图片加水印与Word图片一键加水印，本地即时处理
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400 flex items-center gap-1">
-            <i class="fa-solid fa-shield-halved text-emerald-500 text-[10px]"></i> 免安装
-          </span>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="https://hookcola.github.io/gateway/watermark.html" rel="noopener noreferrer" target="_blank">
-            <span>立即使用</span>
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-          </a>
-        </div>
-      </article>
-
-      <!-- 6. PPT 大小压缩与放大工具 -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-orange-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-300 flex flex-col justify-between" data-category="tool" data-keywords="PPT 大小压缩 放大 幻灯片 压缩 瘦身 增容 画幅 比例 缩放 16:9 4:3 powerpoint pptx gateway hookcola">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-500 to-rose-600 text-white flex items-center justify-center text-lg shadow-sm shadow-orange-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-file-powerpoint"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-300 border border-orange-200/50 dark:border-orange-800/50">
-              在线工具
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-            PPT 大小压缩与放大
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            PPTX 文件体积智能压缩瘦身、安全增容放大与画幅比例缩放
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400 flex items-center gap-1">
-            <i class="fa-solid fa-bolt text-amber-500 text-[10px]"></i> 本地秒级处理
-          </span>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-orange-500 to-rose-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="https://hookcola.github.io/gateway/ppt_size_tool.html" rel="noopener noreferrer" target="_blank">
-            <span>立即使用</span>
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-          </a>
-        </div>
-      </article>
-
-      <!-- 7. 图片智能压缩 (OptiMorph) -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-indigo-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300 flex flex-col justify-between" data-category="tool" data-keywords="图片压缩 image compressor tinypng 智能压缩 optimorph webp png jpeg 批量压缩 格式转换 降噪 缩小图片 hookcola">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center text-lg shadow-sm shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-images"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/50">
-              在线工具
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-            图片智能压缩 (OptiMorph)
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            TinyPNG 级批量图片压缩，支持透明PNG保护、格式转换与指定大小
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400 flex items-center gap-1">
-            <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 text-[10px]"></i> 纯本地秒级
-          </span>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="https://hookcola.github.io/gateway/image_compressor.html" rel="noopener noreferrer" target="_blank">
-            <span>立即使用</span>
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-          </a>
-        </div>
-      </article>
-
-      <!-- 7.5 PDF 页面工坊 -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-rose-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 flex flex-col justify-between" data-category="tool" data-keywords="PDF 页面工坊 提取 删除 替换 添加 插入 合并 拆分 排序 旋转 pdf editor split merge replace extract hookcola">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-500 via-red-500 to-purple-600 text-white flex items-center justify-center text-lg shadow-sm shadow-rose-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-file-pdf"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/50 dark:border-rose-800/50">
-              在线工具
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-            PDF 页面工坊
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            快速提取、删除、替换与任意位置添加 PDF/图片/空白页，支持拖拽重排
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400 flex items-center gap-1">
-            <i class="fa-solid fa-shield-halved text-emerald-500 text-[10px]"></i> 纯本地无损
-          </span>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-rose-500 to-purple-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="./pdf_editor.html" rel="noopener noreferrer" target="_blank">
-            <span>立即使用</span>
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-          </a>
-        </div>
-      </article>
-
-      <!-- 8. eNSP 3天零基础速成备考手册 (在线版) -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-sky-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 transition-all duration-300 flex flex-col justify-between" data-category="doc" data-keywords="eNSP 3天零基础速成备考手册 华为 备考 手册 教程 在线文档 速成 数通 网络实验 huawei">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 text-white flex items-center justify-center text-lg shadow-sm shadow-sky-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-graduation-cap"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200/50 dark:border-sky-800/50">
-              在线备考手册
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
-            eNSP 3天零基础速成备考手册
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            华为 eNSP 零基础速成交互式备考手册，支持章节检索与进度追踪
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400 flex items-center gap-1">
-            <i class="fa-solid fa-bolt text-sky-500 text-[10px]"></i> 纯本地秒开
-          </span>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="./ensp_guide.html" rel="noopener noreferrer" target="_blank">
-            <span>打开手册</span>
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-          </a>
-        </div>
-      </article>
-
-      <!-- 9. eNSP 3天零基础速成备考手册 (Word) -->
-      <article class="resource-card tilt-card group relative bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl border border-white/70 dark:border-white/10 hover:border-teal-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-teal-500/10 transition-all duration-300 flex flex-col justify-between" data-category="download" data-keywords="eNSP 3天零基础速成备考手册 word docx 123 蓝奏云 网盘 下载 备考 华为">
-        <div class="spotlight-overlay"></div>
-        <div class="relative z-10">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-600 text-white flex items-center justify-center text-lg shadow-sm shadow-teal-500/20 group-hover:scale-105 transition-transform">
-              <i class="fa-regular fa-file-word"></i>
-            </div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/50 dark:border-teal-800/50">
-              Word 手册
-            </span>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-            eNSP 备考手册 (Word)
-          </h3>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            eNSP 3天零基础速成备考手册完整版（蓝奏云盘）
-          </p>
-        </div>
-        <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <button class="copy-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition-all active:scale-95" onclick="copyPassword('123', 'eNSP备考手册', this)" title="点击复制提取码">
-            <i class="copy-icon fa-solid fa-key text-amber-500 text-[10px]"></i>
-            <span>密码: <strong class="font-mono text-teal-600 dark:text-teal-400">123</strong></span>
-            <i class="copy-tail-icon fa-regular fa-copy text-[10px] text-slate-400 ml-0.5"></i>
-          </button>
-          <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 active:scale-95 shadow-sm transition-all" href="https://wwbxt.lanzoul.com/izJb84ick17i" rel="noopener noreferrer" target="_blank">
-            <span>下载</span>
-            <i class="fa-solid fa-download text-[10px]"></i>
-          </a>
-        </div>
-      </article>
-
-    </div>
-
-    <!-- Empty Search State -->
-    <div class="hidden text-center py-12 animate-enter" id="empty-state">
-      <div class="w-12 h-12 rounded-2xl bg-white/60 dark:bg-slate-800/60 text-slate-400 flex items-center justify-center text-xl mx-auto mb-3 shadow-inner">
-        <i class="fa-solid fa-magnifying-glass"></i>
+        <span class="text-xs text-slate-400">点击右上角星标可置顶常用工具</span>
       </div>
-      <h4 class="text-sm font-semibold text-slate-700 dark:text-slate-300">未找到相关资源</h4>
-      <p class="text-xs text-slate-400 mt-1">请尝试更换搜索关键词</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 section-grid">
+        <!-- PDF 页面工坊 -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-rose-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 flex flex-col justify-between" data-id="pdf-editor" data-category="tool" data-keywords="PDF 页面工坊 提取 删除 替换 添加 插入 合并 拆分 排序 旋转 pdf editor split merge replace extract hookcola">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-500 via-red-500 to-purple-600 text-white flex items-center justify-center text-lg shadow-sm shadow-rose-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/50 dark:border-rose-800/50">
+                  文档处理
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏 PDF 页面工坊" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              PDF 页面工坊
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              快速提取、删除、替换与任意位置添加 PDF/图片/空白页，支持拖拽重排
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400 flex items-center gap-1">
+              <i class="fa-solid fa-shield-halved text-emerald-500 text-[10px]" aria-hidden="true"></i> 纯本地无损
+            </span>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-rose-500 to-purple-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="./pdf_editor.html" rel="noopener noreferrer" target="_blank">
+              <span>立即使用</span>
+              <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 图片智能压缩 (OptiMorph) -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-indigo-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300 flex flex-col justify-between" data-id="image-compressor" data-category="tool" data-keywords="图片压缩 image compressor tinypng 智能压缩 optimorph webp png jpeg 批量压缩 格式转换 降噪 缩小图片 hookcola">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-center text-lg shadow-sm shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-images" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/50">
+                  图像处理
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏图片智能压缩" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              图片智能压缩 (OptiMorph)
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              TinyPNG 级批量图片压缩，支持透明 PNG 保护、格式转换与指定目标体积
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400 flex items-center gap-1">
+              <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 text-[10px]" aria-hidden="true"></i> 纯本地秒级
+            </span>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="./image_compressor.html" rel="noopener noreferrer" target="_blank">
+              <span>立即使用</span>
+              <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- PPT 大小压缩与放大工具 -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-orange-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-orange-500/10 transition-all duration-300 flex flex-col justify-between" data-id="ppt-size-tool" data-category="tool" data-keywords="PPT 大小压缩 放大 幻灯片 压缩 瘦身 增容 画幅 比例 缩放 16:9 4:3 powerpoint pptx gateway hookcola">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-500 to-rose-600 text-white flex items-center justify-center text-lg shadow-sm shadow-orange-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-300 border border-orange-200/50 dark:border-orange-800/50">
+                  文档处理
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏 PPT 大小压缩与放大" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+              PPT 大小压缩与放大
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              PPTX 文件体积智能压缩瘦身、安全增容放大与画幅比例缩放
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400 flex items-center gap-1">
+              <i class="fa-solid fa-bolt text-amber-500 text-[10px]" aria-hidden="true"></i> 本地秒级处理
+            </span>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-orange-500 to-rose-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="./ppt_size_tool.html" rel="noopener noreferrer" target="_blank">
+              <span>立即使用</span>
+              <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 水印工具 -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-pink-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-pink-500/10 transition-all duration-300 flex flex-col justify-between" data-id="watermark-tool" data-category="tool" data-keywords="水印工具 watermark 图片加水印 word加水印 批量加水印 hookcola">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-500 to-purple-600 text-white flex items-center justify-center text-lg shadow-sm shadow-pink-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-stamp" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-pink-50 dark:bg-pink-950/50 text-pink-700 dark:text-pink-300 border border-pink-200/50 dark:border-pink-800/50">
+                  批量保护
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏水印工具" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-pink-600 dark:group-hover:text-pink-400 transition-colors">
+              水印工具
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              图片加水印与 Word 图片一键批量加水印，本地即时处理
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400 flex items-center gap-1">
+              <i class="fa-solid fa-shield-halved text-emerald-500 text-[10px]" aria-hidden="true"></i> 免安装
+            </span>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-pink-500 to-purple-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="./watermark.html" rel="noopener noreferrer" target="_blank">
+              <span>立即使用</span>
+              <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 2: 网工实训与学习资料 -->
+    <section class="resource-section space-y-4 animate-enter delay-3" id="section-study" data-section="study">
+      <div class="section-heading flex flex-wrap items-center justify-between gap-3 px-1">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-5 rounded-full bg-gradient-to-b from-cyan-500 to-indigo-600" aria-hidden="true"></span>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">网工实训与学习资料</h2>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-cyan-50/90 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/50 font-medium">
+            路由交换 · Linux · eNSP
+          </span>
+        </div>
+
+        <!-- Contextual Lanzou Password Pill -->
+        <button type="button" class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-purple-200/70 dark:border-purple-800/50 px-3 py-1.5 rounded-xl inline-flex items-center gap-2 text-xs shadow-xs hover:border-purple-400/80 active:scale-95 transition-all group" onclick="copyPassword('123', '蓝奏云统一提取码', this)" title="点击复制蓝奏云统一提取码">
+          <i class="fa-solid fa-key text-amber-500 text-[10px]" aria-hidden="true"></i>
+          <span class="text-slate-500 dark:text-slate-400">笔记蓝奏云统一提取码:</span>
+          <strong class="font-mono text-purple-600 dark:text-purple-400">123</strong>
+          <i class="copy-tail-icon fa-regular fa-copy text-[11px] text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 section-grid">
+        <!-- NetLab 路由交换全能实训练习平台 -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-teal-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-teal-500/10 transition-all duration-300 flex flex-col justify-between" data-id="netlab" data-category="lab" data-keywords="netlab 路由交换 实训 练习 平台 cli 模拟器 交换机 路由器 cs6200 vlan ospf dhcp nat pat acl 排错 刷题">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-cyan-600 text-white flex items-center justify-center text-lg shadow-sm shadow-teal-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-terminal" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/50 dark:border-teal-800/50">
+                  互动实训
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏 NetLab 路由交换实训平台" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+              NetLab 路由交换实训平台
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              11 大真机 CLI 仿真关卡 · 交互拓扑 · 故障排错 · 题库与跨端同步
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400 flex items-center gap-1">
+              <i class="fa-solid fa-mobile-screen text-[10px]" aria-hidden="true"></i> 多端护眼适配
+            </span>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-teal-500 to-cyan-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="./netlab/">
+              <span>开始练习</span>
+              <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- eNSP 3天零基础速成备考手册 (在线版) -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-sky-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-sky-500/10 transition-all duration-300 flex flex-col justify-between" data-id="ensp-guide" data-category="doc" data-keywords="eNSP 3天零基础速成备考手册 华为 备考 手册 教程 在线文档 速成 数通 网络实验 huawei">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-blue-600 text-white flex items-center justify-center text-lg shadow-sm shadow-sky-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200/50 dark:border-sky-800/50">
+                  在线备考手册
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏 eNSP 备考手册" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+              eNSP 3天零基础速成备考手册
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              华为 eNSP 零基础速成交互式备考手册，支持章节检索与进度追踪
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400 flex items-center gap-1">
+              <i class="fa-solid fa-bolt text-sky-500 text-[10px]" aria-hidden="true"></i> 纯本地秒开
+            </span>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-sky-500 to-blue-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="./ensp_guide.html" rel="noopener noreferrer" target="_blank">
+              <span>打开手册</span>
+              <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 网络虚拟化 (飞书) -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-cyan-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-cyan-500/10 transition-all duration-300 flex flex-col justify-between" data-id="virt-feishu" data-category="doc" data-keywords="网络虚拟化 飞书 知识库 在线文档 笔记 wiki">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center text-lg shadow-sm shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-cloud" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 border border-cyan-200/50 dark:border-cyan-800/50">
+                  飞书文档
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏网络虚拟化飞书文档" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
+              网络虚拟化
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              飞书在线知识库与课程学习文档
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400 flex items-center gap-1">
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i> 随开随学
+            </span>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="https://hcnrxqmame49.feishu.cn/wiki/AIw3wZyxxinMbSkK0H8c8J51nFe?from=from_copylink" rel="noopener noreferrer" target="_blank">
+              <span>打开文档</span>
+              <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- Linux网络管理 (飞书) -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-emerald-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-300 flex flex-col justify-between" data-id="linux-feishu" data-category="doc" data-keywords="Linux网络管理 飞书 知识库 在线文档 笔记 wiki linux">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center text-lg shadow-sm shadow-emerald-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-brands fa-linux" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/50">
+                  飞书文档
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏 Linux 网络管理飞书文档" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+              Linux 网络管理
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              飞书在线知识库与课程学习文档
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400 flex items-center gap-1">
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i> 随开随学
+            </span>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-90 active:scale-95 shadow-sm transition-all" href="https://hcnrxqmame49.feishu.cn/wiki/Ay0mwBvTwifLbPkthpKcrIRunDb?from=from_copylink" rel="noopener noreferrer" target="_blank">
+              <span>打开文档</span>
+              <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- 网络虚拟化无水印单文件word -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-indigo-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300 flex flex-col justify-between" data-id="virt-word" data-category="download" data-keywords="网络虚拟化 无水印 单文件 word 123 蓝奏云 网盘 下载 笔记">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-blue-600 text-white flex items-center justify-center text-lg shadow-sm shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-regular fa-file-word" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/50">
+                  无水印 Word
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏网络虚拟化笔记 Word" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              网络虚拟化笔记 (Word)
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              无水印完整单文件（蓝奏云盘）
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <button type="button" class="copy-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95" onclick="copyPassword('123', '网络虚拟化', this)" title="点击复制提取码">
+              <i class="copy-icon fa-solid fa-key text-amber-500 text-[10px]" aria-hidden="true"></i>
+              <span>密码: <strong class="font-mono text-indigo-600 dark:text-indigo-400">123</strong></span>
+              <i class="copy-tail-icon fa-regular fa-copy text-[10px] text-slate-400 ml-0.5" aria-hidden="true"></i>
+            </button>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 shadow-sm transition-all" href="https://wwbxt.lanzoul.com/b00jfni8bg" rel="noopener noreferrer" target="_blank">
+              <span>下载</span>
+              <i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- Linux网络管理无水印单文件word -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-purple-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-purple-500/10 transition-all duration-300 flex flex-col justify-between" data-id="linux-word" data-category="download" data-keywords="Linux网络管理 无水印 单文件 word 123 蓝奏云 网盘 下载 笔记">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-500 to-indigo-600 text-white flex items-center justify-center text-lg shadow-sm shadow-purple-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-file-word" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200/50 dark:border-purple-800/50">
+                  无水印 Word
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏 Linux 网络管理笔记 Word" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
+              Linux 网络管理笔记 (Word)
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              无水印完整单文件（蓝奏云盘）
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <button type="button" class="copy-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95" onclick="copyPassword('123', 'Linux网络管理', this)" title="点击复制提取码">
+              <i class="copy-icon fa-solid fa-key text-amber-500 text-[10px]" aria-hidden="true"></i>
+              <span>密码: <strong class="font-mono text-purple-600 dark:text-purple-400">123</strong></span>
+              <i class="copy-tail-icon fa-regular fa-copy text-[10px] text-slate-400 ml-0.5" aria-hidden="true"></i>
+            </button>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 active:scale-95 shadow-sm transition-all" href="https://wwbxt.lanzoul.com/b00jfni8ch" rel="noopener noreferrer" target="_blank">
+              <span>下载</span>
+              <i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+
+        <!-- eNSP 3天零基础速成备考手册 (Word) -->
+        <article class="resource-card tilt-card group relative bg-white/75 dark:bg-slate-900/65 backdrop-blur-xl border border-white/75 dark:border-white/10 hover:border-teal-400/60 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-teal-500/10 transition-all duration-300 flex flex-col justify-between" data-id="ensp-word" data-category="download" data-keywords="eNSP 3天零基础速成备考手册 word docx 123 蓝奏云 网盘 下载 备考 华为">
+          <div class="spotlight-overlay"></div>
+          <div class="relative z-10">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-600 text-white flex items-center justify-center text-lg shadow-sm shadow-teal-500/20 group-hover:scale-105 transition-transform">
+                <i class="fa-regular fa-file-word" aria-hidden="true"></i>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/50 dark:border-teal-800/50">
+                  Word 手册
+                </span>
+                <button type="button" class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-500 hover:bg-amber-500/10" aria-label="收藏 eNSP 备考手册 Word" aria-pressed="false" title="收藏置顶">
+                  <i class="fa-regular fa-star text-xs" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+              eNSP 备考手册 (Word)
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              eNSP 3天零基础速成备考手册完整版（蓝奏云盘）
+            </p>
+          </div>
+          <div class="relative z-10 mt-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+            <button type="button" class="copy-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all active:scale-95" onclick="copyPassword('123', 'eNSP备考手册', this)" title="点击复制提取码">
+              <i class="copy-icon fa-solid fa-key text-amber-500 text-[10px]" aria-hidden="true"></i>
+              <span>密码: <strong class="font-mono text-teal-600 dark:text-teal-400">123</strong></span>
+              <i class="copy-tail-icon fa-regular fa-copy text-[10px] text-slate-400 ml-0.5" aria-hidden="true"></i>
+            </button>
+            <a class="btn-shine inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 active:scale-95 shadow-sm transition-all" href="https://wwbxt.lanzoul.com/izJb84ick17i" rel="noopener noreferrer" target="_blank">
+              <span>下载</span>
+              <i class="fa-solid fa-download text-[10px]" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Empty Search / Filter State -->
+    <div class="hidden text-center py-12 animate-enter" id="empty-state">
+      <div class="w-12 h-12 rounded-2xl bg-white/65 dark:bg-slate-800/65 text-slate-400 flex items-center justify-center text-xl mx-auto mb-3 shadow-inner">
+        <i class="fa-solid fa-magnifying-glass" id="empty-icon" aria-hidden="true"></i>
+      </div>
+      <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300" id="empty-title">未找到相关资源</h3>
+      <p class="text-xs text-slate-400 mt-1" id="empty-desc">请尝试更换搜索关键词或切换分类</p>
+      <button type="button" id="reset-filter-btn" class="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700 hover:border-cyan-500 transition-all">
+        <i class="fa-solid fa-rotate-left text-[10px]" aria-hidden="true"></i>
+        <span>重置筛选</span>
+      </button>
     </div>
   </main>
 
-  <!-- Footer (极简) -->
-  <footer class="border-t border-white/40 dark:border-purple-950/40 bg-white/30 dark:bg-slate-950/30 backdrop-blur-md py-4 text-center text-xs text-slate-500 dark:text-slate-400 relative z-10">
+  <!-- Footer -->
+  <footer class="border-t border-white/40 dark:border-purple-950/40 bg-white/35 dark:bg-slate-950/35 backdrop-blur-md py-4 text-center text-xs text-slate-500 dark:text-slate-400 relative z-10">
     <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5">
-        <i class="fa-solid fa-compass text-cyan-500"></i>
-        <span>网络虚拟化与Linux网络管理资源导航</span>
+      <div class="flex items-center gap-2">
+        <img src="./assets/bear-logo.svg" alt="" class="w-5 h-5 object-contain rounded bg-white/90 p-0.5 shadow-xs"/>
+        <span>HookCola 工具箱与学习导航</span>
       </div>
       <div>
         <span>快捷键 <kbd class="px-1.5 py-0.5 rounded bg-white/60 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">Ctrl + K</kbd> 快速检索</span>
@@ -660,22 +808,23 @@
 
   <!-- Script Logic -->
   <script>
-    // Theme toggle
+    // Theme toggle + system scheme listener
     const themeToggle = document.getElementById('theme-toggle');
     const html = document.documentElement;
+    const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
-    function applyTheme() {
-      if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        html.classList.add('dark');
-      } else {
-        html.classList.remove('dark');
-      }
+    function setTheme(isDark, persist = false) {
+      html.classList.toggle('dark', isDark);
+      html.style.colorScheme = isDark ? 'dark' : 'light';
+      if (persist) localStorage.setItem('theme', isDark ? 'dark' : 'light');
     }
-    applyTheme();
 
     themeToggle.addEventListener('click', () => {
-      const isDark = html.classList.toggle('dark');
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      setTheme(!html.classList.contains('dark'), true);
+    });
+
+    darkMedia.addEventListener('change', (e) => {
+      if (!localStorage.getItem('theme')) setTheme(e.matches, false);
     });
 
     // Toast Notification
@@ -684,13 +833,13 @@
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toast-msg');
       const toastIcon = document.getElementById('toast-icon');
-      
+
       toastMsg.textContent = msg;
       toastIcon.className = `fa-solid ${iconClass}`;
 
       toast.classList.remove('-translate-y-24', 'scale-90', 'opacity-0', 'pointer-events-none');
       toast.classList.add('translate-y-0', 'scale-100', 'opacity-100');
-      
+
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         toast.classList.remove('translate-y-0', 'scale-100', 'opacity-100');
@@ -704,21 +853,106 @@
         btnElement.classList.add('copy-pulse');
         const copyTailIcon = btnElement.querySelector('.copy-tail-icon');
         if (copyTailIcon) {
-          copyTailIcon.className = 'fa-solid fa-check text-emerald-500 text-[10px] ml-0.5';
+          copyTailIcon.className = 'copy-tail-icon fa-solid fa-check text-emerald-500 text-[10px] ml-0.5';
         }
         setTimeout(() => {
           btnElement.classList.remove('copy-pulse');
           if (copyTailIcon) {
-            copyTailIcon.className = 'fa-regular fa-copy text-[10px] text-slate-400 ml-0.5';
+            copyTailIcon.className = 'copy-tail-icon fa-regular fa-copy text-[10px] text-slate-400 ml-0.5';
           }
         }, 1500);
       }
 
       navigator.clipboard.writeText(pwd).then(() => {
-        showToast(`已成功复制提取码 [${pwd}]`);
+        showToast(`已成功复制 ${title} [${pwd}]`);
       }).catch(() => {
-        showToast(`提取码: ${pwd}`);
+        showToast(`${title}: ${pwd}`);
       });
+    }
+
+    // Favorites (Pin to top of section + Favorites tab)
+    const FAV_STORAGE_KEY = 'gateway_favorites';
+    let favorites = new Set();
+    try {
+      const savedFavs = JSON.parse(localStorage.getItem(FAV_STORAGE_KEY) || '[]');
+      if (Array.isArray(savedFavs)) favorites = new Set(savedFavs);
+    } catch (_) {}
+
+    const allCards = Array.from(document.querySelectorAll('.resource-card'));
+    allCards.forEach((card, idx) => { card.dataset.origOrder = String(idx); });
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(Array.from(favorites)));
+      } catch (_) {}
+    }
+
+    function applyFavoritesUI() {
+      document.querySelectorAll('.section-grid').forEach((grid) => {
+        const cards = Array.from(grid.querySelectorAll('.resource-card'));
+        cards.sort((a, b) => {
+          const aFav = favorites.has(a.dataset.id) ? 0 : 1;
+          const bFav = favorites.has(b.dataset.id) ? 0 : 1;
+          if (aFav !== bFav) return aFav - bFav;
+          return Number(a.dataset.origOrder) - Number(b.dataset.origOrder);
+        });
+        cards.forEach((c) => grid.appendChild(c));
+      });
+
+      allCards.forEach((card) => {
+        const isFav = favorites.has(card.dataset.id);
+        const btn = card.querySelector('.fav-btn');
+        if (!btn) return;
+        btn.classList.toggle('is-fav', isFav);
+        btn.setAttribute('aria-pressed', String(isFav));
+        btn.title = isFav ? '取消收藏' : '收藏置顶';
+        const icon = btn.querySelector('i');
+        if (icon) icon.className = isFav ? 'fa-solid fa-star text-xs' : 'fa-regular fa-star text-xs';
+      });
+
+      updateCounts();
+    }
+
+    allCards.forEach((card) => {
+      const btn = card.querySelector('.fav-btn');
+      if (!btn) return;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = card.dataset.id;
+        const name = card.querySelector('h3')?.textContent?.trim() || '该资源';
+        if (favorites.has(id)) {
+          favorites.delete(id);
+          showToast(`已取消收藏「${name}」`, 'fa-star');
+        } else {
+          favorites.add(id);
+          showToast(`已置顶收藏「${name}」`, 'fa-star');
+        }
+        saveFavorites();
+        applyFavoritesUI();
+        filterItems();
+      });
+    });
+
+    // Dynamic Counts for Tabs & Hero Overview
+    function updateCounts() {
+      const counts = { all: allCards.length, tool: 0, lab: 0, doc: 0, download: 0, fav: favorites.size };
+      allCards.forEach((c) => {
+        const cat = c.dataset.category;
+        if (cat in counts) counts[cat]++;
+      });
+
+      document.querySelectorAll('[data-count-for]').forEach((el) => {
+        const key = el.dataset.countFor;
+        el.textContent = `(${counts[key] ?? 0})`;
+      });
+
+      const statTools = document.getElementById('stat-tools');
+      const statLabs = document.getElementById('stat-labs');
+      const statStudy = document.getElementById('stat-study');
+      if (statTools) statTools.textContent = String(counts.tool);
+      if (statLabs) statLabs.textContent = String(counts.lab);
+      if (statStudy) statStudy.textContent = String(counts.doc + counts.download);
     }
 
     // 3D Card Hover & Mouse Spotlight
@@ -726,12 +960,12 @@
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
       const tiltCards = document.querySelectorAll('.tilt-card');
-      tiltCards.forEach(card => {
+      tiltCards.forEach((card) => {
         card.addEventListener('mousemove', (e) => {
           const rect = card.getBoundingClientRect();
           const x = e.clientX - rect.left;
           const y = e.clientY - rect.top;
-          
+
           card.style.setProperty('--mouse-x', `${x}px`);
           card.style.setProperty('--mouse-y', `${y}px`);
 
@@ -749,41 +983,84 @@
       });
     }
 
-    // Search and Filter Logic
+    // Search and Category Filter Logic
     const searchInput = document.getElementById('search-input');
     const categoryBtns = document.querySelectorAll('.category-btn');
+    const sections = document.querySelectorAll('.resource-section');
     const emptyState = document.getElementById('empty-state');
+    const emptyTitle = document.getElementById('empty-title');
+    const emptyDesc = document.getElementById('empty-desc');
+    const resetFilterBtn = document.getElementById('reset-filter-btn');
     const ctrlKBadge = document.getElementById('ctrl-k-badge');
     let currentCategory = 'all';
 
     function filterItems() {
       const query = searchInput.value.toLowerCase().trim();
-      const cards = document.querySelectorAll('.resource-card');
-      let visibleCount = 0;
+      let totalVisible = 0;
 
-      cards.forEach(card => {
-        const category = card.getAttribute('data-category');
-        const keywords = (card.getAttribute('data-keywords') || '') + ' ' + card.innerText.toLowerCase();
-        
-        const matchesCategory = currentCategory === 'all' || category === currentCategory;
-        const matchesQuery = !query || keywords.includes(query);
+      sections.forEach((section) => {
+        const cards = section.querySelectorAll('.resource-card');
+        let sectionVisible = 0;
 
-        if (matchesCategory && matchesQuery) {
-          card.classList.remove('hidden');
-          visibleCount++;
-        } else {
-          card.classList.add('hidden');
-        }
+        cards.forEach((card) => {
+          const category = card.dataset.category;
+          const keywords = ((card.dataset.keywords || '') + ' ' + card.innerText).toLowerCase();
+
+          const matchesCategory =
+            currentCategory === 'all' ||
+            (currentCategory === 'fav' ? favorites.has(card.dataset.id) : category === currentCategory);
+          const matchesQuery = !query || keywords.includes(query);
+
+          if (matchesCategory && matchesQuery) {
+            card.classList.remove('hidden');
+            sectionVisible++;
+            totalVisible++;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        section.classList.toggle('hidden', sectionVisible === 0);
       });
 
-      if (visibleCount === 0) {
+      if (totalVisible === 0) {
+        if (currentCategory === 'fav' && !query) {
+          emptyTitle.textContent = '还没有收藏任何资源';
+          emptyDesc.textContent = '点击任意卡片右上角的星标，即可把常用工具置顶收藏';
+        } else {
+          emptyTitle.textContent = '未找到相关资源';
+          emptyDesc.textContent = '请尝试更换搜索关键词或重置筛选';
+        }
         emptyState.classList.remove('hidden');
       } else {
         emptyState.classList.add('hidden');
       }
     }
 
+    function selectCategory(cat) {
+      currentCategory = cat;
+      categoryBtns.forEach((b) => {
+        const active = b.dataset.category === cat;
+        b.classList.toggle('bg-gradient-to-r', active);
+        b.classList.toggle('from-cyan-600', active);
+        b.classList.toggle('to-purple-600', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('shadow-sm', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('active', active);
+        b.classList.toggle('text-slate-600', !active);
+        b.classList.toggle('dark:text-slate-400', !active);
+        b.classList.toggle('font-medium', !active);
+      });
+      filterItems();
+    }
+
     searchInput.addEventListener('input', filterItems);
+
+    resetFilterBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      selectCategory('all');
+    });
 
     // Keyboard shortcut Ctrl + K
     window.addEventListener('keydown', (e) => {
@@ -797,20 +1074,13 @@
       }
     });
 
-    categoryBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        categoryBtns.forEach(b => {
-          b.classList.remove('bg-gradient-to-r', 'from-cyan-600', 'to-purple-600', 'text-white', 'shadow-sm', 'font-semibold', 'active');
-          b.classList.add('text-slate-600', 'dark:text-slate-400', 'font-medium');
-        });
-        btn.classList.add('bg-gradient-to-r', 'from-cyan-600', 'to-purple-600', 'text-white', 'shadow-sm', 'font-semibold', 'active');
-        btn.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-medium');
-        currentCategory = btn.getAttribute('data-category');
-        filterItems();
-      });
+    categoryBtns.forEach((btn) => {
+      btn.addEventListener('click', () => selectCategory(btn.dataset.category));
     });
 
     // Initialize
+    applyFavoritesUI();
+    filterItems();
     initCardTilt();
   </script>
 </body>
