@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PPT 大小与画幅调整神器 - 单文件离线版</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
-  <!-- 引入 JSZip 库 (jsDelivr CDN 加速) -->
+  <meta name="color-scheme" content="light dark">
+  <title>PPT 压缩与画幅工坊 — HookCola 工具箱</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c43b23'/><text x='50' y='68' text-anchor='middle' font-size='50' font-family='sans-serif' font-weight='800' fill='white'>P</text></svg>">
+
+  <!-- JSZip (jsDelivr primary + unpkg fallback) -->
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
     if (typeof JSZip === 'undefined') {
@@ -13,392 +15,764 @@
     }
   </script>
 
+  <script>
+    // Apply saved or system theme before paint to minimize FOUC
+    (function () {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
+    })();
+  </script>
+
   <style>
     :root {
-      --primary: #c43b23; /* PPT 标志性经典红 */
+      color-scheme: light dark;
+      --primary: #c43b23;
       --primary-hover: #a82e18;
-      --primary-light: #fef2f0;
-      --primary-glow: rgba(196, 59, 35, 0.2);
-      --surface: #ffffff;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --border: #e2e8f0;
-      --text: #1e293b;
-      --text-muted: #64748b;
-      --success: #10b981;
-      --success-light: #ecfdf5;
-      --warning: #f59e0b;
-      --warning-light: #fffbeb;
+      --primary-soft: rgba(196, 59, 35, 0.1);
+      --primary-glow: rgba(196, 59, 35, 0.24);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.11);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.11);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+
+      --bg: #f6f7fb;
+      --bg-grad: radial-gradient(ellipse at 12% 0%, rgba(196, 59, 35, 0.08) 0, transparent 52%),
+                 radial-gradient(ellipse at 88% 100%, rgba(249, 115, 22, 0.07) 0, transparent 52%);
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-solid: #ffffff;
+      --surface-muted: #f1f5f9;
+      --surface-hover: #f8fafc;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-2: #475569;
+      --text-3: #64748b;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
       --radius: 14px;
-      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
-      --shadow-lg: 0 12px 32px -4px rgba(196, 59, 35, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+      --radius-sm: 10px;
+      --track: #cbd5e1;
+      accent-color: var(--primary);
     }
 
-    * {
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --primary: #f97316;
+      --primary-hover: #fb923c;
+      --primary-soft: rgba(249, 115, 22, 0.16);
+      --primary-glow: rgba(249, 115, 22, 0.3);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+
+      --bg: #0b0f19;
+      --bg-grad: radial-gradient(ellipse at 12% 0%, rgba(249, 115, 22, 0.12) 0, transparent 52%),
+                 radial-gradient(ellipse at 88% 100%, rgba(225, 29, 72, 0.1) 0, transparent 52%);
+      --surface: rgba(17, 24, 39, 0.86);
+      --surface-solid: #111827;
+      --surface-muted: #1e293b;
+      --surface-hover: #253349;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --text-3: #94a3b8;
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --track: #475569;
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
     }
 
     body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
       background-color: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    /* 顶部导航条 */
+    :where(a, button, input, select, summary):focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Header */
     header {
       background: var(--surface);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
+      padding: 12px 24px;
       position: sticky;
       top: 0;
-      z-index: 50;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+      z-index: 40;
     }
+
     .header-inner {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
+
     .logo-group {
       display: flex;
       align-items: center;
       gap: 12px;
     }
-    .logo-icon {
-      width: 40px;
-      height: 40px;
-      background: linear-gradient(135deg, #e65100, #c43b23);
-      color: white;
-      border-radius: 10px;
-      display: flex;
+
+    .back-link {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 20px;
-      box-shadow: 0 4px 10px var(--primary-glow);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text-2);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: border-color 0.16s, color 0.16s, background-color 0.16s;
     }
-    .logo-title h1 {
+    .back-link:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #ea580c, #c43b23);
+      color: #fff;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
       font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text);
+      box-shadow: 0 4px 12px var(--primary-glow);
+      flex-shrink: 0;
+    }
+
+    .logo-title h1 {
+      font-size: 1.08rem;
+      font-weight: 750;
+      line-height: 1.25;
     }
     .logo-title p {
-      font-size: 0.75rem;
-      color: var(--text-muted);
+      font-size: 0.76rem;
+      color: var(--text-3);
     }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .tag-privacy {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: var(--success-light);
-      color: #065f46;
-      border: 1px solid #a7f3d0;
-      padding: 4px 10px;
-      border-radius: 20px;
+      gap: 6px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid color-mix(in srgb, var(--emerald) 30%, transparent);
+      padding: 5px 11px;
+      border-radius: 999px;
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 650;
     }
 
-    /* 容器布局 */
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: border-color 0.16s, background-color 0.16s;
+    }
+    .icon-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Main Container */
     .container {
-      max-width: 1100px;
-      margin: 28px auto;
+      max-width: 1120px;
+      margin: 24px auto;
       padding: 0 20px;
       flex: 1;
       width: 100%;
     }
 
-    /* 拖拽上传区域 */
+    .alert-banner {
+      display: none;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+      border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    /* Dropzone */
     .dropzone {
       background: var(--surface);
-      border: 2px dashed #cbd5e1;
+      border: 2px dashed var(--border-strong);
       border-radius: var(--radius);
-      padding: 40px 24px;
+      padding: 38px 24px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      position: relative;
-      overflow: hidden;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: var(--shadow-sm);
     }
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--primary);
-      background: var(--primary-light);
+      background: var(--primary-soft);
       transform: translateY(-2px);
-      box-shadow: var(--shadow-lg);
+      box-shadow: var(--shadow-md);
+    }
+    .dropzone.compact {
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: left;
+    }
+    .dropzone.compact .dropzone-icon {
+      font-size: 28px;
+      margin-bottom: 0;
     }
     .dropzone-icon {
-      font-size: 48px;
-      margin-bottom: 12px;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.08));
+      font-size: 46px;
+      margin-bottom: 10px;
+      line-height: 1;
     }
-    .dropzone-text h3 {
-      font-size: 1.15rem;
+    .dropzone-text h2 {
+      font-size: 1.08rem;
       font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text);
+      margin-bottom: 4px;
     }
     .dropzone-text p {
-      color: var(--text-muted);
-      font-size: 0.88rem;
+      color: var(--text-3);
+      font-size: 0.85rem;
     }
     .file-input-hidden {
       display: none;
     }
 
-    /* PPT 信息卡片 */
-    .file-meta-card {
+    /* Diagnostic / Meta Card */
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px 24px;
-      margin-top: 20px;
-      display: none;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
     }
+
+    .file-meta-card {
+      margin-top: 18px;
+      display: none;
+    }
+
+    .meta-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .meta-filename {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      word-break: break-all;
+    }
+
     .meta-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
       margin-top: 14px;
     }
     .meta-item {
-      background: var(--bg);
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid #f1f5f9;
+      background: var(--surface-muted);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
     }
     .meta-item .label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+      font-size: 0.74rem;
+      color: var(--text-3);
       display: block;
+      margin-bottom: 3px;
     }
     .meta-item .value {
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 0.98rem;
+      font-weight: 750;
       color: var(--text);
     }
 
-    /* 主操控面板 Tabs */
+    /* Stacked Size Breakdown Bar */
+    .breakdown-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .breakdown-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-2);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stacked-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-muted);
+      gap: 2px;
+    }
+    .stacked-seg {
+      height: 100%;
+      min-width: 3px;
+      transition: width 0.3s ease;
+    }
+    .seg-png { background: #ef4444; }
+    .seg-jpg { background: #f59e0b; }
+    .seg-gif { background: #8b5cf6; }
+    .seg-font { background: #0ea5e9; }
+    .seg-av { background: #ec4899; }
+    .seg-other { background: #94a3b8; }
+
+    .breakdown-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .b-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+    }
+    .b-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .diag-notices {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .diag-notice {
+      font-size: 0.8rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      color: var(--text);
+      border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
+    }
+    .diag-notice.info {
+      background: var(--sky-soft);
+      border-color: color-mix(in srgb, var(--sky) 30%, transparent);
+    }
+
+    .top-media-details {
+      margin-top: 12px;
+      font-size: 0.82rem;
+    }
+    .top-media-details summary {
+      cursor: pointer;
+      color: var(--text-2);
+      font-weight: 600;
+      user-select: none;
+    }
+    .top-media-list {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 6px;
+      list-style: none;
+    }
+    .top-media-list li {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+    }
+
+    /* Accessible Tabs */
     .tabs-wrapper {
-      margin-top: 28px;
+      margin-top: 22px;
       display: none;
     }
     .tabs-nav {
       display: flex;
-      gap: 8px;
-      background: #e2e8f0;
-      padding: 5px;
-      border-radius: 12px;
-      margin-bottom: 20px;
+      gap: 4px;
+      overflow-x: auto;
+      scroll-snap-type: inline proximity;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 6px 8px 0;
+      border: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
     .tab-btn {
-      flex: 1;
-      padding: 12px 18px;
+      position: relative;
+      flex: 1 0 auto;
+      scroll-snap-align: start;
+      padding: 12px 18px 14px;
       border: none;
       background: transparent;
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      font-weight: 600;
-      border-radius: 9px;
+      color: var(--text-2);
+      font-size: 0.92rem;
+      font-weight: 650;
       cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      white-space: nowrap;
+      transition: color 0.16s, background-color 0.16s;
+      border-radius: 8px 8px 0 0;
     }
-    .tab-btn.active {
-      background: var(--surface);
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+    .tab-btn[aria-selected="true"] {
       color: var(--primary);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    /* Non-color indicator drawn with border (WCAG 1.4.1 & Forced Colors safe) */
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 10px 0 10px;
+      border-block-end: 3px solid var(--primary);
     }
 
-    /* Tab 内容区 */
-    .tab-pane {
-      display: none;
+    /* Keep padding/border on inner wrapper so hidden="until-found" renders no empty strip.
+       Use block layout (not overlapping grid-area: 1/1) + pointer-events:none on [hidden]
+       so hidden="until-found" (content-visibility:hidden) panels never intercept clicks! */
+    .tab-panels {
+      display: block;
+    }
+    .tab-panel[hidden] {
+      pointer-events: none;
+    }
+    .tab-pane-inner {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      box-shadow: var(--shadow);
-    }
-    .tab-pane.active {
-      display: block;
-      animation: fadeIn 0.3s ease-in-out;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
     }
 
-    /* 模式切换双按钮 */
+    /* Mode Switch */
     .mode-switch-group {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .mode-switch-btn {
-      flex: 1;
-      padding: 12px 16px;
+      padding: 12px 14px;
       border: 2px solid var(--border);
-      border-radius: 12px;
-      background: white;
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      font-weight: 600;
+      border-radius: var(--radius-sm);
+      background: var(--surface-solid);
+      color: var(--text-2);
+      font-size: 0.9rem;
+      font-weight: 650;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: border-color 0.16s, background-color 0.16s, color 0.16s;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
     .mode-switch-btn:hover {
-      border-color: #cbd5e1;
-      background: #f8fafc;
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
     }
-    .mode-switch-btn.active {
+    .mode-switch-btn[aria-pressed="true"] {
       border-color: var(--primary);
-      background: var(--primary-light);
+      background: var(--primary-soft);
       color: var(--primary);
-      font-weight: 700;
-      box-shadow: 0 2px 8px var(--primary-glow);
     }
 
-    /* 配置栅格卡片 */
     .section-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 6px;
+      font-size: 1rem;
+      font-weight: 750;
+      margin-bottom: 4px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
     .section-subtitle {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 20px;
+      font-size: 0.84rem;
+      color: var(--text-3);
+      margin-bottom: 16px;
     }
 
+    /* Preset Cards */
     .preset-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
     }
     .preset-card {
+      text-align: left;
       border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: var(--radius-sm);
+      padding: 14px 15px;
+      background: var(--surface-solid);
+      color: var(--text);
       cursor: pointer;
-      transition: all 0.2s;
+      transition: border-color 0.16s, background-color 0.16s;
       position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
     .preset-card:hover {
-      border-color: #cbd5e1;
-      background: #f8fafc;
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
     }
-    .preset-card.selected {
+    .preset-card[aria-pressed="true"] {
       border-color: var(--primary);
-      background: var(--primary-light);
+      background: var(--primary-soft);
     }
     .preset-card .badge {
       position: absolute;
       top: 10px;
       right: 10px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       background: var(--primary);
-      color: white;
+      color: #fff;
       padding: 2px 8px;
-      border-radius: 10px;
-      font-weight: 600;
+      border-radius: 999px;
+      font-weight: 700;
     }
     .preset-card h4 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 4px;
+      font-size: 0.92rem;
+      font-weight: 750;
+      padding-right: 42px;
     }
     .preset-card p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      line-height: 1.4;
+      font-size: 0.78rem;
+      color: var(--text-3);
+      line-height: 1.45;
     }
 
-    /* 参数控制滑块 & 表单 */
-    .form-group {
+    /* Form Controls & Brand-Consistent Sliders */
+    .sub-panel {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
       margin-bottom: 18px;
     }
-    .form-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-    .form-label span.value-indicator {
-      color: var(--primary);
-      font-weight: 700;
-    }
-    .slider {
-      width: 100%;
-      height: 6px;
-      background: #e2e8f0;
-      border-radius: 4px;
-      outline: none;
-      -webkit-appearance: none;
-    }
-    .slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--primary);
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(196, 59, 35, 0.4);
-    }
-
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
     }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 650;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .value-indicator {
+      color: var(--primary);
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Native Range Slider (separate WebKit / Firefox blocks, progress fallback) */
+    input[type="range"].slider {
+      --slider-track-size: 0.45rem;
+      --slider-thumb-size: 1.15rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: var(--track);
+      --slider-fill-color: var(--primary);
+      --slider-thumb-color: var(--primary);
+      --attr-min: 0;
+      --attr-max: 100;
+      --control-value: 50;
+      --slider-progress: calc(
+        (var(--control-value) - var(--attr-min)) /
+        (var(--attr-max) - var(--attr-min)) * 100%
+      );
+
+      appearance: none;
+      -webkit-appearance: none;
+      inline-size: 100%;
+      block-size: 2rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].slider::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        to right,
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
+    }
+    input[type="range"].slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+      border-radius: var(--slider-thumb-radius);
+      border: 2px solid var(--surface-solid);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+    input[type="range"].slider::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+    input[type="range"].slider::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+    input[type="range"].slider::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border-radius: var(--slider-thumb-radius);
+      border: 2px solid var(--surface-solid);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
     .form-select, .form-input {
       width: 100%;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      padding: 10px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
       font-size: 0.9rem;
-      background: white;
+      background: var(--surface-solid);
       color: var(--text);
-      outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.16s, box-shadow 0.16s;
     }
     .form-select:focus, .form-input:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px var(--primary-glow);
+      outline: none;
     }
 
+    /* Checkboxes */
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
     .checkbox-wrap {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      font-size: 0.88rem;
+      gap: 11px;
+      font-size: 0.86rem;
       cursor: pointer;
       user-select: none;
-      margin-top: 14px;
-      background: #f8fafc;
+      background: var(--surface-muted);
       border: 1px solid var(--border);
-      padding: 14px 16px;
-      border-radius: 10px;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      transition: border-color 0.16s;
+    }
+    .checkbox-wrap:hover {
+      border-color: var(--border-strong);
+    }
+    .checkbox-wrap:has(input:disabled) {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .checkbox-wrap.highlight {
+      border-color: color-mix(in srgb, var(--sky) 45%, transparent);
+      background: var(--sky-soft);
     }
     .checkbox-wrap input[type="checkbox"] {
       width: 18px;
@@ -408,73 +782,138 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+    .chk-title {
+      font-weight: 650;
+      color: var(--text);
+    }
+    .chk-desc {
+      font-size: 0.77rem;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
 
-    /* 按钮控制组 */
+    /* Radio group for resize strategy */
+    .radio-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .radio-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-solid);
+      cursor: pointer;
+    }
+    .radio-card input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
     .action-bar {
-      margin-top: 26px;
-      padding-top: 20px;
+      margin-top: 22px;
+      padding-top: 18px;
       border-top: 1px solid var(--border);
       display: flex;
-      justify-content: flex-end;
-      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .action-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
       align-items: center;
     }
+
     .btn {
-      padding: 12px 26px;
-      font-size: 0.95rem;
-      font-weight: 600;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 650;
       border-radius: 10px;
-      border: none;
+      border: 1px solid transparent;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: all 0.2s;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s, border-color 0.15s;
     }
     .btn-primary {
-      background: linear-gradient(135deg, #d33c23, #b82b13);
-      color: white;
-      box-shadow: 0 4px 14px rgba(196, 59, 35, 0.3);
+      background: linear-gradient(135deg, #ea580c, #c43b23);
+      color: #fff;
+      box-shadow: 0 4px 14px var(--primary-glow);
     }
     .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #b82b13, #9e230d);
-      box-shadow: 0 6px 18px rgba(196, 59, 35, 0.45);
       transform: translateY(-1px);
+      box-shadow: 0 6px 18px var(--primary-glow);
+    }
+    .btn-secondary {
+      background: var(--surface-solid);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
     }
     .btn-success {
       background: linear-gradient(135deg, #10b981, #059669);
-      color: white;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
     }
-    .btn-success:hover {
-      background: linear-gradient(135deg, #059669, #047857);
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .btn-chip {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      background: var(--surface-solid);
+      color: var(--text-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
     }
     .btn:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
       transform: none !important;
     }
 
-    /* 处理进度与实时日志 */
+    /* Progress & Log Terminal */
     .progress-box {
-      margin-top: 24px;
-      background: #f8fafc;
+      margin-top: 20px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      border-radius: var(--radius);
+      padding: 18px 20px;
       display: none;
+      box-shadow: var(--shadow-sm);
     }
     .progress-header {
       display: flex;
       justify-content: space-between;
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 650;
       margin-bottom: 8px;
     }
     .progress-track {
       height: 8px;
-      background: #e2e8f0;
-      border-radius: 10px;
+      background: var(--surface-muted);
+      border-radius: 999px;
       overflow: hidden;
       margin-bottom: 12px;
     }
@@ -482,31 +921,32 @@
       width: 0%;
       height: 100%;
       background: linear-gradient(90deg, #f97316, var(--primary));
-      border-radius: 10px;
+      border-radius: 999px;
       transition: width 0.15s ease;
     }
     .log-terminal {
       background: #0f172a;
-      color: #94a3b8;
+      color: #cbd5e1;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       padding: 12px 14px;
-      border-radius: 8px;
-      max-height: 160px;
+      border-radius: 9px;
+      max-height: 190px;
       overflow-y: auto;
       line-height: 1.6;
     }
-    .log-terminal .log-success { color: #34d399; }
-    .log-terminal .log-warn { color: #fbbf24; }
-    .log-terminal .log-info { color: #38bdf8; }
+    .log-success { color: #34d399; }
+    .log-warn { color: #fbbf24; }
+    .log-error { color: #f87171; }
+    .log-info { color: #38bdf8; }
 
-    /* 处理成功成果提示 */
+    /* Result Banner */
     .result-banner {
-      background: var(--success-light);
-      border: 1px solid #a7f3d0;
-      padding: 20px;
-      border-radius: 12px;
-      margin-top: 24px;
+      background: var(--emerald-soft);
+      border: 1px solid color-mix(in srgb, var(--emerald) 35%, transparent);
+      padding: 20px 22px;
+      border-radius: var(--radius);
+      margin-top: 20px;
       display: none;
     }
     .result-content {
@@ -516,1065 +956,2107 @@
       flex-wrap: wrap;
       gap: 16px;
     }
-    .result-stats {
-      font-size: 0.95rem;
-      color: #065f46;
+    .result-title {
+      font-size: 1.05rem;
+      font-weight: 750;
+      color: var(--emerald);
+      margin-bottom: 4px;
     }
-    .result-stats strong {
-      font-size: 1.15rem;
-      color: #047857;
+    .result-stats {
+      font-size: 0.9rem;
+      color: var(--text);
     }
 
-    /* 底部说明 */
+    /* Native Comparison Modal Dialog */
+    dialog.compare-dialog {
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-solid);
+      color: var(--text);
+      width: min(980px, 94vw);
+      max-height: 92vh;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    dialog.compare-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog.compare-dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.compare-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dialog-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dialog-header h1 {
+      font-size: 1rem;
+      font-weight: 750;
+    }
+    .dialog-controls {
+      padding: 12px 20px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+    .dialog-body {
+      padding: 18px 20px;
+      overflow: auto;
+      flex: 1;
+    }
+    .compare-stage {
+      position: relative;
+      width: 100%;
+      background: repeating-conic-gradient(#cbd5e1 0% 25%, #f8fafc 0% 50%) 50% / 16px 16px;
+      border-radius: 10px;
+      overflow: auto;
+      max-height: 60vh;
+      border: 1px solid var(--border-strong);
+    }
+    :root[data-theme="dark"] .compare-stage {
+      background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 16px 16px;
+    }
+    .compare-wrap {
+      position: relative;
+      display: inline-block;
+      min-width: 100%;
+      line-height: 0;
+    }
+    .compare-wrap img {
+      display: block;
+      user-select: none;
+      pointer-events: none;
+    }
+    .compare-wrap.fit-mode img {
+      width: 100%;
+      height: auto;
+    }
+    .compare-after-clip {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(0 0 0 50%);
+    }
+    .compare-after-clip img {
+      width: 100%;
+      height: 100%;
+    }
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #ef4444;
+      pointer-events: none;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+    }
+    .compare-badge {
+      position: absolute;
+      top: 10px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      line-height: 1.3;
+      pointer-events: none;
+    }
+    .compare-badge.left { left: 10px; }
+    .compare-badge.right { right: 10px; }
+
     footer {
       text-align: center;
-      padding: 24px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      padding: 20px;
+      font-size: 0.78rem;
+      color: var(--text-3);
       border-top: 1px solid var(--border);
       background: var(--surface);
-      margin-top: 40px;
+      margin-top: 32px;
     }
 
-    @media (max-width: 640px) {
-      .form-row { grid-template-columns: 1fr; }
-      .meta-grid { grid-template-columns: 1fr 1fr; }
-      .action-bar { flex-direction: column; }
-      .btn { width: 100%; justify-content: center; }
-      .mode-switch-group { flex-direction: column; }
+    @media (max-width: 720px) {
+      .form-row, .mode-switch-group, .radio-cards { grid-template-columns: 1fr; }
+      .action-bar { flex-direction: column; align-items: stretch; }
+      .action-btns { width: 100%; }
+      .action-btns .btn { flex: 1; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 顶部导航 -->
   <header>
     <div class="header-inner">
       <div class="logo-group">
-        <div class="logo-icon">P</div>
+        <a class="back-link" href="./index.html" title="返回 HookCola 工具箱" aria-label="返回 HookCola 工具箱">←</a>
+        <div class="logo-icon" aria-hidden="true">P</div>
         <div class="logo-title">
-          <h1>PPT 大小与画幅调整神器</h1>
-          <p>单文件全功能版 · 文件体积压缩/放大 · 幻灯片比例缩放</p>
+          <h1>PPT 压缩与画幅工坊</h1>
+          <p>体积体检 · 4:4:4 锐利瘦身 · 动图/透明保护 · 精准增容 · 画幅缩放</p>
         </div>
       </div>
-      <div class="tag-privacy">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        100% 纯本地浏览器处理 · 绝密安全
+      <div class="header-right">
+        <div class="tag-privacy">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          100% 本地浏览器处理
+        </div>
+        <button type="button" class="icon-btn" id="btnTheme" title="切换深色/浅色主题" aria-label="切换深色/浅色主题">🌓</button>
       </div>
     </div>
   </header>
 
-  <div class="container">
+  <main class="container">
+    <div class="alert-banner" id="depErrorBanner" role="alert">
+      ⚠️ 依赖库 JSZip 加载失败（可能是当前处于完全断网状态或 CDN 受限），请检查网络连接后刷新重试。
+    </div>
 
-    <!-- 拖拽上传区域 -->
-    <div class="dropzone" id="dropzone">
-      <div class="dropzone-icon">📑</div>
+    <!-- Dropzone -->
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="拖拽或点击选择 PPTX 文件">
+      <div class="dropzone-icon" aria-hidden="true">📑</div>
       <div class="dropzone-text">
-        <h3 id="dropzoneTitle">拖拽 PPTX 文件到此处，或点击选择</h3>
-        <p>支持 Microsoft PowerPoint (.pptx) 格式文件</p>
+        <h2 id="dropzoneTitle">拖拽 PPTX 文件到此处，或点击选择</h2>
+        <p id="dropzoneSub">仅在浏览器本地解析，不上传任何服务器 · 支持大体积高清 PPTX</p>
       </div>
       <input type="file" id="fileInput" class="file-input-hidden" accept=".pptx">
     </div>
 
-    <!-- PPT 元数据信息面板 -->
-    <div class="file-meta-card" id="fileMetaCard">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="font-size: 1rem; font-weight: 700; display:flex; align-items:center; gap:8px;">
-          <span>📄</span> <span id="metaFileName">document.pptx</span>
-        </h3>
-        <button id="btnChangeFile" style="background:none; border:none; color:var(--primary); font-size:0.85rem; font-weight:600; cursor:pointer;">重新选择</button>
+    <!-- PPT Diagnostic Card -->
+    <section class="card file-meta-card" id="fileMetaCard" aria-label="PPTX 体积构成体检">
+      <div class="meta-head">
+        <div class="meta-filename">
+          <span aria-hidden="true">📄</span>
+          <span id="metaFileName">document.pptx</span>
+        </div>
+        <button type="button" class="btn-chip" id="btnChangeFile">重新选择文件</button>
       </div>
+
       <div class="meta-grid">
         <div class="meta-item">
-          <span class="label">当前文件大小</span>
+          <span class="label">原始文件大小</span>
           <span class="value" id="metaFileSize">--</span>
         </div>
         <div class="meta-item">
-          <span class="label">幻灯片总页数</span>
+          <span class="label">幻灯片页数</span>
           <span class="value" id="metaSlideCount">--</span>
         </div>
         <div class="meta-item">
-          <span class="label">内置图片资源</span>
-          <span class="value" id="metaImgCount">--</span>
-        </div>
-        <div class="meta-item">
-          <span class="label">当前幻灯片画幅</span>
+          <span class="label">当前画幅规格</span>
           <span class="value" id="metaSlideRatio">--</span>
         </div>
-      </div>
-    </div>
-
-    <!-- 操作标签页 -->
-    <div class="tabs-wrapper" id="tabsWrapper">
-      <div class="tabs-nav">
-        <button class="tab-btn active" data-tab="compress">
-          <span>🗜️</span> 1. 文件体积压缩 (瘦身 / 控量)
-        </button>
-        <button class="tab-btn" data-tab="expand">
-          <span>🎈</span> 2. 文件体积放大 (增容 / 达标)
-        </button>
-        <button class="tab-btn" data-tab="dimensions">
-          <span>📐</span> 3. 页面画幅比例缩放 (16:9/4:3/A4)
-        </button>
-      </div>
-
-      <!-- TAB 1: 体积压缩 -->
-      <div class="tab-pane active" id="tab-compress">
-        
-        <!-- 压缩模式切换双选按钮 -->
-        <div class="mode-switch-group">
-          <button type="button" class="mode-switch-btn active" id="modeBtnPreset">
-            <span>🎚️ 模式 A: 画质等级压缩 (纯瘦身)</span>
-          </button>
-          <button type="button" class="mode-switch-btn" id="modeBtnTarget">
-            <span>🎯 模式 B: 精确指定文件大小 (如固定为 100MB)</span>
-          </button>
+        <div class="meta-item">
+          <span class="label">最高分辨率图片</span>
+          <span class="value" id="metaMaxRes">--</span>
         </div>
+      </div>
 
-        <!-- 模式 A：画质预设面板 -->
-        <div id="panelPresetCompress">
-          <div class="section-title">
-            <span>选择画质等级预设</span>
-          </div>
-          <div class="section-subtitle">
-            能压多小就压多小。自动优化高分辨率图片，文字排版与动画毫发无损！
-          </div>
+      <div class="breakdown-box">
+        <div class="breakdown-title">
+          <span>📊 体积构成体检（精准诊断体积来源）</span>
+          <span id="encoderBadge" style="font-size:0.75rem; color:var(--text-3);">编码引擎就绪</span>
+        </div>
+        <div class="stacked-bar" id="stackedBar" aria-hidden="true"></div>
+        <div class="breakdown-chips" id="breakdownChips"></div>
+        <div class="diag-notices" id="diagNotices"></div>
+        <details class="top-media-details" id="topMediaDetails">
+          <summary>查看体积最大的前 8 个内部资源</summary>
+          <ul class="top-media-list" id="topMediaList"></ul>
+        </details>
+      </div>
+    </section>
 
-          <div class="preset-grid" id="compressPresets">
-            <div class="preset-card selected" data-preset="balanced">
-              <span class="badge">推荐</span>
-              <h4>均衡推荐 (75% 画质)</h4>
-              <p>图片分辨率限制 1920px，保持高清晰度，适合大多数演讲与投屏汇报。体积通常减小 50%~75%。</p>
-            </div>
-            <div class="preset-card" data-preset="extreme">
-              <span class="badge">超强</span>
-              <h4>强力精简 (50% 画质)</h4>
-              <p>图片分辨率限制 1280px，适合微信/邮件附件发送，体积大幅下降 75%~90%。</p>
-            </div>
-            <div class="preset-card" data-preset="ultra">
-              <span class="badge">极限</span>
-              <h4>极限便携 (35% 画质)</h4>
-              <p>图片限制 960px，极低带宽环境下仍可秒传，体积最小化。</p>
-            </div>
-            <div class="preset-card" data-preset="custom">
-              <h4>自定义参数</h4>
-              <p>自由设置图片质量等级、最大像素宽度与转码策略。</p>
-            </div>
-          </div>
+    <!-- Main Operation Tabs -->
+    <section class="tabs-wrapper" id="tabsWrapper" aria-label="PPT 处理功能区">
+      <div class="tabs-nav" role="tablist" aria-label="处理模式选择">
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-compress" aria-selected="true" data-tab="compress">
+          <span aria-hidden="true">🗜️</span> 1. 智能压缩瘦身
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-expand" aria-selected="false" tabindex="-1" data-tab="expand">
+          <span aria-hidden="true">🎈</span> 2. 体积精准增容
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-dimensions" aria-selected="false" tabindex="-1" data-tab="dimensions">
+          <span aria-hidden="true">📐</span> 3. 页面画幅缩放
+        </button>
+      </div>
 
-          <!-- 自定义调节区 (默认折叠或动态展开) -->
-          <div id="customCompressConfig" style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:20px; margin-bottom:20px; display:none;">
-            <div class="form-row">
-              <div class="form-group">
-                <div class="form-label">
-                  <span>图片压缩画质</span>
-                  <span class="value-indicator" id="qualityVal">75%</span>
+      <div class="tab-panels">
+        <!-- TAB 1: COMPRESS -->
+        <div class="tab-panel" role="tabpanel" id="tab-compress" aria-labelledby="tab-btn-compress">
+          <div class="tab-pane-inner">
+            <div class="mode-switch-group" role="group" aria-label="压缩策略切换">
+              <button type="button" class="mode-switch-btn" id="modeBtnPreset" aria-pressed="true">
+                🎚️ 模式 A：画质档位瘦身（推荐）
+              </button>
+              <button type="button" class="mode-switch-btn" id="modeBtnTarget" aria-pressed="false">
+                🎯 模式 B：目标体积上限（≤ X MB 自动控画质）
+              </button>
+            </div>
+
+            <!-- Mode A -->
+            <div id="panelPresetCompress">
+              <div class="section-title">选择压缩画质预设</div>
+              <div class="section-subtitle">
+                自动将不透明大图转码为高质量 JPEG 并同步修正全部 XML 引用，保留动图与真透明图层，文字与动画无损。
+              </div>
+
+              <div class="preset-grid" id="compressPresets">
+                <button type="button" class="preset-card" data-preset="hd" aria-pressed="true">
+                  <span class="badge">推荐</span>
+                  <h4>高清投屏 (1080p · 85%)</h4>
+                  <p>限长边 1920px，默认开启 4:4:4 锐利文字编码，投影仪与常规屏幕肉眼几乎无损，体积通常减 70%~80%。</p>
+                </button>
+                <button type="button" class="preset-card" data-preset="2k" aria-pressed="false">
+                  <span class="badge">精细</span>
+                  <h4>2K 大屏归档 (2560px · 85%)</h4>
+                  <p>保留 2K 高清细节，适合 2K/4K 大屏答辩或含密集小字的图表型 PPT。</p>
+                </button>
+                <button type="button" class="preset-card" data-preset="compact" aria-pressed="false">
+                  <span class="badge">便携</span>
+                  <h4>强力便携 (1440px · 75%)</h4>
+                  <p>适合微信/邮件快速发送，在保持文字可读的前提下进一步压低体积。</p>
+                </button>
+                <button type="button" class="preset-card" data-preset="custom" aria-pressed="false">
+                  <h4>自定义参数</h4>
+                  <p>自由设定画质百分比与最大长边分辨率（支持保持原分辨率不缩放）。</p>
+                </button>
+              </div>
+
+              <div id="customCompressConfig" class="sub-panel" style="display:none;">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="qualityRange">
+                      <span>JPEG 压缩画质</span>
+                      <span class="value-indicator" id="qualityVal">85%</span>
+                    </label>
+                    <input type="range" min="40" max="95" step="1" value="85" class="slider" id="qualityRange" aria-valuetext="85%">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="maxDimSelect">
+                      <span>图片最大长边限制</span>
+                      <span class="value-indicator" id="maxDimLabel">1920 px (1080p)</span>
+                    </label>
+                    <select class="form-select" id="maxDimSelect">
+                      <option value="0">不缩放（保持原分辨率）</option>
+                      <option value="3840">3840 px (4K)</option>
+                      <option value="2560">2560 px (2K)</option>
+                      <option value="1920" selected>1920 px (1080p 推荐)</option>
+                      <option value="1600">1600 px</option>
+                      <option value="1440">1440 px</option>
+                      <option value="1280">1280 px (720p)</option>
+                      <option value="960">960 px (极限便携)</option>
+                    </select>
+                  </div>
                 </div>
-                <input type="range" min="15" max="95" value="75" class="slider" id="qualityRange">
               </div>
-              <div class="form-group">
-                <div class="form-label">
-                  <span>图片最大宽度/高度 (px)</span>
-                  <span class="value-indicator" id="maxDimVal">1920 px</span>
+            </div>
+
+            <!-- Mode B -->
+            <div id="panelTargetCompress" class="sub-panel" style="display:none;">
+              <div class="section-title">设定体积上限（自动匹配最高可用画质）</div>
+              <div class="section-subtitle" style="margin-bottom:12px;">
+                工具会先抽取代表性页面做快速试算，在<strong>不超过目标上限</strong>的前提下自动选择最高画质与分辨率（绝不先压糊再塞垃圾字节）。
+              </div>
+              <div style="max-width:460px;">
+                <div class="form-group">
+                  <label class="form-label" for="compressTargetMbInput">期望体积上限 (MB)</label>
+                  <div style="display:flex; gap:10px; align-items:center;">
+                    <input type="number" id="compressTargetMbInput" class="form-input" min="1" max="500" step="1" value="25" style="font-size:1.05rem; font-weight:700;">
+                    <span style="font-weight:700; color:var(--text-2);">MB</span>
+                  </div>
                 </div>
-                <input type="range" min="640" max="3840" step="160" value="1920" class="slider" id="maxDimRange">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                  <button type="button" class="btn-chip" data-target-mb="10">≤ 10 MB</button>
+                  <button type="button" class="btn-chip" data-target-mb="20">≤ 20 MB</button>
+                  <button type="button" class="btn-chip" data-target-mb="30">≤ 30 MB</button>
+                  <button type="button" class="btn-chip" data-target-mb="50">≤ 50 MB</button>
+                </div>
+              </div>
+              <div id="targetBudgetHint" style="margin-top:12px; font-size:0.8rem; color:var(--text-2);"></div>
+            </div>
+
+            <!-- Smart Options -->
+            <div class="options-stack">
+              <label class="checkbox-wrap" for="useMozJpeg444">
+                <input type="checkbox" id="useMozJpeg444" checked>
+                <div>
+                  <div class="chk-title">✨ 4:4:4 锐利文字编码（MozJPEG WASM，防红字/小字发虚）</div>
+                  <div class="chk-desc">关闭色度子采样（chroma 4:4:4）并开启霍夫曼表优化，深色底白字、红底黄字边缘依然锐利。首次使用将按需加载约 250KB WASM；若离线自动降级为浏览器原生 Canvas 编码。</div>
+                </div>
+              </label>
+
+              <label class="checkbox-wrap" for="preservePngAlpha">
+                <input type="checkbox" id="preservePngAlpha" checked>
+                <div>
+                  <div class="chk-title">🛡️ 智能保留真透明 PNG（自动过滤 alpha=253/254 导出噪点）</div>
+                  <div class="chk-desc">高密度像素扫描透明通道：仅当存在真正透明区域（alpha &lt; 250）时保留 PNG 格式与透明度；对只有微弱导出噪点（253~255）的全页大图自动铺白底转 JPEG，彻底解决压不动的问题。</div>
+                </div>
+              </label>
+
+              <label class="checkbox-wrap" for="preserveGif">
+                <input type="checkbox" id="preserveGif" checked>
+                <div>
+                  <div class="chk-title">🎞️ 原样保护 GIF 动图（默认开启，防止动画变静态第 1 帧）</div>
+                  <div class="chk-desc" id="gifOptionDesc">跳过所有 .gif 文件，确保幻灯片内嵌动图正常循环播放。取消勾选则会将 GIF 转为静态首帧图以换取极限瘦身。</div>
+                </div>
+              </label>
+
+              <label class="checkbox-wrap" for="stripFonts" id="stripFontsWrap">
+                <input type="checkbox" id="stripFonts">
+                <div>
+                  <div class="chk-title" id="stripFontsTitle">🔤 移除嵌入字体（ppt/fonts/）</div>
+                  <div class="chk-desc" id="stripFontsDesc">检测当前文件未包含嵌入字体。若 PPT 嵌了中文字体，移除它常可直接立省 20~50 MB（纯图片 PPT 推荐勾选）。</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="action-bar">
+              <div style="font-size:0.84rem; color:var(--text-3);" id="compressHint">
+                建议先点击「抽样 1:1 画质对比」肉眼确认清晰度
+              </div>
+              <div class="action-btns">
+                <button type="button" class="btn btn-secondary" id="btnPreviewCompare">
+                  🔍 抽样 1:1 画质对比
+                </button>
+                <button type="button" class="btn btn-primary" id="btnStartCompress">
+                  ⚡ 开始压缩打包
+                </button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 模式 B：精确指定目标大小面板 -->
-        <div id="panelTargetCompress" style="display:none; background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:22px; margin-bottom:22px;">
-          <div class="section-title">
-            <span>精确设定最终输出文件大小 (MB)</span>
-          </div>
-          <div class="section-subtitle" style="margin-bottom:14px;">
-            无论原始 PPT 是多大多小，工具将优化图片并精确将导出的 PPTX 锁定在所选的 MB 数值（如指定 100MB，生成的文件就精准等于 100MB，绝不缩水）！
-          </div>
+        <!-- TAB 2: EXPAND -->
+        <div class="tab-panel" role="tabpanel" id="tab-expand" aria-labelledby="tab-btn-expand" hidden="until-found">
+          <div class="tab-pane-inner">
+            <div class="section-title">文件体积精准增容</div>
+            <div class="section-subtitle">
+              用于满足部分系统对「附件不得小于 X MB」的校验要求。采用合规 PNG 规范辅助块（带合法 CRC32）+ ZIP STORE 写入，<strong>不破坏现有任何图片</strong>，且精确对齐至目标字节数。
+            </div>
 
-          <div style="max-width: 500px;">
-            <div class="form-group">
-              <label class="form-label">期望目标文件大小 (MB)</label>
-              <div style="display:flex; gap:10px; align-items:center;">
-                <input type="number" id="compressTargetMbInput" class="form-input" min="1" max="500" value="100" style="font-size:1.1rem; font-weight:700;">
-                <span style="font-weight:700; color:var(--text-muted);">MB</span>
+            <div class="sub-panel" style="max-width:560px;">
+              <div class="form-group">
+                <label class="form-label" for="targetSizeInput">期望目标文件大小 (MB)</label>
+                <div style="display:flex; gap:10px; align-items:center;">
+                  <input type="number" id="targetSizeInput" class="form-input" min="1" max="500" step="1" value="30" style="font-size:1.05rem; font-weight:700;">
+                  <span style="font-weight:700; color:var(--text-2);">MB</span>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                <button type="button" class="btn-chip" data-expand-mb="10">10 MB</button>
+                <button type="button" class="btn-chip" data-expand-mb="20">20 MB</button>
+                <button type="button" class="btn-chip" data-expand-mb="50">50 MB</button>
+                <button type="button" class="btn-chip" data-expand-mb="100">100 MB</button>
               </div>
             </div>
 
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-              <button class="btn" style="padding:6px 14px; font-size:0.8rem; background:white; border:1px solid var(--border);" onclick="setCompressTargetMb(10)">10 MB</button>
-              <button class="btn" style="padding:6px 14px; font-size:0.8rem; background:white; border:1px solid var(--border);" onclick="setCompressTargetMb(20)">20 MB</button>
-              <button class="btn" style="padding:6px 14px; font-size:0.8rem; background:white; border:1px solid var(--border);" onclick="setCompressTargetMb(50)">50 MB</button>
-              <button class="btn" style="padding:6px 14px; font-size:0.8rem; background:white; border:1px solid var(--border);" onclick="setCompressTargetMb(100)">100 MB</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 透明 PNG 保护勾选（核心增强） -->
-        <label class="checkbox-wrap">
-          <input type="checkbox" id="preservePngAlpha" checked>
-          <div>
-            <div style="font-weight:600; color:var(--text);">🛡️ 智能保留 PNG 透明度 (透明背景绝不转白底)</div>
-            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
-              自动进行像素级透明通道扫描：含有透明背景的 Logo、图标、免抠贴纸将保持 PNG 格式与原生透明度，仅做等比高清重采样，绝不泛白！仅对完全不透明的照片类图片智能转码以换取极致压缩率。
-            </div>
-          </div>
-        </label>
-
-        <div class="action-bar">
-          <div style="font-size:0.85rem; color:var(--text-muted);" id="compressHint">
-            准备就绪 · 点击右侧按钮开始处理
-          </div>
-          <button class="btn btn-primary" id="btnStartCompress">
-            <span>⚡ 开始处理</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- TAB 2: 体积放大 / 增容 -->
-      <div class="tab-pane" id="tab-expand">
-        <div class="section-title">
-          <span>文件体积放大 / 增容注入</span>
-        </div>
-        <div class="section-subtitle">
-          部分政企投标系统、作业提交平台有“附件最小体积限制”（如不得小于 20MB / 50MB）。本工具自动无损注入合规尾流，保证 PowerPoint 正常播放无任何警告！
-        </div>
-
-        <div style="max-width: 600px; background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:22px; margin-bottom:20px;">
-          <div class="form-group">
-            <label class="form-label">期望目标文件大小 (MB)</label>
-            <div style="display:flex; gap:10px; align-items:center;">
-              <input type="number" id="targetSizeInput" class="form-input" min="1" max="500" value="30" style="font-size:1.1rem; font-weight:700;">
-              <span style="font-weight:700; color:var(--text-muted);">MB</span>
-            </div>
-          </div>
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-            <button class="btn" style="padding:6px 14px; font-size:0.8rem; background:white; border:1px solid var(--border);" onclick="setTargetSize(10)">10 MB</button>
-            <button class="btn" style="padding:6px 14px; font-size:0.8rem; background:white; border:1px solid var(--border);" onclick="setTargetSize(20)">20 MB</button>
-            <button class="btn" style="padding:6px 14px; font-size:0.8rem; background:white; border:1px solid var(--border);" onclick="setTargetSize(50)">50 MB</button>
-            <button class="btn" style="padding:6px 14px; font-size:0.8rem; background:white; border:1px solid var(--border);" onclick="setTargetSize(100)">100 MB</button>
-          </div>
-        </div>
-
-        <div class="action-bar">
-          <div style="font-size:0.85rem; color:var(--text-muted);">
-            当前大小: <span id="currentExpandSize">--</span> ➔ 目标大小: <span id="targetExpandDisplay" style="color:var(--primary); font-weight:700;">30 MB</span>
-          </div>
-          <button class="btn btn-primary" id="btnStartExpand">
-            <span>🎈 开始放大文件体积</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- TAB 3: 幻灯片页面画幅比例缩放 -->
-      <div class="tab-pane" id="tab-dimensions">
-        <div class="section-title">
-          <span>幻灯片页面尺寸与画幅调整</span>
-        </div>
-        <div class="section-subtitle">
-          将 PPT 幻灯片画布在 16:9 (宽屏)、4:3 (标准)、A4、自定义尺寸之间无缝转换，同时支持页面元素等比缩放！
-        </div>
-
-        <div class="form-row" style="margin-bottom:20px;">
-          <div class="form-group">
-            <label class="form-label">画幅比例预设</label>
-            <select class="form-select" id="slideSizeSelect">
-              <option value="16:9">宽屏 16:9 (33.87 cm × 19.05 cm)</option>
-              <option value="4:3">标准 4:3 (25.40 cm × 19.05 cm)</option>
-              <option value="16:10">宽屏 16:10 (30.48 cm × 19.05 cm)</option>
-              <option value="A4_H">A4 纸张横向 (29.70 cm × 21.00 cm)</option>
-              <option value="A4_V">A4 纸张纵向 (21.00 cm × 29.70 cm)</option>
-              <option value="scale_custom">自定义等比缩放百分比 (如放大 120%)</option>
-            </select>
-          </div>
-
-          <div class="form-group" id="customScaleGroup" style="display:none;">
-            <label class="form-label">
-              <span>缩放比例</span>
-              <span class="value-indicator" id="scalePercentVal">120%</span>
-            </label>
-            <input type="range" min="50" max="250" value="120" class="slider" id="scalePercentRange">
-          </div>
-        </div>
-
-        <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:18px;">
-          <label class="checkbox-wrap" style="margin-top:0;">
-            <input type="checkbox" id="scaleContentCheckbox" checked>
-            <div>
-              <div style="font-weight:600;">同步等比缩放幻灯片所有对象 (推荐)</div>
-              <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">
-                勾选后，文本框、形状、图表和图片将按新画幅比例自动重定位和缩放尺寸，防止画幅变大后内容挤在角落或留白过多。
+            <div class="action-bar">
+              <div style="font-size:0.85rem; color:var(--text-2);">
+                当前大小：<strong id="currentExpandSize">--</strong> ➔ 目标大小：<strong id="targetExpandDisplay" style="color:var(--primary);">30 MB</strong>
+              </div>
+              <div class="action-btns">
+                <button type="button" class="btn btn-primary" id="btnStartExpand">
+                  🎈 开始精准增容
+                </button>
               </div>
             </div>
-          </label>
+          </div>
         </div>
 
-        <div class="action-bar">
-          <div style="font-size:0.85rem; color:var(--text-muted);">
-            修改 Presentation.xml 幻灯片全局画布标准与全部 Slide XML
+        <!-- TAB 3: DIMENSIONS -->
+        <div class="tab-panel" role="tabpanel" id="tab-dimensions" aria-labelledby="tab-btn-dimensions" hidden="until-found">
+          <div class="tab-pane-inner">
+            <div class="section-title">幻灯片页面画幅比例调整</div>
+            <div class="section-subtitle">
+              使用标准 DOM 解析改写 OOXML，正确隔离组合图形（<code>&lt;p:grpSp&gt;</code>）内部坐标系，避免元素飞出画布或图片压扁。
+            </div>
+
+            <div class="form-row" style="margin-bottom:16px;">
+              <div class="form-group">
+                <label class="form-label" for="slideSizeSelect">目标画幅规格</label>
+                <select class="form-select" id="slideSizeSelect">
+                  <option value="16:9">宽屏 16:9 (33.87 cm × 19.05 cm)</option>
+                  <option value="4:3">标准 4:3 (25.40 cm × 19.05 cm)</option>
+                  <option value="16:10">宽屏 16:10 (30.48 cm × 19.05 cm)</option>
+                  <option value="A4_H">A4 横向 (29.70 cm × 21.00 cm)</option>
+                  <option value="A4_V">A4 纵向 (21.00 cm × 29.70 cm)</option>
+                  <option value="scale_custom">自定义等比缩放百分比</option>
+                </select>
+              </div>
+
+              <div class="form-group" id="customScaleGroup" style="display:none;">
+                <label class="form-label" for="scalePercentRange">
+                  <span>等比缩放比例</span>
+                  <span class="value-indicator" id="scalePercentVal">120%</span>
+                </label>
+                <input type="range" min="50" max="250" step="5" value="120" class="slider" id="scalePercentRange" aria-valuetext="120%">
+              </div>
+            </div>
+
+            <div class="options-stack">
+              <label class="checkbox-wrap" for="scaleContentCheckbox">
+                <input type="checkbox" id="scaleContentCheckbox" checked>
+                <div>
+                  <div class="chk-title">同步缩放幻灯片内所有顶层对象与字号</div>
+                  <div class="chk-desc">仅变换顶层元素，保留组合图形（Group）内部相对坐标不乱位，并联动调整文字字号（sz）。</div>
+                </div>
+              </label>
+
+              <div id="scaleStrategyBox" class="sub-panel" style="margin-bottom:0;">
+                <div style="font-size:0.84rem; font-weight:700; margin-bottom:4px;">当目标长宽比变化时（如 16:9 ↔ 4:3）：</div>
+                <div class="radio-cards">
+                  <label class="radio-card">
+                    <input type="radio" name="resizeStrategy" value="fit" checked>
+                    <div>
+                      <div class="chk-title">等比居中适配（推荐）</div>
+                      <div class="chk-desc">保持原图与圆形纵横比绝不变形，内容自动居中留白。</div>
+                    </div>
+                  </label>
+                  <label class="radio-card">
+                    <input type="radio" name="resizeStrategy" value="stretch">
+                    <div>
+                      <div class="chk-title">铺满拉伸</div>
+                      <div class="chk-desc">横向与纵向分别拉伸铺满新画布（适合纯背景铺底场景）。</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <label class="checkbox-wrap" for="scaleMastersCheckbox">
+                <input type="checkbox" id="scaleMastersCheckbox" checked>
+                <div>
+                  <div class="chk-title">同步调整母版与版式（slideMasters / slideLayouts）</div>
+                  <div class="chk-desc">防止更换画幅后母版页眉、页脚与背景框发生错位。</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="action-bar">
+              <div style="font-size:0.84rem; color:var(--text-3);" id="resizeHint">
+                媒体文件走 STORE 直出，大文件也能秒级完成重打包
+              </div>
+              <div class="action-btns">
+                <button type="button" class="btn btn-primary" id="btnStartResizeDimensions">
+                  📐 应用画幅缩放
+                </button>
+              </div>
+            </div>
           </div>
-          <button class="btn btn-primary" id="btnStartResizeDimensions">
-            <span>📐 应用画幅尺寸缩放</span>
-          </button>
         </div>
       </div>
+    </section>
 
-    </div>
-
-    <!-- 处理进度条 -->
-    <div class="progress-box" id="progressBox">
+    <!-- Progress Box -->
+    <section class="progress-box" id="progressBox" aria-live="polite">
       <div class="progress-header">
-        <span id="progressStatus">正在处理中...</span>
+        <span id="progressStatus">准备就绪</span>
         <span id="progressPercent">0%</span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
       <div class="log-terminal" id="logTerminal"></div>
-    </div>
+    </section>
 
-    <!-- 处理完成成果横幅 -->
-    <div class="result-banner" id="resultBanner">
+    <!-- Result Banner -->
+    <section class="result-banner" id="resultBanner" aria-live="polite">
       <div class="result-content">
         <div>
-          <h3 style="font-size:1.1rem; font-weight:700; color:#065f46; margin-bottom:4px;" id="resultTitle">🎉 处理完成！</h3>
-          <div class="result-stats" id="resultDesc">
-            原始大小: 25.4 MB ➔ 现大小: <strong>4.2 MB</strong> (已精简 83.5%)
-          </div>
+          <div class="result-title" id="resultTitle">🎉 处理完成！</div>
+          <div class="result-stats" id="resultDesc"></div>
         </div>
-        <button class="btn btn-success" id="btnDownload">
-          <span>📥 立即下载 PPTX 文件</span>
+        <button type="button" class="btn btn-success" id="btnDownload">
+          📥 下载处理后的 PPTX
         </button>
       </div>
-    </div>
+    </section>
+  </main>
 
-  </div>
+  <!-- Native 1:1 Visual Comparison Modal -->
+  <dialog class="compare-dialog" id="compareDialog" closedby="any" aria-labelledby="compareDialogTitle">
+    <div class="dialog-header">
+      <h1 id="compareDialogTitle">🔍 单页画质 1:1 实测对比</h1>
+      <form method="dialog">
+        <button type="submit" class="btn-chip" aria-label="关闭对比弹窗">✕ 关闭</button>
+      </form>
+    </div>
+    <div class="dialog-controls">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label for="compareImgSelect" style="font-weight:650;">抽检图片：</label>
+        <select id="compareImgSelect" class="form-select" style="width:auto; padding:6px 10px; font-size:0.82rem;"></select>
+        <button type="button" class="btn-chip" id="btnToggleZoom">切换：1:1 原始像素</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; min-width:220px;">
+        <span style="font-weight:650;">分界线</span>
+        <input type="range" min="0" max="100" value="50" id="compareSplitRange" class="slider" style="width:140px;" aria-label="对比分界线位置">
+      </div>
+    </div>
+    <div class="dialog-body">
+      <div id="compareStatsLine" style="font-size:0.84rem; margin-bottom:10px; color:var(--text-2);">正在渲染预览...</div>
+      <div class="compare-stage">
+        <div class="compare-wrap fit-mode" id="compareWrap">
+          <img id="compareImgBefore" alt="原图">
+          <div class="compare-after-clip" id="compareAfterClip">
+            <img id="compareImgAfter" alt="压缩后效果图">
+          </div>
+          <div class="compare-divider" id="compareDivider"></div>
+          <span class="compare-badge left" id="compareBadgeLeft">原图</span>
+          <span class="compare-badge right" id="compareBadgeRight">压缩后</span>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <footer>
-    <p>PPT 大小压缩与放大综合工具 · 纯前端纯本地离线版 · 支持 PPTX 解压重构与透明 PNG 保护</p>
+    <p>HookCola 工具箱 · PPT 压缩与画幅工坊 · 纯浏览器本地处理，零文件上传</p>
   </footer>
 
   <script>
-    // EMU 换算常数：1 英寸 = 914400 EMUs, 1 厘米 = 360000 EMUs
-    const EMU_PER_CM = 360000;
-    const EMU_PER_INCH = 914400;
+    (() => {
+      'use strict';
 
-    // 预定义尺寸参数 (EMU)
-    const SLIDE_PRESETS = {
-      '16:9':   { cx: 12192000, cy: 6858000, desc: '宽屏 16:9 (33.87 cm × 19.05 cm)' },
-      '4:3':    { cx: 9144000,  cy: 6858000, desc: '标准 4:3 (25.40 cm × 19.05 cm)' },
-      '16:10':  { cx: 10972800, cy: 6858000, desc: '宽屏 16:10 (30.48 cm × 19.05 cm)' },
-      'A4_H':   { cx: 10692000, cy: 7560000, desc: 'A4 横向 (29.70 cm × 21.00 cm)' },
-      'A4_V':   { cx: 7560000,  cy: 10692000, desc: 'A4 纵向 (21.00 cm × 29.70 cm)' },
-    };
+      // =====================================================
+      // Constants & Presets
+      // =====================================================
+      const EMU_PER_CM = 360000;
+      const SLIDE_PRESETS = {
+        '16:9':  { cx: 12192000, cy: 6858000 },
+        '4:3':   { cx: 9144000,  cy: 6858000 },
+        '16:10': { cx: 10972800, cy: 6858000 },
+        'A4_H':  { cx: 10692000, cy: 7560000 },
+        'A4_V':  { cx: 7560000,  cy: 10692000 },
+      };
 
-    // 全局状态
-    let currentFile = null;
-    let currentZip = null;
-    let currentCompressMode = 'preset'; // 'preset' 或 'target'
-    let presentationInfo = {
-      cx: 12192000,
-      cy: 6858000,
-      slideCount: 0,
-      imageFiles: [],
-      originalSize: 0,
-      mediaBytes: 0,
-      nonMediaBytes: 0,
-    };
-    let processedBlob = null;
-    let processedFileName = '';
+      const COMPRESS_PRESETS = {
+        hd:      { quality: 85, maxDim: 1920, moz444: true },
+        '2k':    { quality: 85, maxDim: 2560, moz444: true },
+        compact: { quality: 75, maxDim: 1440, moz444: false },
+      };
 
-    // DOM 元素引用
-    const dropzone = document.getElementById('dropzone');
-    const fileInput = document.getElementById('fileInput');
-    const fileMetaCard = document.getElementById('fileMetaCard');
-    const tabsWrapper = document.getElementById('tabsWrapper');
-    const progressBox = document.getElementById('progressBox');
-    const progressFill = document.getElementById('progressFill');
-    const progressPercent = document.getElementById('progressPercent');
-    const progressStatus = document.getElementById('progressStatus');
-    const logTerminal = document.getElementById('logTerminal');
-    const resultBanner = document.getElementById('resultBanner');
-    const btnDownload = document.getElementById('btnDownload');
+      const MEDIA_EXT_RE = /\.(png|jpe?g|webp|bmp|gif|mp4|m4v|mov|wmv|avi|mp3|wav|m4a|ogg|flac|wdp|tiff?)$/i;
+      const STATIC_IMG_RE = /^ppt\/media\/.*\.(png|jpe?g|webp|bmp)$/i;
+      const GIF_RE = /^ppt\/media\/.*\.gif$/i;
+      const AV_RE = /^ppt\/media\/.*\.(mp4|m4v|mov|wmv|avi|mp3|wav|m4a|ogg|flac)$/i;
+      const FONT_RE = /^ppt\/fonts\//i;
 
-    // 格式化字节数
-    function formatBytes(bytes) {
-      if (bytes <= 0 || isNaN(bytes)) return '0 B';
-      const k = 1024;
-      const sizes = ['B', 'KB', 'MB', 'GB'];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
-    }
+      // =====================================================
+      // State
+      // =====================================================
+      let currentFile = null;
+      let isBusy = false;
+      let currentCompressMode = 'preset'; // 'preset' | 'target'
+      let processedBlob = null;
+      let processedBlobUrl = null;
+      let processedFileName = '';
+      let compareUrls = [];
 
-    // 终端打日志
-    function log(msg, type = 'normal') {
-      const p = document.createElement('div');
-      const time = new Date().toLocaleTimeString();
-      let colorClass = '';
-      if (type === 'success') colorClass = 'log-success';
-      if (type === 'warn') colorClass = 'log-warn';
-      if (type === 'info') colorClass = 'log-info';
+      let mozJpegPromise = null;
+      let mozJpegState = 'idle'; // 'idle' | 'ready' | 'failed'
 
-      p.className = colorClass;
-      p.textContent = `[${time}] ${msg}`;
-      logTerminal.appendChild(p);
-      logTerminal.scrollTop = logTerminal.scrollHeight;
-    }
+      let deckInfo = {
+        cx: 12192000,
+        cy: 6858000,
+        slideCount: 0,
+        originalSize: 0,
+        staticImages: [],   // [{ path, size, ext }]
+        gifFiles: [],       // [{ path, size }]
+        fontFiles: [],      // [{ path, size }]
+        avFiles: [],        // [{ path, size }]
+        otherBytes: 0,
+        pngBytes: 0,
+        jpgBytes: 0,
+        gifBytes: 0,
+        fontBytes: 0,
+        avBytes: 0,
+        maxWidth: 0,
+        maxHeight: 0,
+      };
 
-    // 更新进度条
-    function setProgress(pct, statusText) {
-      progressBox.style.display = 'block';
-      const clamped = Math.min(100, Math.max(0, Math.round(pct)));
-      progressFill.style.width = clamped + '%';
-      progressPercent.textContent = clamped + '%';
-      if (statusText) progressStatus.textContent = statusText;
-    }
+      // =====================================================
+      // DOM Elements
+      // =====================================================
+      const $ = (id) => document.getElementById(id);
+      const dropzone = $('dropzone');
+      const fileInput = $('fileInput');
+      const fileMetaCard = $('fileMetaCard');
+      const tabsWrapper = $('tabsWrapper');
+      const progressBox = $('progressBox');
+      const progressFill = $('progressFill');
+      const progressPercent = $('progressPercent');
+      const progressStatus = $('progressStatus');
+      const logTerminal = $('logTerminal');
+      const resultBanner = $('resultBanner');
+      const compareDialog = $('compareDialog');
 
-    // 拖拽与文件选择事件
-    dropzone.addEventListener('click', () => fileInput.click());
-    dropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropzone.classList.add('dragover');
-    });
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dropzone.classList.remove('dragover');
-      if (e.dataTransfer.files.length > 0) {
-        handleFileSelect(e.dataTransfer.files[0]);
+      if (typeof JSZip === 'undefined') {
+        $('depErrorBanner').style.display = 'block';
       }
-    });
-    fileInput.addEventListener('change', (e) => {
-      if (e.target.files.length > 0) {
-        handleFileSelect(e.target.files[0]);
-      }
-    });
 
-    document.getElementById('btnChangeFile').addEventListener('click', () => {
-      fileInput.value = '';
-      fileInput.click();
-    });
-
-    // 标签页切换逻辑
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        const targetTab = btn.getAttribute('data-tab');
-        document.getElementById(`tab-${targetTab}`).classList.add('active');
+      // =====================================================
+      // Theme Toggle (Synced with HookCola Gateway)
+      // =====================================================
+      $('btnTheme').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        document.documentElement.style.colorScheme = next;
+        localStorage.setItem('theme', next);
       });
-    });
 
-    // 压缩模式切换 (画质模式 vs 指定大小模式)
-    const modeBtnPreset = document.getElementById('modeBtnPreset');
-    const modeBtnTarget = document.getElementById('modeBtnTarget');
-    const panelPresetCompress = document.getElementById('panelPresetCompress');
-    const panelTargetCompress = document.getElementById('panelTargetCompress');
+      // =====================================================
+      // Helpers
+      // =====================================================
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        const idx = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+        return (bytes / (1024 ** idx)).toFixed(idx === 0 ? 0 : 2) + ' ' + units[idx];
+      }
 
-    modeBtnPreset.addEventListener('click', () => {
-      currentCompressMode = 'preset';
-      modeBtnPreset.classList.add('active');
-      modeBtnTarget.classList.remove('active');
-      panelPresetCompress.style.display = 'block';
-      panelTargetCompress.style.display = 'none';
-    });
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
 
-    modeBtnTarget.addEventListener('click', () => {
-      currentCompressMode = 'target';
-      modeBtnTarget.classList.add('active');
-      modeBtnPreset.classList.remove('active');
-      panelTargetCompress.style.display = 'block';
-      panelPresetCompress.style.display = 'none';
-    });
+      function log(msg, type = 'normal') {
+        const line = document.createElement('div');
+        const t = new Date().toLocaleTimeString();
+        if (type === 'success') line.className = 'log-success';
+        else if (type === 'warn') line.className = 'log-warn';
+        else if (type === 'error') line.className = 'log-error';
+        else if (type === 'info') line.className = 'log-info';
+        line.textContent = `[${t}] ${msg}`;
+        logTerminal.appendChild(line);
+        logTerminal.scrollTop = logTerminal.scrollHeight;
+      }
 
-    window.setCompressTargetMb = function(mb) {
-      document.getElementById('compressTargetMbInput').value = mb;
-    };
+      function setProgress(pct, statusText) {
+        progressBox.style.display = 'block';
+        const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+        progressFill.style.width = clamped + '%';
+        progressPercent.textContent = clamped + '%';
+        if (statusText) progressStatus.textContent = statusText;
+      }
 
-    // 压缩预设切换逻辑
-    document.querySelectorAll('#compressPresets .preset-card').forEach(card => {
-      card.addEventListener('click', () => {
-        document.querySelectorAll('#compressPresets .preset-card').forEach(c => c.classList.remove('selected'));
-        card.classList.add('selected');
-        const preset = card.getAttribute('data-preset');
-        const customDiv = document.getElementById('customCompressConfig');
-        if (preset === 'custom') {
-          customDiv.style.display = 'block';
-        } else {
-          customDiv.style.display = 'none';
-          if (preset === 'balanced') {
-            document.getElementById('qualityRange').value = 75;
-            document.getElementById('qualityVal').textContent = '75%';
-            document.getElementById('maxDimRange').value = 1920;
-            document.getElementById('maxDimVal').textContent = '1920 px';
-          } else if (preset === 'extreme') {
-            document.getElementById('qualityRange').value = 50;
-            document.getElementById('qualityVal').textContent = '50%';
-            document.getElementById('maxDimRange').value = 1280;
-            document.getElementById('maxDimVal').textContent = '1280 px';
-          } else if (preset === 'ultra') {
-            document.getElementById('qualityRange').value = 35;
-            document.getElementById('qualityVal').textContent = '35%';
-            document.getElementById('maxDimRange').value = 960;
-            document.getElementById('maxDimVal').textContent = '960 px';
-          }
+      function setBusy(busy) {
+        isBusy = busy;
+        const btns = ['btnStartCompress', 'btnPreviewCompare', 'btnStartExpand', 'btnStartResizeDimensions', 'btnChangeFile'];
+        for (const id of btns) {
+          const el = $(id);
+          if (el) el.disabled = busy;
         }
+        if (!busy && deckInfo.staticImages.length === 0) {
+          $('btnPreviewCompare').disabled = true;
+        }
+      }
+
+      function syncSlider(slider) {
+        slider.style.setProperty('--attr-min', slider.min || '0');
+        slider.style.setProperty('--attr-max', slider.max || '100');
+        slider.style.setProperty('--control-value', slider.value);
+      }
+
+      document.querySelectorAll('input[type="range"].slider').forEach((s) => {
+        syncSlider(s);
+        s.addEventListener('input', () => syncSlider(s));
       });
-    });
 
-    // 交互滑块数值绑定
-    document.getElementById('qualityRange').addEventListener('input', (e) => {
-      document.getElementById('qualityVal').textContent = e.target.value + '%';
-    });
-    document.getElementById('maxDimRange').addEventListener('input', (e) => {
-      document.getElementById('maxDimVal').textContent = e.target.value + ' px';
-    });
-    document.getElementById('scalePercentRange').addEventListener('input', (e) => {
-      document.getElementById('scalePercentVal').textContent = e.target.value + '%';
-    });
-
-    // 尺寸选择切换
-    document.getElementById('slideSizeSelect').addEventListener('change', (e) => {
-      const customGroup = document.getElementById('customScaleGroup');
-      if (e.target.value === 'scale_custom') {
-        customGroup.style.display = 'block';
-      } else {
-        customGroup.style.display = 'none';
-      }
-    });
-
-    // 目标放大大小设置快捷键
-    window.setTargetSize = function(mb) {
-      document.getElementById('targetSizeInput').value = mb;
-      document.getElementById('targetExpandDisplay').textContent = mb + ' MB';
-    };
-    document.getElementById('targetSizeInput').addEventListener('input', (e) => {
-      document.getElementById('targetExpandDisplay').textContent = (e.target.value || 0) + ' MB';
-    });
-
-    // 处理用户选择的文件
-    async function handleFileSelect(file) {
-      if (!file.name.toLowerCase().endsWith('.pptx')) {
-        alert('请选择以 .pptx 为后缀的 PowerPoint 文件！');
-        return;
-      }
-      currentFile = file;
-      presentationInfo.originalSize = file.size;
-
-      resultBanner.style.display = 'none';
-      progressBox.style.display = 'block';
-      logTerminal.innerHTML = '';
-      setProgress(10, '正在加载并解析 PPTX 压缩包...');
-      log(`正在载入文件: ${file.name} (${formatBytes(file.size)})`, 'info');
-
-      try {
-        const zip = new JSZip();
-        const loadedZip = await zip.loadAsync(file);
-        currentZip = loadedZip;
-
-        // 1. 解析幻灯片页数
-        const slideFiles = Object.keys(loadedZip.files).filter(path => /^ppt\/slides\/slide\d+\.xml$/i.test(path));
-        presentationInfo.slideCount = slideFiles.length;
-
-        // 2. 解析图片资源并计算图片总大小
-        const imgFiles = Object.keys(loadedZip.files).filter(path => 
-          /^ppt\/media\/.*\.(png|jpe?g|webp|bmp|gif)$/i.test(path)
-        );
-        presentationInfo.imageFiles = imgFiles;
-
-        let totalMediaBytes = 0;
-        for (const p of imgFiles) {
-          const entry = loadedZip.files[p];
-          if (entry && entry._data && typeof entry._data.uncompressedSize === 'number') {
-            totalMediaBytes += entry._data.uncompressedSize;
-          } else {
-            totalMediaBytes += 350000;
-          }
-        }
-        presentationInfo.mediaBytes = totalMediaBytes > 0 ? totalMediaBytes : Math.round(file.size * 0.85);
-        presentationInfo.nonMediaBytes = Math.max(0, file.size - presentationInfo.mediaBytes);
-
-        // 3. 解析页面画幅 (从 ppt/presentation.xml)
-        let cx = 12192000, cy = 6858000;
-        const presXmlFile = loadedZip.file('ppt/presentation.xml');
-        if (presXmlFile) {
-          const presText = await presXmlFile.async('string');
-          const parser = new DOMParser();
-          const xmlDoc = parser.parseFromString(presText, 'application/xml');
-          const sldSz = xmlDoc.getElementsByTagName('p:sldSz')[0] || xmlDoc.getElementsByTagName('sldSz')[0];
-          if (sldSz) {
-            cx = parseInt(sldSz.getAttribute('cx') || '12192000', 10);
-            cy = parseInt(sldSz.getAttribute('cy') || '6858000', 10);
-          }
-        }
-        presentationInfo.cx = cx;
-        presentationInfo.cy = cy;
-
-        // 计算物理尺寸 (厘米)
-        const widthCm = (cx / EMU_PER_CM).toFixed(2);
-        const heightCm = (cy / EMU_PER_CM).toFixed(2);
-        const ratioText = (cx / cy).toFixed(2);
-        let ratioName = `${ratioText}:1`;
-        if (Math.abs(cx / cy - 16 / 9) < 0.05) ratioName = '16:9 宽屏';
-        else if (Math.abs(cx / cy - 4 / 3) < 0.05) ratioName = '4:3 传统标屏';
-        else if (Math.abs(cx / cy - 16 / 10) < 0.05) ratioName = '16:10 宽屏';
-
-        // 更新 UI 展示
-        document.getElementById('metaFileName').textContent = file.name;
-        document.getElementById('metaFileSize').textContent = formatBytes(file.size);
-        document.getElementById('metaSlideCount').textContent = `${presentationInfo.slideCount} 页`;
-        document.getElementById('metaImgCount').textContent = `${imgFiles.length} 张 (${formatBytes(presentationInfo.mediaBytes)})`;
-        document.getElementById('metaSlideRatio').textContent = `${ratioName} (${widthCm} × ${heightCm} cm)`;
-
-        document.getElementById('currentExpandSize').textContent = formatBytes(file.size);
-
-        fileMetaCard.style.display = 'block';
-        tabsWrapper.style.display = 'block';
-
-        setProgress(100, 'PPTX 解析成功');
-        log(`PPTX 解析完毕: 包含 ${presentationInfo.slideCount} 页幻灯片，${imgFiles.length} 张内嵌多媒体图像 (占用 ${formatBytes(presentationInfo.mediaBytes)})`, 'success');
-        setTimeout(() => { progressBox.style.display = 'none'; }, 800);
-
-      } catch (err) {
-        console.error(err);
-        setProgress(0, '解析失败');
-        log(`读取 PPTX 失败: ${err.message}`, 'warn');
-        alert('无法正确读取该 PPTX 文件，请确保文件未损坏且非加密保护文档。');
-      }
-    }
-
-    // 快速检测 Canvas 图像是否含有透明通道 (alpha < 250)
-    function hasAlphaChannel(ctx, w, h) {
-      try {
-        const imgData = ctx.getImageData(0, 0, w, h).data;
-        const step = Math.max(4, Math.floor((w * h) / 4000) * 4);
-        for (let i = 3; i < imgData.length; i += step) {
-          if (imgData[i] < 250) {
-            return true;
-          }
-        }
-      } catch (e) {
-        console.warn('Canvas alpha check fallback:', e);
-      }
-      return false;
-    }
-
-    // 辅助：压缩单个图片通过 HTML5 Canvas (支持透明 PNG 绝对保护)
-    function compressImageBlob(blob, maxWidth, maxHeight, quality, preserveAlpha) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        const url = URL.createObjectURL(blob);
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          let w = img.width;
-          let h = img.height;
-
-          // 计算等比缩小后分辨率
-          if (w > maxWidth || h > maxHeight) {
-            const ratio = Math.min(maxWidth / w, maxHeight / h);
-            w = Math.max(1, Math.round(w * ratio));
-            h = Math.max(1, Math.round(h * ratio));
-          }
-
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-
-          // 先在透明画布上绘制原图
-          ctx.clearRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-
-          // 核心透明度检测：是否真的含有透明/半透明通道
-          const isAlpha = preserveAlpha && hasAlphaChannel(ctx, w, h);
-
-          if (isAlpha) {
-            // 【保护透明度】：绝不能转 JPEG 且绝不能填白底，保持透明 PNG 格式！
-            canvas.toBlob((outBlob) => {
-              if (outBlob && outBlob.size < blob.size) {
-                resolve({ blob: outBlob, saved: true, isAlpha: true, format: 'png' });
-              } else {
-                resolve({ blob: blob, saved: false, isAlpha: true, format: 'png' });
-              }
-            }, 'image/png');
-          } else {
-            // 【无透明度/照片】：在白色底图上重绘并导出高质量 JPEG，大幅节省体积
-            const bgCanvas = document.createElement('canvas');
-            bgCanvas.width = w;
-            bgCanvas.height = h;
-            const bgCtx = bgCanvas.getContext('2d');
-            bgCtx.fillStyle = '#FFFFFF';
-            bgCtx.fillRect(0, 0, w, h);
-            bgCtx.drawImage(canvas, 0, 0, w, h);
-
-            bgCanvas.toBlob((outBlob) => {
-              if (outBlob && outBlob.size < blob.size) {
-                resolve({ blob: outBlob, saved: true, isAlpha: false, format: 'jpeg' });
-              } else {
-                resolve({ blob: blob, saved: false, isAlpha: false, format: 'original' });
-              }
-            }, 'image/jpeg', quality);
-          }
+      // Fallback light-dismiss for <dialog closedby="any"> on browsers without closedBy
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutside = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
         };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          resolve({ blob: blob, saved: false });
-        };
-        img.src = url;
-      });
-    }
-
-    // 快速生成不可压缩的高熵安全填充数据
-    function generatePaddingData(totalBytes) {
-      const chunk = new Uint8Array(65536);
-      let s = 123456789;
-      for (let i = 0; i < 65536; i++) {
-        s = (s * 1664525 + 1013904223) & 0xffffffff;
-        chunk[i] = (s >> 16) & 0xff;
+        let pressedOutside = false;
+        compareDialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, compareDialog); });
+        compareDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && isOutside(e, compareDialog)) compareDialog.close();
+        });
       }
-      const out = new Uint8Array(totalBytes);
-      for (let offset = 0; offset < totalBytes; offset += 65536) {
-        const len = Math.min(65536, totalBytes - offset);
-        out.set(chunk.subarray(0, len), offset);
-      }
-      return out;
-    }
 
-    // 将 ZIP 严格补齐到指定目标大小 (字节)
-    async function padZipToTarget(zip, currentBlob, targetBytes) {
-      if (currentBlob.size >= targetBytes) {
-        return currentBlob;
-      }
-      const diffBytes = targetBytes - currentBlob.size;
-      log(`🎯 正在执行精确控量: 注入 ${formatBytes(diffBytes)} 安全合规流，精准对齐目标大小...`, 'info');
+      // =====================================================
+      // Accessible Tabs + Keyboard Navigation + beforematch
+      // =====================================================
+      const tabButtons = Array.from(document.querySelectorAll('.tab-btn[role="tab"]'));
+      const tabPanels = Array.from(document.querySelectorAll('.tab-panel[role="tabpanel"]'));
 
-      const existingImg = presentationInfo.imageFiles.find(p => /\.(png|jpe?g)$/i.test(p));
-      if (existingImg && zip.file(existingImg)) {
-        const origBuffer = await zip.file(existingImg).async('uint8array');
-        const paddingBytes = generatePaddingData(diffBytes);
-        const combined = new Uint8Array(origBuffer.length + diffBytes);
-        combined.set(origBuffer, 0);
-        combined.set(paddingBytes, origBuffer.length);
-        zip.file(existingImg, combined, { compression: 'STORE' });
-      } else {
-        const BASE_1X1_PNG_B64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
-        const ctFile = zip.file('[Content_Types].xml');
-        if (ctFile) {
-          let ctXml = await ctFile.async('string');
-          if (!ctXml.includes('Extension="png"') && !ctXml.includes("Extension='png'")) {
-            ctXml = ctXml.replace('</Types>', '<Default Extension="png" ContentType="image/png"/></Types>');
-            zip.file('[Content_Types].xml', ctXml);
+      function selectTab(tabBtn, moveFocus = false) {
+        const targetId = 'tab-' + tabBtn.dataset.tab;
+        for (const btn of tabButtons) {
+          const active = btn === tabBtn;
+          btn.setAttribute('aria-selected', String(active));
+          btn.tabIndex = active ? 0 : -1;
+        }
+        for (const panel of tabPanels) {
+          if (panel.id === targetId) {
+            panel.hidden = false;
+          } else {
+            panel.setAttribute('hidden', 'until-found');
           }
         }
-        const relsFile = zip.file('ppt/_rels/presentation.xml.rels');
-        if (relsFile) {
-          let relsXml = await relsFile.async('string');
-          if (!relsXml.includes('media/_safe_pad_asset.png')) {
-            relsXml = relsXml.replace('</Relationships>', '<Relationship Id="rIdSafePadAsset99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/_safe_pad_asset.png"/></Relationships>');
-            zip.file('ppt/_rels/presentation.xml.rels', relsXml);
-          }
-        }
-        const baseBytes = Uint8Array.from(atob(BASE_1X1_PNG_B64), c => c.charCodeAt(0));
-        const paddingBytes = generatePaddingData(diffBytes);
-        const combined = new Uint8Array(baseBytes.length + diffBytes);
-        combined.set(baseBytes, 0);
-        combined.set(paddingBytes, baseBytes.length);
-        zip.file('ppt/media/_safe_pad_asset.png', combined, { compression: 'STORE' });
+        tabBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (moveFocus) tabBtn.focus();
       }
 
-      return await zip.generateAsync({
-        type: 'blob',
-        compression: 'DEFLATE',
-        compressionOptions: { level: 6 }
+      tabButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => selectTab(btn));
+        btn.addEventListener('keydown', (e) => {
+          let nextIdx = -1;
+          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabButtons.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = tabButtons.length - 1;
+          if (nextIdx >= 0) {
+            e.preventDefault();
+            selectTab(tabButtons[nextIdx], true);
+          }
+        });
       });
-    }
 
-    // ==========================================
-    // 功能一：PPT 文件体积智能压缩与精确控量
-    // ==========================================
-    document.getElementById('btnStartCompress').addEventListener('click', async () => {
-      if (!currentFile || !currentZip) return;
+      tabPanels.forEach((panel) => {
+        panel.addEventListener('beforematch', () => {
+          const owner = tabButtons.find((b) => 'tab-' + b.dataset.tab === panel.id);
+          if (owner) selectTab(owner);
+        });
+      });
 
-      const preserveAlpha = document.getElementById('preservePngAlpha').checked;
-      let quality = 0.75;
-      let maxDim = 1920;
-      let targetBytes = 0;
-      let targetMb = 0;
+      // =====================================================
+      // MozJPEG WASM Loader (Lazy, Dual-CDN, Graceful Fallback)
+      // =====================================================
+      async function getMozJpegEncoder() {
+        if (mozJpegState === 'failed') return null;
+        if (!mozJpegPromise) {
+          mozJpegPromise = (async () => {
+            const cdns = [
+              {
+                esm: 'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/+esm',
+                wasm: 'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.wasm',
+              },
+              {
+                esm: 'https://esm.sh/@jsquash/jpeg@1.6.0',
+                wasm: 'https://unpkg.com/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.wasm',
+              },
+            ];
+            for (const cdn of cdns) {
+              try {
+                const [mod, wasmResp] = await Promise.all([
+                  import(cdn.esm),
+                  fetch(cdn.wasm),
+                ]);
+                if (!wasmResp.ok) throw new Error('HTTP ' + wasmResp.status);
+                const wasmBuf = await wasmResp.arrayBuffer();
+                const wasmModule = await WebAssembly.compile(wasmBuf);
+                if (typeof mod.init === 'function') {
+                  await mod.init(wasmModule);
+                }
+                if (typeof mod.encode !== 'function') throw new Error('encode missing');
+                mozJpegState = 'ready';
+                $('encoderBadge').textContent = '编码引擎：MozJPEG WASM 4:4:4 已就绪';
+                return mod.encode;
+              } catch (err) {
+                console.warn('MozJPEG CDN fallback:', cdn.esm, err);
+              }
+            }
+            mozJpegState = 'failed';
+            $('encoderBadge').textContent = '编码引擎：原生 Canvas（离线降级）';
+            return null;
+          })();
+        }
+        return mozJpegPromise;
+      }
 
-      resultBanner.style.display = 'none';
-      logTerminal.innerHTML = '';
+      // =====================================================
+      // UI Bindings
+      // =====================================================
+      dropzone.addEventListener('click', (e) => {
+        if (!isBusy && e.target !== fileInput) fileInput.click();
+      });
+      dropzone.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && !isBusy) {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (!isBusy && e.dataTransfer.files.length > 0) handleFileSelect(e.dataTransfer.files[0]);
+      });
+      fileInput.addEventListener('change', (e) => {
+        if (!isBusy && e.target.files.length > 0) handleFileSelect(e.target.files[0]);
+      });
+      $('btnChangeFile').addEventListener('click', () => {
+        if (isBusy) return;
+        fileInput.value = '';
+        fileInput.click();
+      });
 
-      if (currentCompressMode === 'target') {
-        targetMb = parseFloat(document.getElementById('compressTargetMbInput').value) || 100;
-        targetBytes = Math.round(targetMb * 1024 * 1024);
+      // Mode switch (Preset vs Target Cap)
+      $('modeBtnPreset').addEventListener('click', () => {
+        currentCompressMode = 'preset';
+        $('modeBtnPreset').setAttribute('aria-pressed', 'true');
+        $('modeBtnTarget').setAttribute('aria-pressed', 'false');
+        $('panelPresetCompress').style.display = 'block';
+        $('panelTargetCompress').style.display = 'none';
+      });
+      $('modeBtnTarget').addEventListener('click', () => {
+        currentCompressMode = 'target';
+        $('modeBtnTarget').setAttribute('aria-pressed', 'true');
+        $('modeBtnPreset').setAttribute('aria-pressed', 'false');
+        $('panelTargetCompress').style.display = 'block';
+        $('panelPresetCompress').style.display = 'none';
+        updateTargetBudgetHint();
+      });
 
-        log(`🎯 开启【精确指定大小模式】: 设定目标 = ${targetMb} MB (${formatBytes(targetBytes)})`, 'info');
+      document.querySelectorAll('[data-target-mb]').forEach((b) => {
+        b.addEventListener('click', () => {
+          $('compressTargetMbInput').value = b.dataset.targetMb;
+          updateTargetBudgetHint();
+        });
+      });
+      $('compressTargetMbInput').addEventListener('input', updateTargetBudgetHint);
+      $('preserveGif').addEventListener('change', updateTargetBudgetHint);
+      $('stripFonts').addEventListener('change', updateTargetBudgetHint);
 
-        // 根据原文件大小与目标大小比例，动态选择最佳画质参数
-        if (targetBytes >= currentFile.size) {
-          quality = 0.88;
-          maxDim = 3840;
-          log(`目标大于或接近原大小，图片保持最高清晰度，后续自动补齐至 ${targetMb} MB`, 'info');
+      function updateTargetBudgetHint() {
+        const el = $('targetBudgetHint');
+        if (!currentFile) { el.textContent = ''; return; }
+        const targetMb = parseFloat($('compressTargetMbInput').value) || 0;
+        const targetBytes = targetMb * 1024 * 1024;
+        const fixedBytes =
+          ($('preserveGif').checked ? deckInfo.gifBytes : 0) +
+          deckInfo.avBytes +
+          ($('stripFonts').checked ? 0 : deckInfo.fontBytes) +
+          deckInfo.otherBytes;
+        if (targetBytes <= 0) {
+          el.textContent = '请输入大于 0 的目标 MB 数值。';
+        } else if (fixedBytes >= targetBytes) {
+          el.innerHTML = `<span style="color:var(--danger);font-weight:650;">⚠️ 提示：不可压缩部分（GIF 动图 ${formatBytes(deckInfo.gifBytes)} + 音视频/字体/结构）已占 ${formatBytes(fixedBytes)}，超过目标 ${targetMb} MB。请调高目标，或勾选移除嵌入字体。</span>`;
         } else {
-          const ratio = targetBytes / currentFile.size;
-          if (ratio >= 0.5) { quality = 0.80; maxDim = 2560; }
-          else if (ratio >= 0.25) { quality = 0.70; maxDim = 1920; }
-          else if (ratio >= 0.12) { quality = 0.52; maxDim = 1440; }
-          else { quality = 0.35; maxDim = 1080; }
-          log(`自动匹配参数: 画质 ${Math.round(quality*100)}%, 最大边长 ${maxDim}px`, 'info');
+          const imgBudget = targetBytes - fixedBytes;
+          const perImg = deckInfo.staticImages.length > 0 ? imgBudget / deckInfo.staticImages.length : 0;
+          el.textContent = `不可压缩固定项约 ${formatBytes(fixedBytes)}，静态图片可用预算约 ${formatBytes(imgBudget)}（${deckInfo.staticImages.length} 张图，平均约 ${formatBytes(perImg)}/张）。`;
         }
-      } else {
-        quality = parseInt(document.getElementById('qualityRange').value, 10) / 100;
-        maxDim = parseInt(document.getElementById('maxDimRange').value, 10);
-        log(`🎚️ 开启【画质等级模式】: 画质 ${Math.round(quality*100)}%, 最大边长 ${maxDim}px (纯瘦身，不补齐)`, 'info');
       }
 
-      log(`透明 PNG 保护: ${preserveAlpha ? '开启 (检测到透明像素自动保留 PNG 透明度)' : '关闭'}`, 'info');
+      // Preset cards
+      const presetCards = Array.from(document.querySelectorAll('#compressPresets .preset-card'));
+      presetCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          presetCards.forEach((c) => c.setAttribute('aria-pressed', String(c === card)));
+          const key = card.dataset.preset;
+          const customBox = $('customCompressConfig');
+          if (key === 'custom') {
+            customBox.style.display = 'block';
+          } else {
+            customBox.style.display = 'none';
+            const cfg = COMPRESS_PRESETS[key];
+            if (cfg) {
+              const qRange = $('qualityRange');
+              qRange.value = String(cfg.quality);
+              syncSlider(qRange);
+              $('qualityVal').textContent = cfg.quality + '%';
+              qRange.setAttribute('aria-valuetext', cfg.quality + '%');
 
-      // 克隆或基于当前 zip 进行重载
-      const workZip = await (new JSZip()).loadAsync(currentFile);
-      const imgList = presentationInfo.imageFiles;
-      let totalSavedBytes = 0;
-      let transparentProtectedCount = 0;
+              $('maxDimSelect').value = String(cfg.maxDim);
+              $('maxDimLabel').textContent = $('maxDimSelect').selectedOptions[0].textContent;
+              $('useMozJpeg444').checked = cfg.moz444;
+            }
+          }
+        });
+      });
 
-      for (let i = 0; i < imgList.length; i++) {
-        const imgPath = imgList[i];
-        const fileObj = workZip.file(imgPath);
-        if (!fileObj) continue;
+      $('qualityRange').addEventListener('input', (e) => {
+        $('qualityVal').textContent = e.target.value + '%';
+        e.target.setAttribute('aria-valuetext', e.target.value + '%');
+      });
+      $('maxDimSelect').addEventListener('change', (e) => {
+        $('maxDimLabel').textContent = e.target.selectedOptions[0].textContent;
+      });
 
-        setProgress(10 + (i / imgList.length) * 70, `正在处理第 ${i + 1}/${imgList.length} 张图片...`);
+      // Expand quick buttons
+      document.querySelectorAll('[data-expand-mb]').forEach((b) => {
+        b.addEventListener('click', () => {
+          $('targetSizeInput').value = b.dataset.expandMb;
+          $('targetExpandDisplay').textContent = b.dataset.expandMb + ' MB';
+        });
+      });
+      $('targetSizeInput').addEventListener('input', (e) => {
+        $('targetExpandDisplay').textContent = (e.target.value || 0) + ' MB';
+      });
+
+      // Dimension controls
+      $('slideSizeSelect').addEventListener('change', (e) => {
+        const isCustom = e.target.value === 'scale_custom';
+        $('customScaleGroup').style.display = isCustom ? 'block' : 'none';
+        $('scaleStrategyBox').style.display = isCustom || !$('scaleContentCheckbox').checked ? 'none' : 'block';
+      });
+      $('scaleContentCheckbox').addEventListener('change', (e) => {
+        const isCustom = $('slideSizeSelect').value === 'scale_custom';
+        $('scaleStrategyBox').style.display = e.target.checked && !isCustom ? 'block' : 'none';
+      });
+      $('scalePercentRange').addEventListener('input', (e) => {
+        $('scalePercentVal').textContent = e.target.value + '%';
+        e.target.setAttribute('aria-valuetext', e.target.value + '%');
+      });
+
+      // =====================================================
+      // File Loading & Full Diagnostic Breakdown
+      // =====================================================
+      function getZipEntrySize(entry) {
+        if (entry && entry._data) {
+          if (typeof entry._data.uncompressedSize === 'number' && entry._data.uncompressedSize >= 0) {
+            return entry._data.uncompressedSize;
+          }
+          if (typeof entry._data.compressedSize === 'number' && entry._data.compressedSize >= 0) {
+            return entry._data.compressedSize;
+          }
+        }
+        return null;
+      }
+
+      async function probeImageSize(blob) {
+        return new Promise((resolve) => {
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => { URL.revokeObjectURL(url); resolve({ w: img.naturalWidth, h: img.naturalHeight }); };
+          img.onerror = () => { URL.revokeObjectURL(url); resolve({ w: 0, h: 0 }); };
+          img.src = url;
+        });
+      }
+
+      async function handleFileSelect(file) {
+        if (typeof JSZip === 'undefined') {
+          alert('JSZip 未加载，无法解析 PPTX 文件。');
+          return;
+        }
+        if (!file.name.toLowerCase().endsWith('.pptx')) {
+          alert('请选择 .pptx 格式的 PowerPoint 文件！');
+          return;
+        }
+
+        setBusy(true);
+        currentFile = file;
+        resultBanner.style.display = 'none';
+        logTerminal.innerHTML = '';
+        setProgress(15, '正在解析 PPTX 内部结构与体积构成...');
+        log(`载入文件：${file.name}（${formatBytes(file.size)}）`, 'info');
 
         try {
-          const originalBuffer = await fileObj.async('arraybuffer');
-          const ext = imgPath.split('.').pop().toLowerCase();
-          const mime = ext === 'png' ? 'image/png' : (ext === 'webp' ? 'image/webp' : 'image/jpeg');
-          const origBlob = new Blob([originalBuffer], { type: mime });
+          const zip = await JSZip.loadAsync(file);
+          const allPaths = Object.keys(zip.files).filter((p) => !zip.files[p].dir);
 
-          const result = await compressImageBlob(origBlob, maxDim, maxDim, quality, preserveAlpha);
-          if (result.saved) {
-            const savedBytes = origBlob.size - result.blob.size;
-            totalSavedBytes += savedBytes;
-            const newBuffer = await result.blob.arrayBuffer();
-            workZip.file(imgPath, newBuffer);
-            
-            const alphaTag = result.isAlpha ? ' [🛡️保留原生透明度]' : '';
-            if (result.isAlpha) transparentProtectedCount++;
-            
-            log(`已优化 [${imgPath}]: ${formatBytes(origBlob.size)} ➔ ${formatBytes(result.blob.size)} (-${Math.round(savedBytes/origBlob.size*100)}%)${alphaTag}`, 'success');
+          const slides = allPaths.filter((p) => /^ppt\/slides\/slide\d+\.xml$/i.test(p));
+          const staticImages = [];
+          const gifFiles = [];
+          const fontFiles = [];
+          const avFiles = [];
+          const allSizedEntries = [];
+
+          let pngBytes = 0, jpgBytes = 0, gifBytes = 0, fontBytes = 0, avBytes = 0, otherBytes = 0;
+
+          for (const p of allPaths) {
+            const entry = zip.files[p];
+            let sz = getZipEntrySize(entry);
+            if (sz === null) {
+              const u8 = await entry.async('uint8array');
+              sz = u8.byteLength;
+            }
+            allSizedEntries.push({ path: p, size: sz });
+
+            if (STATIC_IMG_RE.test(p)) {
+              const ext = p.split('.').pop().toLowerCase();
+              staticImages.push({ path: p, size: sz, ext });
+              if (ext === 'png') pngBytes += sz;
+              else jpgBytes += sz;
+            } else if (GIF_RE.test(p)) {
+              gifFiles.push({ path: p, size: sz });
+              gifBytes += sz;
+            } else if (FONT_RE.test(p)) {
+              fontFiles.push({ path: p, size: sz });
+              fontBytes += sz;
+            } else if (AV_RE.test(p)) {
+              avFiles.push({ path: p, size: sz });
+              avBytes += sz;
+            } else {
+              otherBytes += sz;
+            }
+          }
+
+          staticImages.sort((a, b) => b.size - a.size);
+          allSizedEntries.sort((a, b) => b.size - a.size);
+
+          // Probe dimensions of the top 3 largest static images
+          let maxW = 0, maxH = 0;
+          for (const item of staticImages.slice(0, 3)) {
+            const buf = await zip.file(item.path).async('arraybuffer');
+            const mime = item.ext === 'png' ? 'image/png' : (item.ext === 'webp' ? 'image/webp' : 'image/jpeg');
+            const dim = await probeImageSize(new Blob([buf], { type: mime }));
+            if (dim.w * dim.h > maxW * maxH) {
+              maxW = dim.w;
+              maxH = dim.h;
+            }
+          }
+
+          // Parse presentation.xml slide size
+          let cx = 12192000, cy = 6858000;
+          const presEntry = zip.file('ppt/presentation.xml');
+          if (presEntry) {
+            const presXml = await presEntry.async('string');
+            const doc = new DOMParser().parseFromString(presXml, 'application/xml');
+            const sldSz = doc.getElementsByTagNameNS('*', 'sldSz')[0];
+            if (sldSz) {
+              cx = parseInt(sldSz.getAttribute('cx') || '12192000', 10);
+              cy = parseInt(sldSz.getAttribute('cy') || '6858000', 10);
+            }
+          }
+
+          deckInfo = {
+            cx, cy,
+            slideCount: slides.length,
+            originalSize: file.size,
+            staticImages,
+            gifFiles,
+            fontFiles,
+            avFiles,
+            pngBytes,
+            jpgBytes,
+            gifBytes,
+            fontBytes,
+            avBytes,
+            otherBytes,
+            maxWidth: maxW,
+            maxHeight: maxH,
+          };
+
+          renderDiagnostics(allSizedEntries);
+          dropzone.classList.add('compact');
+          $('dropzoneTitle').textContent = '拖拽新的 PPTX 文件替换当前文档';
+          $('dropzoneSub').textContent = `当前已加载：${file.name}（${formatBytes(file.size)}）`;
+
+          fileMetaCard.style.display = 'block';
+          tabsWrapper.style.display = 'block';
+          setProgress(100, 'PPTX 体检完成');
+          log(`解析成功：${slides.length} 页 · ${staticImages.length} 张静态图 · ${gifFiles.length} 张 GIF · ${fontFiles.length} 个嵌入字体`, 'success');
+          setTimeout(() => { if (!isBusy) progressBox.style.display = 'none'; }, 700);
+        } catch (err) {
+          console.error(err);
+          setProgress(0, '解析失败');
+          log(`读取 PPTX 失败：${err.message}`, 'error');
+          alert('无法解析该 PPTX 文件，请确认文件未损坏且未被密码加密。');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function renderDiagnostics(allSizedEntries) {
+        const wCm = (deckInfo.cx / EMU_PER_CM).toFixed(2);
+        const hCm = (deckInfo.cy / EMU_PER_CM).toFixed(2);
+        const r = deckInfo.cx / deckInfo.cy;
+        let ratioLabel = `${r.toFixed(2)}:1`;
+        if (Math.abs(r - 16 / 9) < 0.04) ratioLabel = '16:9 宽屏';
+        else if (Math.abs(r - 4 / 3) < 0.04) ratioLabel = '4:3 标准';
+        else if (Math.abs(r - 16 / 10) < 0.04) ratioLabel = '16:10 宽屏';
+
+        $('metaFileName').textContent = currentFile.name;
+        $('metaFileSize').textContent = formatBytes(deckInfo.originalSize);
+        $('metaSlideCount').textContent = `${deckInfo.slideCount} 页`;
+        $('metaSlideRatio').textContent = `${ratioLabel} (${wCm}×${hCm} cm)`;
+        $('metaMaxRes').textContent = deckInfo.maxWidth > 0 ? `${deckInfo.maxWidth} × ${deckInfo.maxHeight}` : '无静态位图';
+        $('currentExpandSize').textContent = formatBytes(deckInfo.originalSize);
+
+        // Suggest sensible default expand target (> current size)
+        const suggestedExpand = Math.max(10, Math.ceil((deckInfo.originalSize / (1024 * 1024)) / 10) * 10 + 10);
+        $('targetSizeInput').value = suggestedExpand;
+        $('targetExpandDisplay').textContent = suggestedExpand + ' MB';
+
+        // Stacked breakdown bar
+        const total = Math.max(1, deckInfo.pngBytes + deckInfo.jpgBytes + deckInfo.gifBytes + deckInfo.fontBytes + deckInfo.avBytes + deckInfo.otherBytes);
+        const segments = [
+          { cls: 'seg-png', label: 'PNG 无损图', count: deckInfo.staticImages.filter(i => i.ext === 'png').length, bytes: deckInfo.pngBytes },
+          { cls: 'seg-jpg', label: 'JPG/WebP/BMP', count: deckInfo.staticImages.filter(i => i.ext !== 'png').length, bytes: deckInfo.jpgBytes },
+          { cls: 'seg-gif', label: 'GIF 动图', count: deckInfo.gifFiles.length, bytes: deckInfo.gifBytes },
+          { cls: 'seg-font', label: '嵌入字体', count: deckInfo.fontFiles.length, bytes: deckInfo.fontBytes },
+          { cls: 'seg-av', label: '音视频', count: deckInfo.avFiles.length, bytes: deckInfo.avBytes },
+          { cls: 'seg-other', label: 'XML/其他', count: 0, bytes: deckInfo.otherBytes },
+        ].filter((s) => s.bytes > 0);
+
+        $('stackedBar').innerHTML = segments.map((s) => {
+          const pct = Math.max(1, (s.bytes / total) * 100);
+          return `<div class="stacked-seg ${s.cls}" style="width:${pct.toFixed(2)}%" title="${s.label}: ${formatBytes(s.bytes)}"></div>`;
+        }).join('');
+
+        $('breakdownChips').innerHTML = segments.map((s) => {
+          const pct = ((s.bytes / total) * 100).toFixed(1);
+          const cntText = s.count > 0 ? ` ×${s.count}` : '';
+          return `<span class="b-chip"><span class="b-dot ${s.cls}"></span>${s.label}${cntText}：<strong>${formatBytes(s.bytes)}</strong> (${pct}%)</span>`;
+        }).join('');
+
+        // Diagnostic notices
+        const notices = [];
+        if (deckInfo.pngBytes > 10 * 1024 * 1024) {
+          notices.push(`<div class="diag-notice info">💡 检测到大量无损 PNG（${formatBytes(deckInfo.pngBytes)}${deckInfo.maxWidth > 2000 ? `，最高 ${deckInfo.maxWidth}×${deckInfo.maxHeight}` : ''}），推荐「高清投屏 (1080p · 85% + 4:4:4)」通常可减重 70%~80% 且肉眼无损。</div>`);
+        }
+        if (deckInfo.gifBytes > 0) {
+          notices.push(`<div class="diag-notice">🎞️ 检测到 ${deckInfo.gifFiles.length} 个 GIF 动图共占 <strong>${formatBytes(deckInfo.gifBytes)}</strong>，默认将原样保留以防动画失效。</div>`);
+        }
+        if (deckInfo.fontBytes > 0) {
+          notices.push(`<div class="diag-notice">🔤 检测到 ${deckInfo.fontFiles.length} 个嵌入字体共占 <strong>${formatBytes(deckInfo.fontBytes)}</strong>，可在下方勾选「移除嵌入字体」直接释放空间。</div>`);
+        }
+        $('diagNotices').innerHTML = notices.join('');
+
+        // Update GIF & Font checkboxes
+        $('gifOptionDesc').textContent = deckInfo.gifFiles.length > 0
+          ? `当前包含 ${deckInfo.gifFiles.length} 个 GIF（共 ${formatBytes(deckInfo.gifBytes)}），勾选后原样直出不破坏动画。`
+          : '当前文件不含 GIF 动图。';
+
+        const fontWrap = $('stripFontsWrap');
+        if (deckInfo.fontFiles.length > 0) {
+          fontWrap.classList.add('highlight');
+          $('stripFontsTitle').textContent = `🔤 移除嵌入字体（可立省 ${formatBytes(deckInfo.fontBytes)}）`;
+          $('stripFontsDesc').textContent = `检测到 ${deckInfo.fontFiles.length} 个嵌入字体文件，勾选后将同步清理 presentation.xml 与关系表，避免打开警告。`;
+          $('stripFonts').disabled = false;
+        } else {
+          fontWrap.classList.remove('highlight');
+          $('stripFontsTitle').textContent = '🔤 移除嵌入字体（当前文件无嵌入字体）';
+          $('stripFontsDesc').textContent = '未在 ppt/fonts/ 中发现嵌入字体文件。';
+          $('stripFonts').checked = false;
+          $('stripFonts').disabled = true;
+        }
+
+        // Top 8 largest entries
+        $('topMediaList').innerHTML = allSizedEntries.slice(0, 8).map((e) =>
+          `<li><span title="${escapeHtml(e.path)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(e.path)}</span><strong>${formatBytes(e.size)}</strong></li>`
+        ).join('');
+
+        // Populate compare selector
+        const sel = $('compareImgSelect');
+        sel.innerHTML = deckInfo.staticImages.slice(0, 30).map((img) =>
+          `<option value="${escapeHtml(img.path)}">${escapeHtml(img.path.replace('ppt/media/', ''))} (${formatBytes(img.size)})</option>`
+        ).join('');
+        $('btnPreviewCompare').disabled = deckInfo.staticImages.length === 0;
+
+        updateTargetBudgetHint();
+      }
+
+      // =====================================================
+      // Image Compression Engine (MozJPEG 4:4:4 + Alpha Scan)
+      // =====================================================
+      function detectRealTransparency(imgData) {
+        // High-density scan (every 2 pixels = 8 bytes) — < 3ms for 1080p, never misses rounded corners
+        const data = imgData.data;
+        for (let i = 3; i < data.length; i += 8) {
+          if (data[i] < 250) return true;
+        }
+        return false;
+      }
+
+      async function encodeOneImage(origArrayBuffer, ext, opts) {
+        const { maxDim, quality, preserveAlpha, useMoz444, mozEncode } = opts;
+        const origSize = origArrayBuffer.byteLength;
+        const mime = ext === 'png' ? 'image/png' : (ext === 'webp' ? 'image/webp' : (ext === 'bmp' ? 'image/bmp' : (ext === 'gif' ? 'image/gif' : 'image/jpeg')));
+        const origBlob = new Blob([origArrayBuffer], { type: mime });
+
+        // Decode image
+        let bitmap = null;
+        let htmlImg = null;
+        let objUrl = null;
+        let srcW = 0, srcH = 0;
+
+        try {
+          if (typeof createImageBitmap === 'function') {
+            bitmap = await createImageBitmap(origBlob);
+            srcW = bitmap.width;
+            srcH = bitmap.height;
           } else {
-            const alphaTag = result.isAlpha ? ' [🛡️保留原生透明度]' : '';
-            log(`跳过 [${imgPath}]: 已是最优尺寸${alphaTag}`, 'normal');
+            objUrl = URL.createObjectURL(origBlob);
+            htmlImg = await new Promise((res, rej) => {
+              const im = new Image();
+              im.onload = () => res(im);
+              im.onerror = rej;
+              im.src = objUrl;
+            });
+            srcW = htmlImg.naturalWidth;
+            srcH = htmlImg.naturalHeight;
           }
         } catch (err) {
-          log(`处理图片异常 [${imgPath}]: ${err.message}`, 'warn');
+          if (objUrl) URL.revokeObjectURL(objUrl);
+          return { buffer: origArrayBuffer, changed: false, newExt: ext, isRealAlpha: false, w: 0, h: 0, origW: 0, origH: 0 };
+        }
+
+        let targetW = srcW;
+        let targetH = srcH;
+        if (maxDim > 0 && (srcW > maxDim || srcH > maxDim)) {
+          const scale = Math.min(maxDim / srcW, maxDim / srcH);
+          targetW = Math.max(1, Math.round(srcW * scale));
+          targetH = Math.max(1, Math.round(srcH * scale));
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.clearRect(0, 0, targetW, targetH);
+        ctx.drawImage(bitmap || htmlImg, 0, 0, targetW, targetH);
+
+        if (bitmap) bitmap.close();
+        if (objUrl) URL.revokeObjectURL(objUrl);
+
+        let isRealAlpha = false;
+        if (preserveAlpha && (ext === 'png' || ext === 'webp')) {
+          const checkData = ctx.getImageData(0, 0, targetW, targetH);
+          isRealAlpha = detectRealTransparency(checkData);
+        }
+
+        let outBuffer = null;
+        let outExt = ext;
+
+        if (isRealAlpha) {
+          // True transparency: keep PNG (only replace if actually smaller)
+          const pngBlob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+          canvas.width = 0; canvas.height = 0;
+          if (pngBlob && pngBlob.size < origSize) {
+            outBuffer = await pngBlob.arrayBuffer();
+            outExt = 'png';
+          }
+        } else {
+          // Composite over white to eliminate alpha=253/254 noise cleanly
+          const bgCanvas = document.createElement('canvas');
+          bgCanvas.width = targetW;
+          bgCanvas.height = targetH;
+          const bgCtx = bgCanvas.getContext('2d', { willReadFrequently: true });
+          bgCtx.fillStyle = '#FFFFFF';
+          bgCtx.fillRect(0, 0, targetW, targetH);
+          bgCtx.drawImage(canvas, 0, 0);
+          canvas.width = 0; canvas.height = 0;
+
+          if (useMoz444 && mozEncode) {
+            const imgData = bgCtx.getImageData(0, 0, targetW, targetH);
+            try {
+              const encoded = await mozEncode(imgData, {
+                quality: Math.round(quality * 100),
+                auto_subsample: false,
+                chroma_subsample: 1, // True 4:4:4
+                optimize_coding: true,
+                progressive: true,
+              });
+              bgCanvas.width = 0; bgCanvas.height = 0;
+              if (encoded && encoded.byteLength < origSize) {
+                outBuffer = encoded;
+                outExt = 'jpeg';
+              }
+            } catch (e) {
+              console.warn('MozJPEG encode failed for one image, falling back to Canvas:', e);
+              // Keep bgCanvas intact so native Canvas fallback below can run
+            }
+          }
+
+          if (!outBuffer && bgCanvas.width > 0) {
+            // Native Canvas JPEG fallback (or user unchecked 4:4:4)
+            const jpgBlob = await new Promise((res) => bgCanvas.toBlob(res, 'image/jpeg', quality));
+            bgCanvas.width = 0; bgCanvas.height = 0;
+            if (jpgBlob && jpgBlob.size < origSize) {
+              outBuffer = await jpgBlob.arrayBuffer();
+              outExt = 'jpeg';
+            }
+          }
+        }
+
+        if (outBuffer) {
+          return { buffer: outBuffer, changed: true, newExt: outExt, isRealAlpha, w: targetW, h: targetH, origW: srcW, origH: srcH };
+        }
+        return { buffer: origArrayBuffer, changed: false, newExt: ext, isRealAlpha, w: srcW, h: srcH, origW: srcW, origH: srcH };
+      }
+
+      // =====================================================
+      // Safe OOXML Rewriting Helpers
+      // =====================================================
+      function allocateUniqueMediaName(existingSet, oldPath, newExt) {
+        const dir = 'ppt/media/';
+        const oldBase = oldPath.slice(dir.length);
+        const dotIdx = oldBase.lastIndexOf('.');
+        const stem = dotIdx >= 0 ? oldBase.slice(0, dotIdx) : oldBase;
+        let candidate = `${dir}${stem}.${newExt}`;
+        if (candidate.toLowerCase() === oldPath.toLowerCase()) return oldPath;
+        let n = 1;
+        while (existingSet.has(candidate.toLowerCase())) {
+          candidate = `${dir}${stem}_${n}.${newExt}`;
+          n++;
+        }
+        existingSet.add(candidate.toLowerCase());
+        return candidate;
+      }
+
+      async function rewriteRelsAndContentTypes(zip, renameMap) {
+        if (renameMap.size === 0) return;
+
+        // 1. Update ALL .rels files in the entire package (slides, layouts, masters, notes, charts...)
+        const relsPaths = Object.keys(zip.files).filter((p) => !zip.files[p].dir && p.endsWith('.rels'));
+        const parser = new DOMParser();
+        const serializer = new XMLSerializer();
+
+        for (const rp of relsPaths) {
+          const text = await zip.file(rp).async('string');
+          let modified = false;
+          const doc = parser.parseFromString(text, 'application/xml');
+          if (doc.querySelector('parsererror')) {
+            // Safe string fallback if XML parser complains
+            let updated = text;
+            for (const [oldBase, newBase] of renameMap.entries()) {
+              const escaped = oldBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const re = new RegExp(`(media/)${escaped}(?=["'])`, 'g');
+              const next = updated.replace(re, `$1${newBase}`);
+              if (next !== updated) { updated = next; modified = true; }
+            }
+            if (modified) zip.file(rp, updated, { compression: 'DEFLATE' });
+            continue;
+          }
+
+          const rels = doc.getElementsByTagNameNS('*', 'Relationship');
+          for (const rel of rels) {
+            const target = rel.getAttribute('Target');
+            if (!target || rel.getAttribute('TargetMode') === 'External') continue;
+            const m = target.match(/^(.*media\/)([^/]+)$/);
+            if (m && renameMap.has(m[2])) {
+              rel.setAttribute('Target', m[1] + renameMap.get(m[2]));
+              modified = true;
+            }
+          }
+          if (modified) {
+            zip.file(rp, serializer.serializeToString(doc), { compression: 'DEFLATE' });
+          }
+        }
+
+        // 2. Ensure [Content_Types].xml declares jpeg without removing png
+        const ctEntry = zip.file('[Content_Types].xml');
+        if (ctEntry) {
+          const ctText = await ctEntry.async('string');
+          const doc = parser.parseFromString(ctText, 'application/xml');
+          if (!doc.querySelector('parsererror')) {
+            const defaults = Array.from(doc.getElementsByTagNameNS('*', 'Default'));
+            const hasJpeg = defaults.some((d) => (d.getAttribute('Extension') || '').toLowerCase() === 'jpeg');
+            if (!hasJpeg) {
+              const el = doc.createElementNS(doc.documentElement.namespaceURI, 'Default');
+              el.setAttribute('Extension', 'jpeg');
+              el.setAttribute('ContentType', 'image/jpeg');
+              doc.documentElement.appendChild(el);
+              zip.file('[Content_Types].xml', serializer.serializeToString(doc), { compression: 'DEFLATE' });
+            }
+          }
         }
       }
 
-      setProgress(85, '正在打包 PPTX 文件...');
-      log('多媒体流重编码优化完毕，正在生成新 PPTX 压缩包...', 'info');
+      async function stripEmbeddedFontsFromZip(zip) {
+        const fontPaths = Object.keys(zip.files).filter((p) => !zip.files[p].dir && FONT_RE.test(p));
+        if (fontPaths.length === 0) return 0;
 
-      let newPptxBlob = await workZip.generateAsync({
-        type: 'blob',
-        compression: 'DEFLATE',
-        compressionOptions: { level: 9 }
-      });
+        for (const fp of fontPaths) zip.remove(fp);
 
-      // 如果是“精确指定大小模式”，确保最终文件严格等于用户指定的目标大小！
-      if (currentCompressMode === 'target') {
-        setProgress(92, `正在精确对齐至目标 ${targetMb} MB...`);
-        newPptxBlob = await padZipToTarget(workZip, newPptxBlob, targetBytes);
-      }
+        const parser = new DOMParser();
+        const serializer = new XMLSerializer();
 
-      processedBlob = newPptxBlob;
-      const baseName = currentFile.name.replace(/\.pptx$/i, '');
-      processedFileName = currentCompressMode === 'target' 
-        ? `${baseName}_target_${targetMb}MB.pptx`
-        : `${baseName}_compressed.pptx`;
-
-      setProgress(100, '处理完毕');
-      
-      if (currentCompressMode === 'target') {
-        document.getElementById('resultTitle').textContent = '🎉 PPT 精确控量完成！';
-        document.getElementById('resultDesc').innerHTML = `
-          原始大小: <strong>${formatBytes(currentFile.size)}</strong> ➔ 目标设定: <strong>${targetMb} MB</strong> ➔ 现大小: <strong>${formatBytes(newPptxBlob.size)}</strong>
-          (已精准对齐目标限额${transparentProtectedCount > 0 ? `，已智能保护 ${transparentProtectedCount} 张透明素材` : ''})
-        `;
-        log(`任务完成！最终文件大小精准对齐为: ${formatBytes(newPptxBlob.size)}`, 'success');
-      } else {
-        const ratio = ((1 - newPptxBlob.size / currentFile.size) * 100).toFixed(1);
-        document.getElementById('resultTitle').textContent = '🎉 PPT 压缩瘦身成功！';
-        document.getElementById('resultDesc').innerHTML = `
-          原始大小: <strong>${formatBytes(currentFile.size)}</strong> ➔ 压缩后: <strong>${formatBytes(newPptxBlob.size)}</strong> 
-          (体积缩减了 <span style="color:#059669; font-weight:700;">${ratio}%</span>，共节省 ${formatBytes(currentFile.size - newPptxBlob.size)}${transparentProtectedCount > 0 ? `，已智能保护 ${transparentProtectedCount} 张透明素材` : ''})
-        `;
-        log(`任务完成！新文件大小为 ${formatBytes(newPptxBlob.size)} (减小 ${ratio}%)`, 'success');
-      }
-      
-      resultBanner.style.display = 'block';
-    });
-
-    // ==========================================
-    // 功能二：PPT 文件体积精准放大 (增容/达标)
-    // ==========================================
-    document.getElementById('btnStartExpand').addEventListener('click', async () => {
-      if (!currentFile || !currentZip) return;
-
-      const targetMb = parseFloat(document.getElementById('targetSizeInput').value);
-      if (!targetMb || targetMb <= 0) {
-        alert('请输入有效的目标大小！');
-        return;
-      }
-      const targetBytes = Math.round(targetMb * 1024 * 1024);
-      if (targetBytes <= currentFile.size) {
-        alert(`目标大小 (${formatBytes(targetBytes)}) 必须大于当前文件大小 (${formatBytes(currentFile.size)})！`);
-        return;
-      }
-
-      resultBanner.style.display = 'none';
-      logTerminal.innerHTML = '';
-      log(`=== 开始 PPT 增容放大 (当前: ${formatBytes(currentFile.size)} ➔ 目标: ${targetMb} MB) ===`, 'info');
-
-      setProgress(20, '正在准备增容数据流...');
-      const workZip = await (new JSZip()).loadAsync(currentFile);
-
-      // 如果存在之前测试版本的未索引 dat 文件，顺带清除
-      workZip.remove('ppt/media/_expanded_padding_stream.dat');
-
-      setProgress(50, '正在生成并注入不可压缩安全填充数据...');
-      const baseBlob = await workZip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
-      const newPptxBlob = await padZipToTarget(workZip, baseBlob, targetBytes);
-
-      processedBlob = newPptxBlob;
-      const baseName = currentFile.name.replace(/\.pptx$/i, '');
-      processedFileName = `${baseName}_expanded_${targetMb}MB.pptx`;
-
-      setProgress(100, '增容完成');
-      document.getElementById('resultTitle').textContent = '🎉 PPT 体积放大成功！';
-      document.getElementById('resultDesc').innerHTML = `
-        原始大小: <strong>${formatBytes(currentFile.size)}</strong> ➔ 放大后: <strong>${formatBytes(newPptxBlob.size)}</strong> 
-        (已精准达到目标要求，PowerPoint 可正常打开且播放无异样)
-      `;
-      resultBanner.style.display = 'block';
-      log(`增容完成！最终文件大小: ${formatBytes(newPptxBlob.size)}`, 'success');
-    });
-
-    // ==========================================
-    // 功能三：PPT 幻灯片页面画幅比例缩放
-    // ==========================================
-    document.getElementById('btnStartResizeDimensions').addEventListener('click', async () => {
-      if (!currentFile || !currentZip) return;
-
-      const sizeOption = document.getElementById('slideSizeSelect').value;
-      const scaleContent = document.getElementById('scaleContentCheckbox').checked;
-
-      let targetCx = presentationInfo.cx;
-      let targetCy = presentationInfo.cy;
-
-      if (sizeOption === 'scale_custom') {
-        const pct = parseInt(document.getElementById('scalePercentRange').value, 10) / 100;
-        targetCx = Math.round(presentationInfo.cx * pct);
-        targetCy = Math.round(presentationInfo.cy * pct);
-      } else if (SLIDE_PRESETS[sizeOption]) {
-        targetCx = SLIDE_PRESETS[sizeOption].cx;
-        targetCy = SLIDE_PRESETS[sizeOption].cy;
-      }
-
-      const ratioX = targetCx / presentationInfo.cx;
-      const ratioY = targetCy / presentationInfo.cy;
-
-      resultBanner.style.display = 'none';
-      logTerminal.innerHTML = '';
-      log(`=== 开始 PPT 页面尺寸重调 ===`, 'info');
-      log(`原尺寸: ${presentationInfo.cx} × ${presentationInfo.cy} EMU ➔ 新尺寸: ${targetCx} × ${targetCy} EMU`, 'info');
-      log(`缩放系数: 水平 ×${ratioX.toFixed(4)}, 垂直 ×${ratioY.toFixed(4)} (同步缩放元素: ${scaleContent ? '是' : '否'})`, 'info');
-
-      setProgress(15, '正在修改 ppt/presentation.xml 全局画幅...');
-      const workZip = await (new JSZip()).loadAsync(currentFile);
-
-      // 1. 修改 presentation.xml 中的 <p:sldSz cx="..." cy="..."/>
-      const presXmlFile = workZip.file('ppt/presentation.xml');
-      if (presXmlFile) {
-        let presXml = await presXmlFile.async('string');
-        presXml = presXml.replace(/(<p:sldSz\b[^>]*?\bcx=")(\d+)(")/, `$1${targetCx}$3`);
-        presXml = presXml.replace(/(<p:sldSz\b[^>]*?\bcy=")(\d+)(")/, `$1${targetCy}$3`);
-        presXml = presXml.replace(/(<p:sldSz\b[^>]*?\btype=")[^"]+(")/, `$1custom$2`);
-        workZip.file('ppt/presentation.xml', presXml);
-        log('已成功更新 ppt/presentation.xml 画布尺寸参数', 'success');
-      }
-
-      // 2. 如果开启同步缩放，则遍历并重算所有 slide*.xml 中 a:off 与 a:ext
-      if (scaleContent) {
-        const slideFiles = Object.keys(workZip.files).filter(path => /^ppt\/slides\/slide\d+\.xml$/i.test(path));
-        for (let i = 0; i < slideFiles.length; i++) {
-          const sPath = slideFiles[i];
-          setProgress(25 + (i / slideFiles.length) * 60, `正在调整幻灯片元素 (${i + 1}/${slideFiles.length})...`);
-          
-          let sXml = await workZip.file(sPath).async('string');
-
-          // 正则替换 a:off x="..." y="..."
-          sXml = sXml.replace(/(<a:off\b[^>]*?\bx=")(-?\d+)(")/g, (match, prefix, val, suffix) => {
-            const newX = Math.round(parseInt(val, 10) * ratioX);
-            return `${prefix}${newX}${suffix}`;
-          });
-          sXml = sXml.replace(/(<a:off\b[^>]*?\by=")(-?\d+)(")/g, (match, prefix, val, suffix) => {
-            const newY = Math.round(parseInt(val, 10) * ratioY);
-            return `${prefix}${newY}${suffix}`;
-          });
-
-          // 正则替换 a:ext cx="..." cy="..."
-          sXml = sXml.replace(/(<a:ext\b[^>]*?\bcx=")(\d+)(")/g, (match, prefix, val, suffix) => {
-            const newCx = Math.round(parseInt(val, 10) * ratioX);
-            return `${prefix}${newCx}${suffix}`;
-          });
-          sXml = sXml.replace(/(<a:ext\b[^>]*?\bcy=")(\d+)(")/g, (match, prefix, val, suffix) => {
-            const newCy = Math.round(parseInt(val, 10) * ratioY);
-            return `${prefix}${newCy}${suffix}`;
-          });
-
-          workZip.file(sPath, sXml);
+        // Remove <p:embeddedFontLst> from ppt/presentation.xml
+        const presEntry = zip.file('ppt/presentation.xml');
+        if (presEntry) {
+          const doc = parser.parseFromString(await presEntry.async('string'), 'application/xml');
+          if (!doc.querySelector('parsererror')) {
+            const lists = Array.from(doc.getElementsByTagNameNS('*', 'embeddedFontLst'));
+            for (const el of lists) el.parentNode && el.parentNode.removeChild(el);
+            zip.file('ppt/presentation.xml', serializer.serializeToString(doc), { compression: 'DEFLATE' });
+          }
         }
-        log(`已完成全部 ${slideFiles.length} 页幻灯片元素的坐标与尺寸等比缩放计算`, 'success');
+
+        // Remove font relationships from ppt/_rels/presentation.xml.rels
+        const relsEntry = zip.file('ppt/_rels/presentation.xml.rels');
+        if (relsEntry) {
+          const doc = parser.parseFromString(await relsEntry.async('string'), 'application/xml');
+          if (!doc.querySelector('parsererror')) {
+            const rels = Array.from(doc.getElementsByTagNameNS('*', 'Relationship'));
+            for (const rel of rels) {
+              const target = (rel.getAttribute('Target') || '').toLowerCase();
+              const type = (rel.getAttribute('Type') || '').toLowerCase();
+              if (target.includes('fonts/') || type.endsWith('/font')) {
+                rel.parentNode && rel.parentNode.removeChild(rel);
+              }
+            }
+            zip.file('ppt/_rels/presentation.xml.rels', serializer.serializeToString(doc), { compression: 'DEFLATE' });
+          }
+        }
+        return fontPaths.length;
       }
 
-      setProgress(90, '正在重新打包 PPTX...');
-      const newPptxBlob = await workZip.generateAsync({
-        type: 'blob',
-        compression: 'DEFLATE',
-        compressionOptions: { level: 6 }
+      // Pack ZIP fast: STORE for already-compressed media, DEFLATE(6) for XML/text
+      async function packPptxFast(zip, onProgress) {
+        const outZip = new JSZip();
+        const names = Object.keys(zip.files);
+        for (const name of names) {
+          const entry = zip.files[name];
+          if (entry.dir) continue;
+          const isMedia = MEDIA_EXT_RE.test(name) || FONT_RE.test(name);
+          const data = await entry.async('uint8array');
+          outZip.file(name, data, {
+            compression: isMedia ? 'STORE' : 'DEFLATE',
+            compressionOptions: isMedia ? undefined : { level: 6 },
+          });
+        }
+        return await outZip.generateAsync(
+          { type: 'blob' },
+          (meta) => { if (onProgress) onProgress(meta.percent); }
+        );
+      }
+
+      function publishResultBlob(blob, fileName) {
+        if (processedBlobUrl) URL.revokeObjectURL(processedBlobUrl);
+        processedBlob = blob;
+        processedBlobUrl = URL.createObjectURL(blob);
+        processedFileName = fileName;
+      }
+
+      // =====================================================
+      // Feature 1: Compress (Preset Mode & Adaptive Cap Mode)
+      // =====================================================
+      async function calibrateTargetSettings(zip, targetBytes, preserveAlpha, useMoz444, mozEncode, stripFonts) {
+        const fixedBytes =
+          ($('preserveGif').checked ? deckInfo.gifBytes : 0) +
+          deckInfo.avBytes +
+          (stripFonts ? 0 : deckInfo.fontBytes) +
+          deckInfo.otherBytes;
+
+        const imgBudget = Math.max(256 * 1024, (targetBytes - fixedBytes) * 0.96);
+
+        // Pick up to 5 representative static images (spread across sorted sizes)
+        const list = deckInfo.staticImages;
+        const sampleIndices = new Set([0, Math.floor(list.length * 0.25), Math.floor(list.length * 0.5), Math.floor(list.length * 0.75), list.length - 1]);
+        const samples = [];
+        let sampleOrigTotal = 0;
+        const allStaticOrigTotal = list.reduce((acc, x) => acc + x.size, 0);
+
+        for (const idx of sampleIndices) {
+          if (idx >= 0 && idx < list.length) {
+            const item = list[idx];
+            const buf = await zip.file(item.path).async('arraybuffer');
+            samples.push({ ...item, buf });
+            sampleOrigTotal += item.size;
+          }
+        }
+
+        // Candidate ladder ordered from highest visual fidelity to strongest compression
+        const ladder = [
+          { maxDim: 2560, quality: 0.88, moz444: useMoz444 },
+          { maxDim: 2560, quality: 0.82, moz444: useMoz444 },
+          { maxDim: 1920, quality: 0.88, moz444: useMoz444 },
+          { maxDim: 1920, quality: 0.85, moz444: useMoz444 },
+          { maxDim: 1920, quality: 0.80, moz444: useMoz444 },
+          { maxDim: 1920, quality: 0.75, moz444: false },
+          { maxDim: 1600, quality: 0.78, moz444: false },
+          { maxDim: 1440, quality: 0.72, moz444: false },
+          { maxDim: 1280, quality: 0.68, moz444: false },
+          { maxDim: 1080, quality: 0.60, moz444: false },
+          { maxDim: 960,  quality: 0.50, moz444: false },
+        ];
+
+        for (const cand of ladder) {
+          let sampleOutTotal = 0;
+          for (const s of samples) {
+            const r = await encodeOneImage(s.buf, s.ext, {
+              maxDim: cand.maxDim,
+              quality: cand.quality,
+              preserveAlpha,
+              useMoz444: cand.moz444,
+              mozEncode,
+            });
+            sampleOutTotal += r.buffer.byteLength;
+          }
+          const predictedStatic = sampleOrigTotal > 0 ? allStaticOrigTotal * (sampleOutTotal / sampleOrigTotal) : 0;
+          log(`试算档位 [${cand.maxDim}px · q=${Math.round(cand.quality * 100)}% · ${cand.moz444 ? '4:4:4' : '4:2:0'}] ➔ 预计总大小 ≈ ${formatBytes(predictedStatic + fixedBytes)}`, 'normal');
+          if (predictedStatic <= imgBudget) {
+            return cand;
+          }
+        }
+        return ladder[ladder.length - 1];
+      }
+
+      $('btnStartCompress').addEventListener('click', async () => {
+        if (!currentFile || isBusy) return;
+        setBusy(true);
+        resultBanner.style.display = 'none';
+        logTerminal.innerHTML = '';
+
+        const preserveAlpha = $('preservePngAlpha').checked;
+        const preserveGif = $('preserveGif').checked;
+        const stripFonts = $('stripFonts').checked;
+        let useMoz444 = $('useMozJpeg444').checked;
+
+        try {
+          setProgress(5, '正在准备编码引擎与文件解包...');
+          let mozEncode = null;
+          if (useMoz444) {
+            log('正在初始化 MozJPEG WASM 4:4:4 编码器...', 'info');
+            mozEncode = await getMozJpegEncoder();
+            if (mozEncode) {
+              log('MozJPEG WASM 就绪（已启用 chroma 4:4:4 + 霍夫曼优化）', 'success');
+            } else {
+              log('无法加载 MozJPEG WASM（可能离线），已自动降级为原生 Canvas 编码', 'warn');
+              useMoz444 = false;
+            }
+          }
+
+          const workZip = await JSZip.loadAsync(currentFile);
+
+          let removedFonts = 0;
+          if (stripFonts) {
+            removedFonts = await stripEmbeddedFontsFromZip(workZip);
+            if (removedFonts > 0) {
+              log(`已移除 ${removedFonts} 个嵌入字体并清理 presentation.xml 引用`, 'success');
+            }
+          }
+
+          let maxDim = parseInt($('maxDimSelect').value, 10);
+          let quality = parseInt($('qualityRange').value, 10) / 100;
+          let targetMb = 0;
+          let targetBytes = 0;
+
+          if (currentCompressMode === 'target') {
+            targetMb = parseFloat($('compressTargetMbInput').value) || 25;
+            targetBytes = Math.round(targetMb * 1024 * 1024);
+            log(`🎯 开启【目标上限模式】：≤ ${targetMb} MB，正在抽样试算最高可用画质...`, 'info');
+            setProgress(12, '正在抽样试算最佳画质档位...');
+            const best = await calibrateTargetSettings(workZip, targetBytes, preserveAlpha, useMoz444, mozEncode, stripFonts);
+            maxDim = best.maxDim;
+            quality = best.quality;
+            useMoz444 = best.moz444;
+            log(`✅ 选定最佳档位：长边 ≤ ${maxDim}px · 画质 ${Math.round(quality * 100)}% · ${useMoz444 ? '4:4:4' : '4:2:0'}`, 'success');
+          } else {
+            log(`🎚️ 开启【画质档位模式】：长边 ${maxDim > 0 ? '≤ ' + maxDim + 'px' : '不缩放'} · 画质 ${Math.round(quality * 100)}% · ${useMoz444 ? 'MozJPEG 4:4:4' : 'Canvas 4:2:0'}`, 'info');
+          }
+
+          const existingNames = new Set(Object.keys(workZip.files).map((p) => p.toLowerCase()));
+          const renameMap = new Map(); // oldBase -> newBase
+          const imgs = preserveGif
+            ? deckInfo.staticImages
+            : [...deckInfo.staticImages, ...deckInfo.gifFiles.map((g) => ({ ...g, ext: 'gif' }))];
+          let convertedCount = 0;
+          let protectedAlphaCount = 0;
+          let totalImgSaved = 0;
+
+          for (let i = 0; i < imgs.length; i++) {
+            const item = imgs[i];
+            const entry = workZip.file(item.path);
+            if (!entry) continue;
+
+            setProgress(18 + (i / Math.max(1, imgs.length)) * 66, `正在处理图片 (${i + 1}/${imgs.length})：${item.path.replace('ppt/media/', '')}`);
+
+            const origBuf = await entry.async('arraybuffer');
+            const res = await encodeOneImage(origBuf, item.ext, {
+              maxDim,
+              quality,
+              preserveAlpha,
+              useMoz444,
+              mozEncode,
+            });
+
+            if (res.isRealAlpha) protectedAlphaCount++;
+
+            if (res.changed) {
+              const saved = origBuf.byteLength - res.buffer.byteLength;
+              totalImgSaved += saved;
+              convertedCount++;
+
+              const newPath = allocateUniqueMediaName(existingNames, item.path, res.newExt);
+              if (newPath !== item.path) {
+                workZip.remove(item.path);
+                renameMap.set(item.path.replace('ppt/media/', ''), newPath.replace('ppt/media/', ''));
+              }
+              workZip.file(newPath, res.buffer, { compression: 'STORE' });
+
+              const tag = res.isRealAlpha ? ' [🛡️真透明保留PNG]' : (newPath !== item.path ? ' [PNG➔JPEG]' : '');
+              log(`${item.path.replace('ppt/media/', '')}: ${formatBytes(origBuf.byteLength)} ➔ ${formatBytes(res.buffer.byteLength)} (-${Math.round(saved / origBuf.byteLength * 100)}%)${tag}`, 'success');
+            } else {
+              const tag = res.isRealAlpha ? ' [🛡️真透明原样保留]' : ' [已最优跳过]';
+              log(`${item.path.replace('ppt/media/', '')}: ${formatBytes(origBuf.byteLength)}${tag}`, 'normal');
+            }
+
+            // Yield briefly so UI progress bar stays responsive
+            if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0));
+          }
+
+          if (preserveGif && deckInfo.gifFiles.length > 0) {
+            log(`🎞️ 已原样保护 ${deckInfo.gifFiles.length} 个动图 GIF（共 ${formatBytes(deckInfo.gifBytes)}），动画完好无损`, 'info');
+          }
+
+          if (renameMap.size > 0) {
+            setProgress(86, `正在同步更新 ${renameMap.size} 处 XML 关系引用与 Content_Types...`);
+            await rewriteRelsAndContentTypes(workZip, renameMap);
+            log(`已同步更新全部 .rels 关系表及 [Content_Types].xml（共改名 ${renameMap.size} 处 PNG➔JPEG）`, 'info');
+          }
+
+          setProgress(90, '正在快速打包 PPTX（媒体直出 STORE，XML 压缩）...');
+          const outBlob = await packPptxFast(workZip, (p) => {
+            setProgress(90 + p * 0.1, `正在封装 PPTX (${Math.round(p)}%)...`);
+          });
+
+          const baseName = currentFile.name.replace(/\.pptx$/i, '');
+          const mbTag = Math.round(outBlob.size / (1024 * 1024)) + 'mb';
+          const outName = currentCompressMode === 'target'
+            ? `${baseName}_cap${targetMb}mb_actual_${mbTag}.pptx`
+            : `${baseName}_${maxDim > 0 ? maxDim + 'px' : 'orig'}_q${Math.round(quality * 100)}_${mbTag}.pptx`;
+
+          publishResultBlob(outBlob, outName);
+          setProgress(100, '处理完成');
+
+          const diff = currentFile.size - outBlob.size;
+          const pct = ((diff / currentFile.size) * 100).toFixed(1);
+          const extras = [];
+          if (protectedAlphaCount > 0) extras.push(`保护 ${protectedAlphaCount} 张真透明 PNG`);
+          if (preserveGif && deckInfo.gifFiles.length > 0) extras.push(`保留 ${deckInfo.gifFiles.length} 张动图 GIF`);
+          if (removedFonts > 0) extras.push(`移除 ${removedFonts} 个嵌入字体`);
+
+          $('resultTitle').textContent = (currentCompressMode === 'target' && outBlob.size > targetBytes)
+            ? '⚠️ 压缩完成（受不可压缩资源限制略高于目标）'
+            : '🎉 PPT 智能压缩完成！';
+
+          $('resultDesc').innerHTML = diff > 0
+            ? `原始：<strong>${formatBytes(currentFile.size)}</strong> ➔ 压缩后：<strong>${formatBytes(outBlob.size)}</strong>（减重 <strong>${pct}%</strong>，节省 ${formatBytes(diff)}${extras.length ? ' · ' + extras.join(' · ') : ''}）`
+            : `原始：<strong>${formatBytes(currentFile.size)}</strong> ➔ 输出：<strong>${formatBytes(outBlob.size)}</strong>（文件本身已高度压缩，与原体积基本持平）`;
+
+          resultBanner.style.display = 'block';
+          log(`✅ 完成！输出文件：${outName}（${formatBytes(outBlob.size)}，优化 ${convertedCount}/${imgs.length} 张静态图）`, 'success');
+        } catch (err) {
+          console.error(err);
+          log(`压缩异常：${err.message}`, 'error');
+          alert('压缩过程中发生异常：' + err.message);
+        } finally {
+          setBusy(false);
+        }
       });
 
-      processedBlob = newPptxBlob;
-      const baseName = currentFile.name.replace(/\.pptx$/i, '');
-      processedFileName = `${baseName}_resized_slide.pptx`;
+      // =====================================================
+      // 1:1 Visual Comparison Dialog
+      // =====================================================
+      function clearCompareUrls() {
+        for (const u of compareUrls) URL.revokeObjectURL(u);
+        compareUrls = [];
+      }
 
-      setProgress(100, '画幅调整完成');
-      const newWidthCm = (targetCx / EMU_PER_CM).toFixed(2);
-      const newHeightCm = (targetCy / EMU_PER_CM).toFixed(2);
+      async function renderComparisonFor(imgPath) {
+        if (!currentFile || !imgPath) return;
+        $('compareStatsLine').textContent = '正在按当前压缩参数实时编码预览...';
+        clearCompareUrls();
 
-      document.getElementById('resultTitle').textContent = '🎉 幻灯片画幅尺寸调整成功！';
-      document.getElementById('resultDesc').innerHTML = `
-        新画布规格: <strong>${newWidthCm} cm × ${newHeightCm} cm</strong> (所有页面元素已${scaleContent ? '同步等比缩放' : '保持原样'})
-      `;
-      resultBanner.style.display = 'block';
-      log(`任务完成！新画幅尺寸: ${newWidthCm} × ${newHeightCm} cm`, 'success');
-    });
+        const zip = await JSZip.loadAsync(currentFile);
+        const entry = zip.file(imgPath);
+        if (!entry) return;
 
-    // ==========================================
-    // 下载按钮动作
-    // ==========================================
-    btnDownload.addEventListener('click', () => {
-      if (!processedBlob) return;
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(processedBlob);
-      link.download = processedFileName || 'output.pptx';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    });
+        const origBuf = await entry.async('arraybuffer');
+        const ext = imgPath.split('.').pop().toLowerCase();
+        const maxDim = parseInt($('maxDimSelect').value, 10);
+        const quality = parseInt($('qualityRange').value, 10) / 100;
+        const preserveAlpha = $('preservePngAlpha').checked;
+        let useMoz444 = $('useMozJpeg444').checked;
+        let mozEncode = null;
+        if (useMoz444) {
+          mozEncode = await getMozJpegEncoder();
+          if (!mozEncode) useMoz444 = false;
+        }
 
+        const res = await encodeOneImage(origBuf, ext, { maxDim, quality, preserveAlpha, useMoz444, mozEncode });
+
+        const origMime = ext === 'png' ? 'image/png' : (ext === 'webp' ? 'image/webp' : 'image/jpeg');
+        const outMime = res.newExt === 'png' ? 'image/png' : 'image/jpeg';
+
+        const urlBefore = URL.createObjectURL(new Blob([origBuf], { type: origMime }));
+        const urlAfter = URL.createObjectURL(new Blob([res.buffer], { type: outMime }));
+        compareUrls.push(urlBefore, urlAfter);
+
+        $('compareImgBefore').src = urlBefore;
+        $('compareImgAfter').src = urlAfter;
+
+        const savedPct = ((1 - res.buffer.byteLength / origBuf.byteLength) * 100).toFixed(1);
+        const modeText = res.isRealAlpha
+          ? '真透明保留 PNG'
+          : (useMoz444 ? `MozJPEG 4:4:4 · q=${Math.round(quality * 100)}%` : `Canvas JPEG · q=${Math.round(quality * 100)}%`);
+
+        $('compareBadgeLeft').textContent = `原图 (${res.origW}×${res.origH}) · ${formatBytes(origBuf.byteLength)}`;
+        $('compareBadgeRight').textContent = `压缩后 (${res.w}×${res.h}) · ${formatBytes(res.buffer.byteLength)}`;
+        $('compareStatsLine').innerHTML = `<strong>${escapeHtml(imgPath.replace('ppt/media/', ''))}</strong>：${formatBytes(origBuf.byteLength)} ➔ <strong>${formatBytes(res.buffer.byteLength)}</strong>（节省 ${savedPct}% · ${modeText}）`;
+      }
+
+      $('btnPreviewCompare').addEventListener('click', async () => {
+        if (!currentFile || deckInfo.staticImages.length === 0 || isBusy) return;
+        compareDialog.showModal();
+        await renderComparisonFor($('compareImgSelect').value);
+      });
+
+      $('compareImgSelect').addEventListener('change', (e) => renderComparisonFor(e.target.value));
+
+      $('compareSplitRange').addEventListener('input', (e) => {
+        const v = e.target.value;
+        $('compareAfterClip').style.clipPath = `inset(0 0 0 ${v}%)`;
+        $('compareDivider').style.left = `${v}%`;
+      });
+
+      $('btnToggleZoom').addEventListener('click', () => {
+        const wrap = $('compareWrap');
+        const isFit = wrap.classList.toggle('fit-mode');
+        $('btnToggleZoom').textContent = isFit ? '切换：1:1 原始像素' : '切换：适配窗口';
+      });
+
+      compareDialog.addEventListener('close', () => {
+        compareDialog.returnValue = '';
+      });
+
+      // =====================================================
+      // Feature 2: Spec-Valid Exact Size Expansion (PNG paDd chunk)
+      // =====================================================
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes, start = 0, end = bytes.length) {
+        let c = 0xffffffff;
+        for (let i = start; i < end; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      }
+
+      // Build a 100% PNG-spec-compliant 1x1 PNG containing a valid ancillary `paDd` chunk
+      // Total exact byte length = 67 (base 1x1 PNG) + 12 (chunk framing) + payloadLen
+      function buildValidPaddedPng(totalExactBytes) {
+        // Minimal valid 1x1 transparent PNG (67 bytes): 8 sig + 25 IHDR + 22 IDAT + 12 IEND
+        const base64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+        const base = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+        const iendStart = base.length - 12; // Last 12 bytes are IEND
+        const payloadLen = Math.max(0, totalExactBytes - base.length - 12);
+
+        const out = new Uint8Array(base.length + 12 + payloadLen);
+        out.set(base.subarray(0, iendStart), 0);
+
+        const dv = new DataView(out.buffer);
+        dv.setUint32(iendStart, payloadLen, false); // big-endian chunk length
+        // Chunk type: 'paDd' (lowercase 'p' = ancillary, safe to ignore by all PNG decoders)
+        out[iendStart + 4] = 0x70; // p
+        out[iendStart + 5] = 0x61; // a
+        out[iendStart + 6] = 0x44; // D
+        out[iendStart + 7] = 0x64; // d
+
+        // Fill payload with deterministic pseudo-random bytes
+        const chunk64k = new Uint8Array(65536);
+        let s = 0x12345678;
+        for (let i = 0; i < 65536; i++) {
+          s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+          chunk64k[i] = (s >>> 16) & 0xff;
+        }
+        const dataStart = iendStart + 8;
+        for (let off = 0; off < payloadLen; off += 65536) {
+          const n = Math.min(65536, payloadLen - off);
+          out.set(chunk64k.subarray(0, n), dataStart + off);
+        }
+
+        // Valid CRC32 over chunk type + payload
+        const crc = crc32(out, iendStart + 4, dataStart + payloadLen);
+        dv.setUint32(dataStart + payloadLen, crc, false);
+
+        // Append IEND
+        out.set(base.subarray(iendStart), dataStart + payloadLen + 4);
+        return out;
+      }
+
+      $('btnStartExpand').addEventListener('click', async () => {
+        if (!currentFile || isBusy) return;
+        const targetMb = parseFloat($('targetSizeInput').value);
+        if (!targetMb || targetMb <= 0) {
+          alert('请输入有效的目标 MB 数值！');
+          return;
+        }
+        const targetBytes = Math.round(targetMb * 1024 * 1024);
+        if (targetBytes <= currentFile.size) {
+          alert(`目标大小 (${formatBytes(targetBytes)}) 必须大于当前文件大小 (${formatBytes(currentFile.size)})！`);
+          return;
+        }
+
+        setBusy(true);
+        resultBanner.style.display = 'none';
+        logTerminal.innerHTML = '';
+        setProgress(15, '正在准备基准 PPTX 压缩包...');
+        log(`开始精准增容：${formatBytes(currentFile.size)} ➔ ${targetMb} MB（${targetBytes.toLocaleString()} B）`, 'info');
+
+        try {
+          const workZip = await JSZip.loadAsync(currentFile);
+          // Clean up any legacy padding files from older versions
+          workZip.remove('ppt/media/_expanded_padding_stream.dat');
+          workZip.remove('ppt/media/_safe_pad_asset.png');
+
+          // Ensure png content type exists
+          const ctEntry = workZip.file('[Content_Types].xml');
+          if (ctEntry) {
+            let ctXml = await ctEntry.async('string');
+            if (!/Extension=["']png["']/i.test(ctXml)) {
+              ctXml = ctXml.replace('</Types>', '<Default Extension="png" ContentType="image/png"/></Types>');
+              workZip.file('[Content_Types].xml', ctXml);
+            }
+          }
+
+          // Dry-run pack with minimal 100-byte valid PNG in STORE mode to measure exact ZIP framing size
+          const padPath = 'ppt/media/_pad_ancillary.png';
+          const probePng = buildValidPaddedPng(100);
+          workZip.file(padPath, probePng, { compression: 'STORE' });
+
+          setProgress(45, '正在测算基准封装字节开销...');
+          const probeBlob = await packPptxFast(workZip);
+          const diff = targetBytes - probeBlob.size;
+
+          if (diff <= 0) {
+            log('重打包后基准体积已达到目标大小，无需额外注入。', 'info');
+            publishResultBlob(probeBlob, `${currentFile.name.replace(/\.pptx$/i, '')}_expanded_${targetMb}MB.pptx`);
+          } else {
+            const neededPngSize = probePng.byteLength + diff;
+            setProgress(70, `正在生成合规 PNG 辅助块（${formatBytes(neededPngSize)}）...`);
+            log(`生成规范 PNG 辅助数据块：${formatBytes(neededPngSize)}（不会改动原 PPT 内任何已有图片）`, 'info');
+            const finalPng = buildValidPaddedPng(neededPngSize);
+            workZip.file(padPath, finalPng, { compression: 'STORE' });
+
+            const finalBlob = await packPptxFast(workZip, (p) => {
+              setProgress(75 + p * 0.25, `正在封装 PPTX (${Math.round(p)}%)...`);
+            });
+            publishResultBlob(finalBlob, `${currentFile.name.replace(/\.pptx$/i, '')}_expanded_${targetMb}MB.pptx`);
+          }
+
+          const deltaBytes = processedBlob.size - targetBytes;
+          setProgress(100, '精准增容完成');
+          $('resultTitle').textContent = '🎉 PPT 体积精准增容成功！';
+          $('resultDesc').innerHTML = `原始：<strong>${formatBytes(currentFile.size)}</strong> ➔ 增容后：<strong>${formatBytes(processedBlob.size)}</strong>（目标误差：${deltaBytes === 0 ? '0 字节精准对齐' : deltaBytes + ' B'}，原图毫发无损）`;
+          resultBanner.style.display = 'block';
+          log(`✅ 增容完成！最终精确大小：${processedBlob.size.toLocaleString()} 字节（${formatBytes(processedBlob.size)}）`, 'success');
+        } catch (err) {
+          console.error(err);
+          log(`增容失败：${err.message}`, 'error');
+          alert('增容过程出错：' + err.message);
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      // =====================================================
+      // Feature 3: DOM-based Slide Dimensions Resizing
+      // =====================================================
+      function scaleXmlTree(xmlText, cfg) {
+        const { sx, sy, fontScale, offsetX, offsetY } = cfg;
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'application/xml');
+        if (doc.querySelector('parsererror')) return xmlText;
+
+        const spTree = doc.getElementsByTagNameNS('*', 'spTree')[0];
+        if (!spTree) return xmlText;
+
+        // Helper: find direct child element by localName
+        const directChild = (parent, localName) => {
+          for (let n = parent.firstElementChild; n; n = n.nextElementSibling) {
+            if (n.localName === localName) return n;
+          }
+          return null;
+        };
+
+        // Transform ONLY direct children of spTree (so nested shapes inside <p:grpSp> keep their internal group coordinates intact!)
+        for (let node = spTree.firstElementChild; node; node = node.nextElementSibling) {
+          const ln = node.localName;
+          if (!['sp', 'pic', 'grpSp', 'graphicFrame', 'cxnSp'].includes(ln)) continue;
+
+          // Locate top-level xfrm
+          let xfrm = null;
+          if (ln === 'graphicFrame') {
+            xfrm = directChild(node, 'xfrm');
+          } else if (ln === 'grpSp') {
+            const grpSpPr = directChild(node, 'grpSpPr');
+            if (grpSpPr) xfrm = directChild(grpSpPr, 'xfrm');
+          } else {
+            const spPr = directChild(node, 'spPr');
+            if (spPr) xfrm = directChild(spPr, 'xfrm');
+          }
+
+          if (xfrm) {
+            const off = directChild(xfrm, 'off');
+            if (off) {
+              const x = parseInt(off.getAttribute('x') || '0', 10);
+              const y = parseInt(off.getAttribute('y') || '0', 10);
+              off.setAttribute('x', String(Math.round(x * sx + offsetX)));
+              off.setAttribute('y', String(Math.round(y * sy + offsetY)));
+            }
+            const ext = directChild(xfrm, 'ext');
+            if (ext) {
+              const cx = parseInt(ext.getAttribute('cx') || '0', 10);
+              const cy = parseInt(ext.getAttribute('cy') || '0', 10);
+              ext.setAttribute('cx', String(Math.max(1, Math.round(cx * sx))));
+              ext.setAttribute('cy', String(Math.max(1, Math.round(cy * sy))));
+            }
+          }
+
+          // Scale table column widths and row heights if graphicFrame contains <a:tbl>
+          if (ln === 'graphicFrame') {
+            const gridCols = node.getElementsByTagNameNS('*', 'gridCol');
+            for (const col of gridCols) {
+              const w = parseInt(col.getAttribute('w') || '0', 10);
+              if (w > 0) col.setAttribute('w', String(Math.max(1, Math.round(w * sx))));
+            }
+            const trs = node.getElementsByTagNameNS('*', 'tr');
+            for (const tr of trs) {
+              const h = parseInt(tr.getAttribute('h') || '0', 10);
+              if (h > 0) tr.setAttribute('h', String(Math.max(1, Math.round(h * sy))));
+            }
+          }
+        }
+
+        // Scale explicit font sizes (sz in hundredths of a point) proportionally
+        if (Math.abs(fontScale - 1) > 0.005) {
+          for (const tag of ['rPr', 'defRPr', 'endParaRPr']) {
+            const elems = doc.getElementsByTagNameNS('*', tag);
+            for (const el of elems) {
+              const sz = el.getAttribute('sz');
+              if (sz && /^\d+$/.test(sz)) {
+                const nextSz = Math.max(100, Math.round(parseInt(sz, 10) * fontScale));
+                el.setAttribute('sz', String(nextSz));
+              }
+            }
+          }
+        }
+
+        return new XMLSerializer().serializeToString(doc);
+      }
+
+      $('btnStartResizeDimensions').addEventListener('click', async () => {
+        if (!currentFile || isBusy) return;
+        setBusy(true);
+        resultBanner.style.display = 'none';
+        logTerminal.innerHTML = '';
+
+        try {
+          const sizeOption = $('slideSizeSelect').value;
+          const scaleContent = $('scaleContentCheckbox').checked;
+          const scaleMasters = $('scaleMastersCheckbox').checked;
+          const strategy = document.querySelector('input[name="resizeStrategy"]:checked')?.value || 'fit';
+
+          let targetCx = deckInfo.cx;
+          let targetCy = deckInfo.cy;
+          if (sizeOption === 'scale_custom') {
+            const pct = parseInt($('scalePercentRange').value, 10) / 100;
+            targetCx = Math.round(deckInfo.cx * pct);
+            targetCy = Math.round(deckInfo.cy * pct);
+          } else if (SLIDE_PRESETS[sizeOption]) {
+            targetCx = SLIDE_PRESETS[sizeOption].cx;
+            targetCy = SLIDE_PRESETS[sizeOption].cy;
+          }
+
+          const ratioX = targetCx / deckInfo.cx;
+          const ratioY = targetCy / deckInfo.cy;
+
+          let sx = ratioX, sy = ratioY, offsetX = 0, offsetY = 0;
+          if (sizeOption !== 'scale_custom' && strategy === 'fit') {
+            const uniform = Math.min(ratioX, ratioY);
+            sx = uniform;
+            sy = uniform;
+            offsetX = (targetCx - deckInfo.cx * uniform) / 2;
+            offsetY = (targetCy - deckInfo.cy * uniform) / 2;
+          }
+          const fontScale = Math.min(sx, sy);
+
+          log(`目标画幅：${(targetCx / EMU_PER_CM).toFixed(2)} × ${(targetCy / EMU_PER_CM).toFixed(2)} cm（策略：${strategy === 'fit' ? '等比居中防变形' : '铺满拉伸'}）`, 'info');
+          setProgress(15, '正在读取并更新 presentation.xml...');
+
+          const workZip = await JSZip.loadAsync(currentFile);
+
+          // 1. Update ppt/presentation.xml via DOM
+          const presEntry = workZip.file('ppt/presentation.xml');
+          if (presEntry) {
+            const doc = new DOMParser().parseFromString(await presEntry.async('string'), 'application/xml');
+            const sldSz = doc.getElementsByTagNameNS('*', 'sldSz')[0];
+            if (sldSz) {
+              sldSz.setAttribute('cx', String(targetCx));
+              sldSz.setAttribute('cy', String(targetCy));
+              sldSz.setAttribute('type', 'custom');
+              workZip.file('ppt/presentation.xml', new XMLSerializer().serializeToString(doc));
+              log('已通过 DOM 安全更新 ppt/presentation.xml 画布尺寸', 'success');
+            }
+          }
+
+          // 2. Scale slides (+ layouts & masters if checked)
+          if (scaleContent) {
+            const xmlTargets = Object.keys(workZip.files).filter((p) => {
+              if (workZip.files[p].dir) return false;
+              if (/^ppt\/slides\/slide\d+\.xml$/i.test(p)) return true;
+              if (scaleMasters && /^ppt\/(slideLayouts\/slideLayout|slideMasters\/slideMaster)\d+\.xml$/i.test(p)) return true;
+              return false;
+            });
+
+            for (let i = 0; i < xmlTargets.length; i++) {
+              const xp = xmlTargets[i];
+              setProgress(25 + (i / Math.max(1, xmlTargets.length)) * 55, `正在调整页面元素 (${i + 1}/${xmlTargets.length})...`);
+              const raw = await workZip.file(xp).async('string');
+              const updated = scaleXmlTree(raw, { sx, sy, fontScale, offsetX, offsetY });
+              workZip.file(xp, updated);
+            }
+            log(`已完成 ${xmlTargets.length} 个页面/母版 XML 的坐标系与字号更新（已保护组合图形内部坐标）`, 'success');
+          }
+
+          setProgress(85, '正在快速打包 PPTX...');
+          const outBlob = await packPptxFast(workZip, (p) => {
+            setProgress(85 + p * 0.15, `正在封装 PPTX (${Math.round(p)}%)...`);
+          });
+
+          const outName = `${currentFile.name.replace(/\.pptx$/i, '')}_${sizeOption.replace(':', 'x')}.pptx`;
+          publishResultBlob(outBlob, outName);
+
+          setProgress(100, '画幅调整完成');
+          $('resultTitle').textContent = '🎉 幻灯片画幅调整完成！';
+          $('resultDesc').innerHTML = `新画幅：<strong>${(targetCx / EMU_PER_CM).toFixed(2)} cm × ${(targetCy / EMU_PER_CM).toFixed(2)} cm</strong>（${scaleContent ? (strategy === 'fit' ? '元素等比居中无变形' : '元素已铺满拉伸') : '仅改画布尺寸'}）`;
+          resultBanner.style.display = 'block';
+          log(`✅ 完成！输出文件：${outName}（${formatBytes(outBlob.size)}）`, 'success');
+        } catch (err) {
+          console.error(err);
+          log(`画幅缩放失败：${err.message}`, 'error');
+          alert('画幅调整失败：' + err.message);
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      // =====================================================
+      // Download
+      // =====================================================
+      $('btnDownload').addEventListener('click', () => {
+        if (!processedBlobUrl) return;
+        const a = document.createElement('a');
+        a.href = processedBlobUrl;
+        a.download = processedFileName || 'output.pptx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+    })();
   </script>
 </body>
 </html>
