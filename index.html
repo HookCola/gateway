@@ -795,10 +795,25 @@
 
   <!-- Footer -->
   <footer class="border-t border-white/40 dark:border-purple-950/40 bg-white/35 dark:bg-slate-950/35 backdrop-blur-md py-4 text-center text-xs text-slate-500 dark:text-slate-400 relative z-10">
-    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2.5">
       <div class="flex items-center gap-2">
         <img src="./assets/bear-logo.svg" alt="" class="w-5 h-5 object-contain rounded bg-white/90 p-0.5 shadow-xs"/>
         <span>HookCola 工具箱与学习导航</span>
+      </div>
+      <div id="visit-stats" class="hidden items-center gap-2.5 px-3 py-1 rounded-full bg-white/60 dark:bg-slate-900/55 border border-white/75 dark:border-white/10 shadow-sm text-[11px] text-slate-600 dark:text-slate-300" aria-label="站点访问统计">
+        <span id="vercount_container_site_pv" style="display: none;">
+          <span class="inline-flex items-center gap-1.5">
+            <i class="fa-regular fa-eye text-cyan-500 dark:text-cyan-400" aria-hidden="true"></i>
+            <span>访问量 <strong id="vercount_value_site_pv" class="font-semibold tabular-nums text-slate-800 dark:text-slate-100">-</strong></span>
+          </span>
+        </span>
+        <span class="text-slate-300 dark:text-slate-700 select-none" aria-hidden="true">·</span>
+        <span id="vercount_container_site_uv" style="display: none;">
+          <span class="inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-users text-purple-500 dark:text-purple-400 text-[10px]" aria-hidden="true"></i>
+            <span>访客 <strong id="vercount_value_site_uv" class="font-semibold tabular-nums text-slate-800 dark:text-slate-100">-</strong></span>
+          </span>
+        </span>
       </div>
       <div>
         <span>快捷键 <kbd class="px-1.5 py-0.5 rounded bg-white/60 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">Ctrl + K</kbd> 快速检索</span>
@@ -1078,10 +1093,48 @@
       btn.addEventListener('click', () => selectCategory(btn.dataset.category));
     });
 
+    // Reveal and format Vercount site statistics gracefully once loaded
+    (function initVisitStats() {
+      const statsWrap = document.getElementById('visit-stats');
+      const pvEl = document.getElementById('vercount_value_site_pv');
+      const uvEl = document.getElementById('vercount_value_site_uv');
+      if (!statsWrap || !pvEl || !uvEl) return;
+
+      const formatIfNumeric = (el) => {
+        const raw = el.textContent.trim();
+        if (/^\d+$/.test(raw)) {
+          const formatted = Number(raw).toLocaleString('zh-CN');
+          if (formatted !== raw) el.textContent = formatted;
+          return true;
+        }
+        return /^\d[\d,]*$/.test(raw);
+      };
+
+      const checkReady = () => {
+        const pvReady = formatIfNumeric(pvEl);
+        const uvReady = formatIfNumeric(uvEl);
+        if (pvReady || uvReady) {
+          statsWrap.classList.remove('hidden');
+          statsWrap.classList.add('inline-flex');
+        }
+        return pvReady && uvReady;
+      };
+
+      if (checkReady()) return;
+
+      const observer = new MutationObserver(() => {
+        if (checkReady()) observer.disconnect();
+      });
+      observer.observe(pvEl, { childList: true, characterData: true, subtree: true });
+      observer.observe(uvEl, { childList: true, characterData: true, subtree: true });
+    })();
+
     // Initialize
     applyFavoritesUI();
     filterItems();
     initCardTilt();
   </script>
+  <!-- Vercount 站点访问量统计 -->
+  <script defer fetchpriority="low" src="https://events.vercount.one/js"></script>
 </body>
 </html>
