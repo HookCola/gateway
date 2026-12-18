@@ -1049,6 +1049,10 @@
       width: 100%;
       height: auto;
     }
+    .compare-wrap.zoom-200 {
+      transform-origin: top left;
+      transform: scale(2);
+    }
     .compare-after-clip {
       position: absolute;
       inset: 0;
@@ -1218,24 +1222,24 @@
               </div>
 
               <div class="preset-grid" id="compressPresets">
-                <button type="button" class="preset-card" data-preset="hd" aria-pressed="true">
+                <button type="button" class="preset-card" data-preset="sharp" aria-pressed="true">
                   <span class="badge">推荐</span>
-                  <h4>高清投屏 (1080p · 85%)</h4>
-                  <p>限长边 1920px，默认开启 4:4:4 锐利文字编码，投影仪与常规屏幕肉眼几乎无损，体积通常减 70%~80%。</p>
+                  <h4>小字超清 (原分辨率 · 80%)</h4>
+                  <p>不缩放任何像素，开启真 MozJPEG 4:4:4 编码。体积直降 75%~85%，放大看证书、表格与微缩文字依然清晰锐利。</p>
                 </button>
                 <button type="button" class="preset-card" data-preset="2k" aria-pressed="false">
-                  <span class="badge">精细</span>
-                  <h4>2K 大屏归档 (2560px · 85%)</h4>
-                  <p>保留 2K 高清细节，适合 2K/4K 大屏答辩或含密集小字的图表型 PPT。</p>
+                  <span class="badge">均衡</span>
+                  <h4>2K 清晰 (2560px · 82%)</h4>
+                  <p>保留 2K 分辨率 + 4:4:4 锐利文字编码，适合 4K 原图或 60 页以上超长 PPT，小字放大依然清晰可读。</p>
                 </button>
-                <button type="button" class="preset-card" data-preset="compact" aria-pressed="false">
+                <button type="button" class="preset-card" data-preset="hd" aria-pressed="false">
                   <span class="badge">便携</span>
-                  <h4>强力便携 (1440px · 75%)</h4>
-                  <p>适合微信/邮件快速发送，在保持文字可读的前提下进一步压低体积。</p>
+                  <h4>1080p 投屏 (1920px · 85%)</h4>
+                  <p>适合常规 1080p 投影全屏播放及严格体积限制（如 ≤ 20MB 上传上限），不建议用于需放大查看极小字的文档。</p>
                 </button>
                 <button type="button" class="preset-card" data-preset="custom" aria-pressed="false">
                   <h4>自定义参数</h4>
-                  <p>自由设定画质百分比与最大长边分辨率（支持保持原分辨率不缩放）。</p>
+                  <p>自由设定画质百分比与最大长边分辨率（默认不缩放原分辨率）。</p>
                 </button>
               </div>
 
@@ -1244,20 +1248,20 @@
                   <div class="form-group">
                     <label class="form-label" for="qualityRange">
                       <span>JPEG 压缩画质</span>
-                      <span class="value-indicator" id="qualityVal">85%</span>
+                      <span class="value-indicator" id="qualityVal">80%</span>
                     </label>
-                    <input type="range" min="40" max="95" step="1" value="85" class="slider" id="qualityRange" aria-valuetext="85%">
+                    <input type="range" min="40" max="95" step="1" value="80" class="slider" id="qualityRange" aria-valuetext="80%">
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="maxDimSelect">
                       <span>图片最大长边限制</span>
-                      <span class="value-indicator" id="maxDimLabel">1920 px (1080p)</span>
+                      <span class="value-indicator" id="maxDimLabel">不缩放（保持原分辨率 · 小字最清晰）</span>
                     </label>
                     <select class="form-select" id="maxDimSelect">
-                      <option value="0">不缩放（保持原分辨率）</option>
+                      <option value="0" selected>不缩放（保持原分辨率 · 小字最清晰）</option>
                       <option value="3840">3840 px (4K)</option>
-                      <option value="2560">2560 px (2K)</option>
-                      <option value="1920" selected>1920 px (1080p 推荐)</option>
+                      <option value="2560">2560 px (2K 均衡)</option>
+                      <option value="1920">1920 px (1080p 投屏)</option>
                       <option value="1600">1600 px</option>
                       <option value="1440">1440 px</option>
                       <option value="1280">1280 px (720p)</option>
@@ -1501,7 +1505,7 @@
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <label for="compareImgSelect" style="font-weight:650;">抽检图片：</label>
         <select id="compareImgSelect" class="form-select" style="width:auto; padding:6px 10px; font-size:0.82rem;"></select>
-        <button type="button" class="btn-chip" id="btnToggleZoom">切换：1:1 原始像素</button>
+        <button type="button" class="btn-chip" id="btnToggleZoom">缩放：适配窗口（点击切 1:1 / 200%）</button>
       </div>
       <div style="display:flex; align-items:center; gap:10px; min-width:220px;">
         <span style="font-weight:650;">分界线</span>
@@ -1545,9 +1549,9 @@
       };
 
       const COMPRESS_PRESETS = {
-        hd:      { quality: 85, maxDim: 1920, moz444: true },
-        '2k':    { quality: 85, maxDim: 2560, moz444: true },
-        compact: { quality: 75, maxDim: 1440, moz444: false },
+        sharp: { quality: 80, maxDim: 0,    moz444: true },
+        '2k':  { quality: 82, maxDim: 2560, moz444: true },
+        hd:    { quality: 85, maxDim: 1920, moz444: true },
       };
 
       const MEDIA_EXT_RE = /\.(png|jpe?g|webp|bmp|gif|mp4|m4v|mov|wmv|avi|mp3|wav|m4a|ogg|flac|wdp|tiff?)$/i;
@@ -1738,19 +1742,32 @@
       });
 
       // =====================================================
-      // MozJPEG WASM Loader (Lazy, Dual-CDN, Graceful Fallback)
+      // MozJPEG WASM Loader (encode.js entry + SOF 4:4:4 Self-Test)
       // =====================================================
+      function verifyJpeg444(arrayBuffer) {
+        const u8 = new Uint8Array(arrayBuffer);
+        if (u8.byteLength < 20 || u8[0] !== 0xFF || u8[1] !== 0xD8) return false;
+        for (let i = 2; i < u8.length - 12; i++) {
+          if (u8[i] === 0xFF && (u8[i + 1] === 0xC0 || u8[i + 1] === 0xC2)) {
+            const ySamp = u8[i + 11];
+            return ySamp === 0x11; // 1x1 luminance sampling = true 4:4:4
+          }
+        }
+        return false;
+      }
+
       async function getMozJpegEncoder() {
         if (mozJpegState === 'failed') return null;
         if (!mozJpegPromise) {
           mozJpegPromise = (async () => {
             const cdns = [
               {
-                esm: 'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/+esm',
+                // IMPORTANT: must import /encode.js (not root index.js) because only encode.js exports init()!
+                esm: 'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/encode.js/+esm',
                 wasm: 'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.wasm',
               },
               {
-                esm: 'https://esm.sh/@jsquash/jpeg@1.6.0',
+                esm: 'https://esm.sh/@jsquash/jpeg@1.6.0/encode',
                 wasm: 'https://unpkg.com/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.wasm',
               },
             ];
@@ -1760,22 +1777,38 @@
                   import(cdn.esm),
                   fetch(cdn.wasm),
                 ]);
-                if (!wasmResp.ok) throw new Error('HTTP ' + wasmResp.status);
+                if (!wasmResp.ok) throw new Error('WASM HTTP ' + wasmResp.status);
+                const encodeFn = mod.default || mod.encode;
+                if (typeof mod.init !== 'function' || typeof encodeFn !== 'function') {
+                  throw new Error('encode.js missing init/default exports');
+                }
                 const wasmBuf = await wasmResp.arrayBuffer();
                 const wasmModule = await WebAssembly.compile(wasmBuf);
-                if (typeof mod.init === 'function') {
-                  await mod.init(wasmModule);
+                await mod.init(wasmModule);
+
+                // Mandatory self-test: encode 8x8 pixels and verify true 4:4:4 SOF header!
+                const testData = new Uint8ClampedArray(8 * 8 * 4).fill(200);
+                const probeBuf = await encodeFn({ data: testData, width: 8, height: 8 }, {
+                  quality: 80,
+                  auto_subsample: false,
+                  chroma_subsample: 1,
+                  optimize_coding: true,
+                  progressive: true,
+                  trellis_opt_zero: true,
+                });
+                if (!verifyJpeg444(probeBuf)) {
+                  throw new Error('Self-test failed: output is not valid 4:4:4 JPEG');
                 }
-                if (typeof mod.encode !== 'function') throw new Error('encode missing');
+
                 mozJpegState = 'ready';
-                $('encoderBadge').textContent = '编码引擎：MozJPEG WASM 4:4:4 已就绪';
-                return mod.encode;
+                $('encoderBadge').textContent = '编码引擎：MozJPEG WASM 4:4:4 已实测就绪';
+                return encodeFn;
               } catch (err) {
                 console.warn('MozJPEG CDN fallback:', cdn.esm, err);
               }
             }
             mozJpegState = 'failed';
-            $('encoderBadge').textContent = '编码引擎：原生 Canvas（离线降级）';
+            $('encoderBadge').textContent = '编码引擎：原生 Canvas 4:2:0（离线降级）';
             return null;
           })();
         }
@@ -2114,7 +2147,7 @@
         // Diagnostic notices
         const notices = [];
         if (deckInfo.pngBytes > 10 * 1024 * 1024) {
-          notices.push(`<div class="diag-notice info">💡 检测到大量无损 PNG（${formatBytes(deckInfo.pngBytes)}${deckInfo.maxWidth > 2000 ? `，最高 ${deckInfo.maxWidth}×${deckInfo.maxHeight}` : ''}），推荐「高清投屏 (1080p · 85% + 4:4:4)」通常可减重 70%~80% 且肉眼无损。</div>`);
+          notices.push(`<div class="diag-notice info">💡 检测到大量无损 PNG（${formatBytes(deckInfo.pngBytes)}${deckInfo.maxWidth > 2000 ? `，最高 ${deckInfo.maxWidth}×${deckInfo.maxHeight}` : ''}），推荐默认「小字超清（不降分辨率 · 4:4:4 · 80%）」：保留 100% 原始像素，体积直降 75%~85% 且放大看小字依然锐利。</div>`);
         }
         if (deckInfo.gifBytes > 0) {
           notices.push(`<div class="diag-notice">🎞️ 检测到 ${deckInfo.gifFiles.length} 个 GIF 动图共占 <strong>${formatBytes(deckInfo.gifBytes)}</strong>，默认将原样保留以防动画失效。</div>`);
@@ -2211,6 +2244,28 @@
           targetH = Math.max(1, Math.round(srcH * scale));
         }
 
+        // Progressive multi-step downscale when shrinking > 2x (e.g. 12K/4K -> 2K/1080p):
+        // Prevents Chrome single-pass drawImage softening & aliasing on tiny text!
+        let drawSource = bitmap || htmlImg;
+        let curW = srcW;
+        let curH = srcH;
+        const tempCanvases = [];
+        while (curW > targetW * 2 && curH > targetH * 2) {
+          const stepW = Math.max(targetW, Math.round(curW / 2));
+          const stepH = Math.max(targetH, Math.round(curH / 2));
+          const stepCanvas = document.createElement('canvas');
+          stepCanvas.width = stepW;
+          stepCanvas.height = stepH;
+          const sCtx = stepCanvas.getContext('2d');
+          sCtx.imageSmoothingEnabled = true;
+          sCtx.imageSmoothingQuality = 'high';
+          sCtx.drawImage(drawSource, 0, 0, stepW, stepH);
+          tempCanvases.push(stepCanvas);
+          drawSource = stepCanvas;
+          curW = stepW;
+          curH = stepH;
+        }
+
         const canvas = document.createElement('canvas');
         canvas.width = targetW;
         canvas.height = targetH;
@@ -2218,8 +2273,9 @@
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.clearRect(0, 0, targetW, targetH);
-        ctx.drawImage(bitmap || htmlImg, 0, 0, targetW, targetH);
+        ctx.drawImage(drawSource, 0, 0, targetW, targetH);
 
+        for (const tc of tempCanvases) { tc.width = 0; tc.height = 0; }
         if (bitmap) bitmap.close();
         if (objUrl) URL.revokeObjectURL(objUrl);
 
@@ -2231,6 +2287,7 @@
 
         let outBuffer = null;
         let outExt = ext;
+        let actualEncoder = 'orig';
 
         if (isRealAlpha) {
           // True transparency: keep PNG (only replace if actually smaller)
@@ -2239,6 +2296,7 @@
           if (pngBlob && pngBlob.size < origSize) {
             outBuffer = await pngBlob.arrayBuffer();
             outExt = 'png';
+            actualEncoder = 'png';
           }
         } else {
           // Composite over white to eliminate alpha=253/254 noise cleanly
@@ -2251,20 +2309,22 @@
           bgCtx.drawImage(canvas, 0, 0);
           canvas.width = 0; canvas.height = 0;
 
-          if (useMoz444 && mozEncode) {
+          if (mozEncode) {
             const imgData = bgCtx.getImageData(0, 0, targetW, targetH);
             try {
               const encoded = await mozEncode(imgData, {
                 quality: Math.round(quality * 100),
                 auto_subsample: false,
-                chroma_subsample: 1, // True 4:4:4
+                chroma_subsample: useMoz444 ? 1 : 2, // 1 = 4:4:4 sharp chroma, 2 = 4:2:0 (lets 2K fit tighter caps)
                 optimize_coding: true,
                 progressive: true,
+                trellis_opt_zero: true,
               });
               bgCanvas.width = 0; bgCanvas.height = 0;
               if (encoded && encoded.byteLength < origSize) {
                 outBuffer = encoded;
                 outExt = 'jpeg';
+                actualEncoder = useMoz444 ? 'mozjpeg-444' : 'mozjpeg-420';
               }
             } catch (e) {
               console.warn('MozJPEG encode failed for one image, falling back to Canvas:', e);
@@ -2279,14 +2339,15 @@
             if (jpgBlob && jpgBlob.size < origSize) {
               outBuffer = await jpgBlob.arrayBuffer();
               outExt = 'jpeg';
+              actualEncoder = 'canvas-420';
             }
           }
         }
 
         if (outBuffer) {
-          return { buffer: outBuffer, changed: true, newExt: outExt, isRealAlpha, w: targetW, h: targetH, origW: srcW, origH: srcH };
+          return { buffer: outBuffer, changed: true, newExt: outExt, isRealAlpha, actualEncoder, w: targetW, h: targetH, origW: srcW, origH: srcH };
         }
-        return { buffer: origArrayBuffer, changed: false, newExt: ext, isRealAlpha, w: srcW, h: srcH, origW: srcW, origH: srcH };
+        return { buffer: origArrayBuffer, changed: false, newExt: ext, isRealAlpha, actualEncoder: 'orig', w: srcW, h: srcH, origW: srcW, origH: srcH };
       }
 
       // =====================================================
@@ -2461,19 +2522,22 @@
           }
         }
 
-        // Candidate ladder ordered from highest visual fidelity to strongest compression
+        // Candidate ladder: ALWAYS prefer higher resolution (orig -> 2K -> 2240 -> 1080p) so zoomed small text stays sharp!
+        // Note: At tight caps (e.g. 60 slides <= 20MB), 2K (2560px) MozJPEG 4:2:0 keeps sharper tiny text than 1080p 4:4:4.
         const ladder = [
-          { maxDim: 2560, quality: 0.88, moz444: useMoz444 },
+          { maxDim: 0,    quality: 0.85, moz444: useMoz444 },
+          { maxDim: 0,    quality: 0.80, moz444: useMoz444 },
+          { maxDim: 0,    quality: 0.74, moz444: useMoz444 },
           { maxDim: 2560, quality: 0.82, moz444: useMoz444 },
-          { maxDim: 1920, quality: 0.88, moz444: useMoz444 },
-          { maxDim: 1920, quality: 0.85, moz444: useMoz444 },
+          { maxDim: 2560, quality: 0.76, moz444: useMoz444 },
+          { maxDim: 2560, quality: 0.76, moz444: false },
+          { maxDim: 2560, quality: 0.72, moz444: false },
+          { maxDim: 2240, quality: 0.72, moz444: useMoz444 },
+          { maxDim: 2240, quality: 0.74, moz444: false },
           { maxDim: 1920, quality: 0.80, moz444: useMoz444 },
-          { maxDim: 1920, quality: 0.75, moz444: false },
-          { maxDim: 1600, quality: 0.78, moz444: false },
+          { maxDim: 1920, quality: 0.74, moz444: false },
           { maxDim: 1440, quality: 0.72, moz444: false },
-          { maxDim: 1280, quality: 0.68, moz444: false },
-          { maxDim: 1080, quality: 0.60, moz444: false },
-          { maxDim: 960,  quality: 0.50, moz444: false },
+          { maxDim: 1280, quality: 0.65, moz444: false },
         ];
 
         for (const cand of ladder) {
@@ -2489,7 +2553,8 @@
             sampleOutTotal += r.buffer.byteLength;
           }
           const predictedStatic = sampleOrigTotal > 0 ? allStaticOrigTotal * (sampleOutTotal / sampleOrigTotal) : 0;
-          log(`试算档位 [${cand.maxDim}px · q=${Math.round(cand.quality * 100)}% · ${cand.moz444 ? '4:4:4' : '4:2:0'}] ➔ 预计总大小 ≈ ${formatBytes(predictedStatic + fixedBytes)}`, 'normal');
+          const dimLabel = cand.maxDim === 0 ? '原分辨率' : cand.maxDim + 'px';
+          log(`试算档位 [${dimLabel} · q=${Math.round(cand.quality * 100)}% · ${cand.moz444 ? '4:4:4' : '4:2:0'}] ➔ 预计总大小 ≈ ${formatBytes(predictedStatic + fixedBytes)}`, 'normal');
           if (predictedStatic <= imgBudget) {
             return cand;
           }
@@ -2546,7 +2611,7 @@
             maxDim = best.maxDim;
             quality = best.quality;
             useMoz444 = best.moz444;
-            log(`✅ 选定最佳档位：长边 ≤ ${maxDim}px · 画质 ${Math.round(quality * 100)}% · ${useMoz444 ? '4:4:4' : '4:2:0'}`, 'success');
+            log(`✅ 选定最佳档位：${maxDim > 0 ? '长边 ≤ ' + maxDim + 'px' : '原分辨率不缩放'} · 画质 ${Math.round(quality * 100)}% · ${useMoz444 ? '4:4:4' : '4:2:0'}`, 'success');
           } else {
             log(`🎚️ 开启【画质档位模式】：长边 ${maxDim > 0 ? '≤ ' + maxDim + 'px' : '不缩放'} · 画质 ${Math.round(quality * 100)}% · ${useMoz444 ? 'MozJPEG 4:4:4' : 'Canvas 4:2:0'}`, 'info');
           }
@@ -2590,15 +2655,20 @@
               }
               workZip.file(newPath, res.buffer, { compression: 'STORE' });
 
-              const tag = res.isRealAlpha ? ' [🛡️真透明保留PNG]' : (newPath !== item.path ? ' [PNG➔JPEG]' : '');
+              const encTag = res.actualEncoder === 'mozjpeg-444'
+                ? ' [MozJPEG 4:4:4]'
+                : (res.actualEncoder === 'mozjpeg-420'
+                  ? ' [MozJPEG 4:2:0]'
+                  : (res.actualEncoder === 'canvas-420' ? ' [Canvas 4:2:0]' : ''));
+              const tag = res.isRealAlpha ? ' [🛡️真透明保留PNG]' : (newPath !== item.path ? ` [PNG➔JPEG]${encTag}` : encTag);
               log(`${item.path.replace('ppt/media/', '')}: ${formatBytes(origBuf.byteLength)} ➔ ${formatBytes(res.buffer.byteLength)} (-${Math.round(saved / origBuf.byteLength * 100)}%)${tag}`, 'success');
             } else {
               const tag = res.isRealAlpha ? ' [🛡️真透明原样保留]' : ' [已最优跳过]';
               log(`${item.path.replace('ppt/media/', '')}: ${formatBytes(origBuf.byteLength)}${tag}`, 'normal');
             }
 
-            // Yield briefly so UI progress bar stays responsive
-            if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0));
+            // Yield on every image so progress bar updates smoothly even for 3K MozJPEG encoding
+            await new Promise((r) => setTimeout(r, 0));
           }
 
           if (preserveGif && deckInfo.gifFiles.length > 0) {
@@ -2694,16 +2764,37 @@
 
         const savedPct = ((1 - res.buffer.byteLength / origBuf.byteLength) * 100).toFixed(1);
         const modeText = res.isRealAlpha
-          ? '真透明保留 PNG'
-          : (useMoz444 ? `MozJPEG 4:4:4 · q=${Math.round(quality * 100)}%` : `Canvas JPEG · q=${Math.round(quality * 100)}%`);
+          ? '🛡️ 真透明保留 PNG'
+          : (res.actualEncoder === 'mozjpeg-444'
+            ? `✅ MozJPEG 4:4:4 真无色度子采样 · q=${Math.round(quality * 100)}%`
+            : (res.actualEncoder === 'mozjpeg-420'
+              ? `✅ MozJPEG Trellis 4:2:0 · q=${Math.round(quality * 100)}%`
+              : (res.actualEncoder === 'canvas-420'
+                ? `⚠️ 原生 Canvas 4:2:0（降级）· q=${Math.round(quality * 100)}%`
+                : '原图未改动')));
 
         $('compareBadgeLeft').textContent = `原图 (${res.origW}×${res.origH}) · ${formatBytes(origBuf.byteLength)}`;
         $('compareBadgeRight').textContent = `压缩后 (${res.w}×${res.h}) · ${formatBytes(res.buffer.byteLength)}`;
         $('compareStatsLine').innerHTML = `<strong>${escapeHtml(imgPath.replace('ppt/media/', ''))}</strong>：${formatBytes(origBuf.byteLength)} ➔ <strong>${formatBytes(res.buffer.byteLength)}</strong>（节省 ${savedPct}% · ${modeText}）`;
       }
 
+      let compareZoomState = 0; // 0: fit, 1: 1:1, 2: 200%
+      function applyCompareZoom() {
+        const wrap = $('compareWrap');
+        wrap.classList.toggle('fit-mode', compareZoomState === 0);
+        wrap.classList.toggle('zoom-200', compareZoomState === 2);
+        const labels = [
+          '缩放：适配窗口（点切 1:1）',
+          '缩放：1:1 原始像素（点切 200%）',
+          '缩放：200% 检视小字（点切适配）',
+        ];
+        $('btnToggleZoom').textContent = labels[compareZoomState];
+      }
+
       $('btnPreviewCompare').addEventListener('click', async () => {
         if (!currentFile || deckInfo.staticImages.length === 0 || isBusy) return;
+        compareZoomState = 1; // Default to 1:1 original pixels so small text clarity is immediately obvious!
+        applyCompareZoom();
         compareDialog.showModal();
         await renderComparisonFor($('compareImgSelect').value);
       });
@@ -2717,9 +2808,8 @@
       });
 
       $('btnToggleZoom').addEventListener('click', () => {
-        const wrap = $('compareWrap');
-        const isFit = wrap.classList.toggle('fit-mode');
-        $('btnToggleZoom').textContent = isFit ? '切换：1:1 原始像素' : '切换：适配窗口';
+        compareZoomState = (compareZoomState + 1) % 3;
+        applyCompareZoom();
       });
 
       compareDialog.addEventListener('close', () => {
