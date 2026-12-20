@@ -128,6 +128,10 @@
       padding: 0;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     html {
       scroll-behavior: smooth;
     }
@@ -2124,7 +2128,7 @@
           <button type="button" class="comp-pill" data-dpi="135" data-q="56">紧凑清晰</button>
           <button type="button" class="comp-pill" data-dpi="100" data-q="45">极限瘦身</button>
         </div>
-        <label for="comp-dpi-slider">图片最大分辨率（DPI）</label>
+        <label for="comp-dpi-slider" id="comp-dpi-label">图片最大分辨率（DPI）</label>
         <div class="comp-slider-row">
           <input type="range" id="comp-dpi-slider" min="72" max="300" step="5" value="150">
           <span class="comp-slider-val" id="comp-dpi-val">150 DPI</span>
@@ -4493,11 +4497,7 @@
           const scan = collectCompressibleImages(pdfDoc);
           compState.info = scan;
           els.compFileInfo.innerHTML = `共 <strong>${scan.pageCount}</strong> 页 · 当前体积 <strong>${formatDecimalMB(bytes.byteLength)}</strong>`;
-          if (scan.items.length > 0) {
-            els.compImgStats.textContent = `可压大图 ${scan.items.length} 张 (${formatDecimalMB(scan.totalCompressibleBytes)})`;
-          } else {
-            els.compImgStats.textContent = `无大 JPEG 图片（可切换光栅化）`;
-          }
+          syncCompressEngineUI();
         } catch (err) {
           els.compImgStats.textContent = '分析失败';
         }
@@ -4552,6 +4552,29 @@
           showToast('准备文档失败：' + (err?.message || '未知错误'), true);
         }
       }
+
+      // Sync compression dialog UI labels/stats when switching Smart vs Raster tab
+      function syncCompressEngineUI() {
+        const activeTab = els.compressDialog.querySelector('[role="tab"][aria-selected="true"]')?.id;
+        const isRaster = activeTab === 'tab-comp-raster';
+        const dpiLabel = $('comp-dpi-label');
+        if (dpiLabel) {
+          dpiLabel.textContent = isRaster ? '整页渲染分辨率（DPI）' : '图片最大分辨率（DPI）';
+        }
+        if (compState.info) {
+          if (isRaster) {
+            els.compImgStats.textContent = `整页压平 · 共 ${compState.info.pageCount} 页`;
+          } else if (compState.info.items.length > 0) {
+            els.compImgStats.textContent = `可压大图 ${compState.info.items.length} 张 (${formatDecimalMB(compState.info.totalCompressibleBytes)})`;
+          } else {
+            els.compImgStats.textContent = `无大 JPEG 图片（可切换光栅化）`;
+          }
+        }
+      }
+
+      els.compressDialog.querySelectorAll('[role="tab"]').forEach((tab) => {
+        tab.addEventListener('click', syncCompressEngineUI);
+      });
 
       // Wire Compress Dialog UI Controls
       els.compStrategyPills.querySelectorAll('[data-strategy]').forEach((btn) => {
