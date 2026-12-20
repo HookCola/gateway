@@ -774,6 +774,113 @@
       font-weight: 600;
     }
 
+    /* PDF Guide Banner & Tab 4 styles */
+    .guide-banner {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .guide-banner summary {
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+      user-select: none;
+    }
+    .guide-banner summary::-webkit-details-marker { display: none; }
+    .guide-banner summary .g-chevron {
+      margin-left: auto;
+      color: var(--text-3);
+      font-size: 0.78rem;
+      transition: transform 0.16s ease;
+    }
+    .guide-banner[open] summary .g-chevron { transform: rotate(180deg); }
+    .guide-steps-grid {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .guide-step-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--text-2);
+    }
+    .guide-step-card strong.gs-title {
+      display: block;
+      color: var(--text);
+      font-size: 0.83rem;
+      margin-bottom: 4px;
+    }
+    .guide-step-card kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 0.73rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .guide-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-2);
+      background: var(--amber-soft);
+      border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
+      padding: 8px 12px;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+    .pdf-meta-notice {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--sky-soft);
+      border: 1px solid color-mix(in srgb, var(--sky) 30%, transparent);
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+    .pdf-only-notice {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--amber-soft);
+      border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent);
+      font-size: 0.83rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .pdf-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+    }
+
     /* Preset Cards */
     .preset-grid {
       display: grid;
@@ -1312,7 +1419,7 @@
         <div class="logo-icon" aria-hidden="true">P</div>
         <div class="logo-title">
           <h1>PPT 压缩与画幅工坊</h1>
-          <p>体积体检 · A(JPEG+6K补丁) / B(WebP 4K) / C(AVIF 6K 4:4:4) · 动图/透明保护 · 增容 · 画幅</p>
+          <p>体积体检 · A/B/C 三套压缩引擎 · PDF 转纯图片 PPT · 动图/透明保护 · 增容 · 画幅</p>
         </div>
       </div>
       <div class="header-right">
@@ -1331,20 +1438,45 @@
     </div>
 
     <!-- Dropzone -->
-    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="拖拽或点击选择 PPTX 文件">
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="拖拽或点击选择 PPTX 或 PDF 文件">
       <div class="dropzone-icon" aria-hidden="true">📑</div>
       <div class="dropzone-text">
-        <h2 id="dropzoneTitle">拖拽 PPTX 文件到此处，或点击选择</h2>
-        <p id="dropzoneSub">仅在浏览器本地解析，不上传任何服务器 · 支持大体积高清 PPTX</p>
+        <h2 id="dropzoneTitle">拖拽 PPTX 或 PDF 文件到此处，或点击选择</h2>
+        <p id="dropzoneSub">PPTX：体检·A/B/C 压缩·增容·画幅 · PDF：直通 A/B/C 转防跑版纯图片 PPT · 100% 本地不上传</p>
       </div>
-      <input type="file" id="fileInput" class="file-input-hidden" accept=".pptx">
+      <input type="file" id="fileInput" class="file-input-hidden" accept=".pptx,.pdf,application/pdf">
     </div>
 
-    <!-- PPT Diagnostic Card -->
-    <section class="card file-meta-card" id="fileMetaCard" aria-label="PPTX 体积构成体检">
+    <!-- Compact Export-PDF Guide (Always easy to find before dropping a file) -->
+    <details class="guide-banner" id="topPdfGuide">
+      <summary>
+        <span>💡 想把 PPT 转成<strong>零缺字、不跑版</strong>的纯图片 PPT？点此看 WPS / PowerPoint 2 秒导出 PDF 指引</span>
+        <span class="g-chevron" aria-hidden="true">▼</span>
+      </summary>
+      <div class="guide-steps-grid">
+        <div class="guide-step-card">
+          <strong class="gs-title">1️⃣ PowerPoint 导出 PDF</strong>
+          点左上角 <kbd>文件</kbd> → <kbd>另存为</kbd>（或 <kbd>导出</kbd> → <kbd>创建 PDF/XPS 文档</kbd>），保存类型选 <strong>PDF</strong>，优化选项选 <strong>标准（联机发布和打印）</strong>，保存后直接拖入上方即可。
+        </div>
+        <div class="guide-step-card">
+          <strong class="gs-title">2️⃣ WPS 演示导出 PDF</strong>
+          点左上角 <kbd>文件</kbd> → <kbd>输出为 PDF</kbd>，范围选 <strong>全部</strong>，<strong>取消勾选</strong>「限制大小 / 低画质压缩」，点开始输出后再把 PDF 拖入上方。
+        </div>
+        <div class="guide-step-card">
+          <strong class="gs-title">3️⃣ 为什么先导 PDF 再转最稳？</strong>
+          只有原编辑软件导出的 PDF 才能 <strong>100% 保留商业艺术字、阴影、公式与排版</strong>；本工具再用 <code>pdf.js</code> 按 <strong>4K/6K</strong> 矢量光栅化，直接喂给 A/B/C 引擎压缩打包，一步到位出 &lt; 20MB 成品。
+        </div>
+      </div>
+      <div class="guide-note">
+        ⚠️ <strong>提醒</strong>：转为纯图片 PPT 后将不再保留文字编辑、动画切换与内嵌音视频，适合评委机/比赛上传/防错版展示；若需保留动画，请直接拖入 <code>.pptx</code> 使用「1. 智能压缩瘦身」。
+      </div>
+    </details>
+
+    <!-- PPT/PDF Diagnostic Card -->
+    <section class="card file-meta-card" id="fileMetaCard" aria-label="文件信息与体检">
       <div class="meta-head">
         <div class="meta-filename">
-          <span aria-hidden="true">📄</span>
+          <span aria-hidden="true" id="metaFileIcon">📄</span>
           <span id="metaFileName">document.pptx</span>
         </div>
         <button type="button" class="btn-chip" id="btnChangeFile">重新选择文件</button>
@@ -1356,7 +1488,7 @@
           <span class="value" id="metaFileSize">--</span>
         </div>
         <div class="meta-item">
-          <span class="label">幻灯片页数</span>
+          <span class="label" id="metaSlideCountLabel">幻灯片页数</span>
           <span class="value" id="metaSlideCount">--</span>
         </div>
         <div class="meta-item">
@@ -1364,12 +1496,16 @@
           <span class="value" id="metaSlideRatio">--</span>
         </div>
         <div class="meta-item">
-          <span class="label">最高分辨率图片</span>
+          <span class="label" id="metaMaxResLabel">最高分辨率图片</span>
           <span class="value" id="metaMaxRes">--</span>
         </div>
       </div>
 
-      <div class="breakdown-box">
+      <div class="pdf-meta-notice" id="pdfMetaNotice">
+        🧾 已识别为 <strong>PDF 文件</strong>，已自动切换到「<strong>4. PDF 转图片 PPT</strong>」。可直接选择 <strong>方案 A / B / C</strong> 或点击 <strong>一次生成 A+B+C 三套</strong> 打包为纯图片 PPTX！
+      </div>
+
+      <div class="breakdown-box" id="pptxBreakdownBox">
         <div class="breakdown-title">
           <span>📊 体积构成体检（精准诊断体积来源）</span>
           <span id="encoderBadge" style="font-size:0.75rem; color:var(--text-3);">编码引擎就绪</span>
@@ -1396,12 +1532,16 @@
         <button type="button" class="tab-btn" role="tab" id="tab-btn-dimensions" aria-selected="false" tabindex="-1" data-tab="dimensions">
           <span aria-hidden="true">📐</span> 3. 页面画幅缩放
         </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-pdf2ppt" aria-selected="false" tabindex="-1" data-tab="pdf2ppt">
+          <span aria-hidden="true">🖼️</span> 4. PDF 转图片 PPT
+        </button>
       </div>
 
       <div class="tab-panels">
         <!-- TAB 1: COMPRESS -->
         <div class="tab-panel" role="tabpanel" id="tab-compress" aria-labelledby="tab-btn-compress">
           <div class="tab-pane-inner">
+            <div class="pdf-only-notice" data-pdf-only-warn>当前加载的是 PDF 文件，本页功能仅适用于 .pptx；请切换到「4. PDF 转图片 PPT」进行转换，或重新选择 .pptx 文件。</div>
             <div class="section-title">① 选择压缩方案（3 大实测主力方案 + 常规单层）</div>
             <div class="section-subtitle">
               A/B/C 均采用浏览器本地 WASM 多核并行编码 + 智能页面复杂度分级；支持一键单独生成，或一次性顺序生成 A+B+C 三套对比挑选。
@@ -1630,6 +1770,7 @@
         <!-- TAB 2: EXPAND -->
         <div class="tab-panel" role="tabpanel" id="tab-expand" aria-labelledby="tab-btn-expand" hidden="until-found">
           <div class="tab-pane-inner">
+            <div class="pdf-only-notice" data-pdf-only-warn>当前加载的是 PDF 文件，本页功能仅适用于 .pptx；请切换到「4. PDF 转图片 PPT」进行转换，或重新选择 .pptx 文件。</div>
             <div class="section-title">文件体积精准增容</div>
             <div class="section-subtitle">
               用于满足部分系统对「附件不得小于 X MB」的校验要求。采用合规 PNG 规范辅助块（带合法 CRC32）+ ZIP STORE 写入，<strong>不破坏现有任何图片</strong>，且精确对齐至目标字节数。
@@ -1667,6 +1808,7 @@
         <!-- TAB 3: DIMENSIONS -->
         <div class="tab-panel" role="tabpanel" id="tab-dimensions" aria-labelledby="tab-btn-dimensions" hidden="until-found">
           <div class="tab-pane-inner">
+            <div class="pdf-only-notice" data-pdf-only-warn>当前加载的是 PDF 文件，本页功能仅适用于 .pptx；请切换到「4. PDF 转图片 PPT」进行转换，或重新选择 .pptx 文件。</div>
             <div class="section-title">幻灯片页面画幅比例调整</div>
             <div class="section-subtitle">
               使用标准 DOM 解析改写 OOXML，正确隔离组合图形（<code>&lt;p:grpSp&gt;</code>）内部坐标系，避免元素飞出画布或图片压扁。
@@ -1739,6 +1881,147 @@
               <div class="action-btns">
                 <button type="button" class="btn btn-primary" id="btnStartResizeDimensions">
                   📐 应用画幅缩放
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: PDF TO PURE-IMAGE PPTX -->
+        <div class="tab-panel" role="tabpanel" id="tab-pdf2ppt" aria-labelledby="tab-btn-pdf2ppt" hidden="until-found">
+          <div class="tab-pane-inner">
+            <div class="section-title">PDF 转纯图片 PPT（100% 防跑版 · 直通 A/B/C 引擎）</div>
+            <div class="section-subtitle">
+              使用 <code>pdf.js</code> 按高清矢量倍率逐页光栅化，直接喂给 A / B / C 编码引擎封装成标准 <code>.pptx</code>，零缺字、零二次压缩损耗。
+            </div>
+
+            <div class="pdf-status-bar">
+              <span id="pdfStatusText">尚未载入 PDF 文件。点击右侧选择从 PowerPoint / WPS 导出的 PDF：</span>
+              <button type="button" class="btn-chip" id="btnPickPdf">📄 选择 PDF 文件</button>
+            </div>
+
+            <details class="guide-banner" id="tabPdfGuide" style="margin-top:0; margin-bottom:16px;" open>
+              <summary>
+                <span>📖 导出 PDF 2 秒指引（PowerPoint / WPS 均适用，零缺字不跑版）</span>
+                <span class="g-chevron" aria-hidden="true">▼</span>
+              </summary>
+              <div class="guide-steps-grid">
+                <div class="guide-step-card">
+                  <strong class="gs-title">PowerPoint</strong>
+                  <kbd>文件</kbd> → <kbd>另存为</kbd> → 类型选 <strong>PDF</strong> → 选「标准（联机发布和打印）」→ 保存。
+                </div>
+                <div class="guide-step-card">
+                  <strong class="gs-title">WPS 演示</strong>
+                  <kbd>文件</kbd> → <kbd>输出为 PDF</kbd> → 范围选「全部」→ 取消勾选「限制大小/低画质压缩」→ 输出。
+                </div>
+                <div class="guide-step-card">
+                  <strong class="gs-title">💡 推荐组合</strong>
+                  <strong>渲染 4K（或 6K）</strong> + <strong>目标 ≤ 20 MB</strong> + <strong>一次生成 A+B+C 三套</strong>，直接挑最稳最清的一份交稿！
+                </div>
+              </div>
+              <div class="guide-note">
+                纯图片 PPT 不保留动画、音视频与可编辑文字；但能确保在任何评委电脑上<strong>100% 与原稿一模一样</strong>。
+              </div>
+            </details>
+
+            <div class="sub-panel">
+              <div class="form-row" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="pdfRenderMaxDim">渲染清晰度（源画布长边）</label>
+                  <select class="form-select" id="pdfRenderMaxDim">
+                    <option value="1920">1920 px (1080p · 最快)</option>
+                    <option value="2560">2560 px (2K · 轻快)</option>
+                    <option value="3840" selected>3840 px (4K · 推荐)</option>
+                    <option value="5760">5760 px (6K · 超清文档，较慢)</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="pdfSlideRatioSelect">输出 PPT 画幅比例</label>
+                  <select class="form-select" id="pdfSlideRatioSelect">
+                    <option value="auto" selected>自动匹配 PDF 第 1 页比例（推荐）</option>
+                    <option value="16:9">宽屏 16:9 (33.87 × 19.05 cm)</option>
+                    <option value="4:3">标准 4:3 (25.40 × 19.05 cm)</option>
+                    <option value="16:10">宽屏 16:10 (30.48 × 19.05 cm)</option>
+                    <option value="A4_H">A4 横向 (29.70 × 21.00 cm)</option>
+                    <option value="A4_V">A4 纵向 (21.00 × 29.70 cm)</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="pdfPageRangeInput">导出页码范围（留空=全部）</label>
+                  <input type="text" class="form-input" id="pdfPageRangeInput" placeholder="例如：1-10, 15, 20-25">
+                </div>
+              </div>
+            </div>
+
+            <div class="section-title" style="font-size:0.93rem;">选择输出压缩方案（直接复用 A / B / C 引擎）</div>
+            <div class="scheme-grid" id="pdfSchemeCards" role="group" aria-label="PDF 转 PPT 输出方案" style="margin-top:8px;">
+              <button type="button" class="scheme-card" data-pdf-scheme="A" aria-pressed="false">
+                <div class="s-top">
+                  <h4>🛡️ 方案 A：JPEG + 超清补丁</h4>
+                  <span class="s-badge">全平台通吃</span>
+                </div>
+                <p>2K 底图 + 白底文档 PNG-16 / 奖牌 4:4:4 补丁，100% 兼容老版 Office 与比赛系统。</p>
+                <div class="s-compat">兼容：100% 全部软件</div>
+              </button>
+              <button type="button" class="scheme-card" data-pdf-scheme="B" aria-pressed="true">
+                <div class="s-top">
+                  <h4>🚀 方案 B：全页分级 WebP</h4>
+                  <span class="s-badge">均衡推荐</span>
+                </div>
+                <p>无补丁无接缝，Sharp YUV 红字清晰，体积小且浏览器端渲染编码极快。</p>
+                <div class="s-compat">兼容：Office 2021/365 &amp; 新版 WPS</div>
+              </button>
+              <button type="button" class="scheme-card" data-pdf-scheme="C" aria-pressed="false">
+                <div class="s-top">
+                  <h4>👑 方案 C：全页 AVIF 4:4:4</h4>
+                  <span class="s-badge">画质天花板</span>
+                </div>
+                <p>真 4:4:4 无接缝，同体积清晰度最强，建议搭配 4K/6K 渲染倍率使用。</p>
+                <div class="s-compat">兼容：Office 365 / AV1 扩展</div>
+              </button>
+              <button type="button" class="scheme-card" data-pdf-scheme="classic" aria-pressed="false">
+                <div class="s-top">
+                  <h4>⚡ 常规：MozJPEG 4:4:4</h4>
+                  <span class="s-badge">最稳最快</span>
+                </div>
+                <p>不分档、无补丁，直接按渲染分辨率编码高质量 4:4:4 JPEG，通用且极快。</p>
+                <div class="s-compat">兼容：全部设备</div>
+              </button>
+            </div>
+
+            <div class="mode-switch-group" role="group" aria-label="PDF 输出体积策略" style="margin-bottom:14px;">
+              <button type="button" class="mode-switch-btn" id="pdfModeBtnTarget" aria-pressed="true">
+                🎯 目标体积上限（≤ X MB 自动配平 · 推荐）
+              </button>
+              <button type="button" class="mode-switch-btn" id="pdfModeBtnQuality" aria-pressed="false">
+                🎚️ 不限体积（按渲染画质高保真直出）
+              </button>
+            </div>
+
+            <div class="sub-panel" id="pdfTargetPanel" style="margin-bottom:12px;">
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <label for="pdfTargetMbInput" style="font-weight:700; font-size:0.88rem;">目标上限：</label>
+                <input type="number" id="pdfTargetMbInput" class="form-input" min="1" max="500" step="1" value="20" style="width:110px; font-weight:700;">
+                <span style="font-weight:700; color:var(--text-2);">MB</span>
+                <button type="button" class="btn-chip" data-pdf-target-mb="10">≤ 10 MB</button>
+                <button type="button" class="btn-chip" data-pdf-target-mb="15">≤ 15 MB</button>
+                <button type="button" class="btn-chip" data-pdf-target-mb="20">≤ 20 MB</button>
+                <button type="button" class="btn-chip" data-pdf-target-mb="30">≤ 30 MB</button>
+                <button type="button" class="btn-chip" data-pdf-target-mb="50">≤ 50 MB</button>
+              </div>
+              <div style="font-size:0.78rem; color:var(--text-3); margin-top:8px;">严格按双口径（十进制 MB &amp; 二进制 MiB）同时 ≤ 目标上限自动试算最优画质。</div>
+            </div>
+
+            <div class="action-bar">
+              <div style="font-size:0.83rem; color:var(--text-3);" id="pdfActionHint">
+                渲染一次矢量 PDF，直通 A/B/C 生成防跑版纯图片 PPTX
+              </div>
+              <div class="action-btns">
+                <button type="button" class="btn btn-batch" id="btnPdfBatchABC" disabled>
+                  📦 一次生成 A+B+C 三套
+                </button>
+                <button type="button" class="btn btn-primary" id="btnStartPdfToPpt" disabled>
+                  ⚡ 转换并打包 PPTX
                 </button>
               </div>
             </div>
@@ -1965,6 +2248,12 @@
       // State
       // =====================================================
       let currentFile = null;
+      let currentFileKind = null;         // 'pptx' | 'pdf' | null
+      let currentPdfDoc = null;
+      let currentPdfMeta = { pageCount: 0, widthPt: 960, heightPt: 540, cx: 12192000, cy: 6858000 };
+      let currentPdfScheme = 'B';         // 'A' | 'B' | 'C' | 'classic'
+      let currentPdfMode = 'target';      // 'target' | 'quality'
+      let pdfJsPromise = null;
       let isBusy = false;
       let currentScheme = 'B';            // 'A' | 'B' | 'C' | 'classic'
       let currentCompressMode = 'target'; // 'target' | 'preset'
@@ -2069,15 +2358,38 @@
 
       function setBusy(busy) {
         isBusy = busy;
-        const btns = ['btnStartCompress', 'btnBatchABC', 'btnPreviewCompare', 'btnStartExpand', 'btnStartResizeDimensions', 'btnChangeFile', 'btnClearResults'];
+        const btns = ['btnStartCompress', 'btnBatchABC', 'btnPreviewCompare', 'btnStartExpand', 'btnStartResizeDimensions', 'btnChangeFile', 'btnClearResults', 'btnPickPdf', 'btnStartPdfToPpt', 'btnPdfBatchABC'];
         for (const id of btns) {
           const el = $(id);
           if (el) el.disabled = busy;
         }
-        if (!busy && deckInfo.staticImages.length === 0) {
-          $('btnPreviewCompare').disabled = true;
-          $('btnBatchABC').disabled = true;
+        if (!busy) {
+          const isPptx = currentFileKind === 'pptx';
+          const isPdf = currentFileKind === 'pdf' && !!currentPdfDoc;
+          if (!isPptx || deckInfo.staticImages.length === 0) {
+            $('btnPreviewCompare').disabled = true;
+            $('btnBatchABC').disabled = true;
+          }
+          if (!isPptx) {
+            $('btnStartCompress').disabled = true;
+            $('btnStartExpand').disabled = true;
+            $('btnStartResizeDimensions').disabled = true;
+          }
+          $('btnStartPdfToPpt').disabled = !isPdf;
+          $('btnPdfBatchABC').disabled = !isPdf;
         }
+      }
+
+      function applyFileModeUI(kind) {
+        const isPdf = kind === 'pdf';
+        document.querySelectorAll('[data-pdf-only-warn]').forEach((el) => {
+          el.style.display = isPdf ? 'block' : 'none';
+        });
+        $('pdfMetaNotice').style.display = isPdf ? 'block' : 'none';
+        $('pptxBreakdownBox').style.display = isPdf ? 'none' : 'block';
+        $('metaFileIcon').textContent = isPdf ? '📕' : '📄';
+        $('metaSlideCountLabel').textContent = isPdf ? 'PDF 总页数' : '幻灯片页数';
+        $('metaMaxResLabel').textContent = isPdf ? '源类型' : '最高分辨率图片';
       }
 
       function syncSlider(slider) {
@@ -2649,17 +2961,25 @@
       }
 
       async function handleFileSelect(file) {
+        const lower = (file.name || '').toLowerCase();
+        if (lower.endsWith('.pdf') || file.type === 'application/pdf') {
+          await handlePdfSelect(file);
+          return;
+        }
         if (typeof JSZip === 'undefined') {
           alert('JSZip 未加载，无法解析 PPTX 文件。');
           return;
         }
-        if (!file.name.toLowerCase().endsWith('.pptx')) {
-          alert('请选择 .pptx 格式的 PowerPoint 文件！');
+        if (!lower.endsWith('.pptx')) {
+          alert('请选择 .pptx 或 .pdf 格式的文件！');
           return;
         }
 
         setBusy(true);
         currentFile = file;
+        currentFileKind = 'pptx';
+        if (currentPdfDoc) { try { currentPdfDoc.destroy(); } catch {} currentPdfDoc = null; }
+        applyFileModeUI('pptx');
         clearResultsHistory();
         resultBanner.style.display = 'none';
         logTerminal.innerHTML = '';
@@ -2760,11 +3080,13 @@
 
           renderDiagnostics(allSizedEntries);
           dropzone.classList.add('compact');
-          $('dropzoneTitle').textContent = '拖拽新的 PPTX 文件替换当前文档';
+          $('dropzoneTitle').textContent = '拖拽新的 PPTX 或 PDF 文件替换当前文档';
           $('dropzoneSub').textContent = `当前已加载：${file.name}（${formatBytes(file.size)}）`;
 
           fileMetaCard.style.display = 'block';
           tabsWrapper.style.display = 'block';
+          $('topPdfGuide').open = false;
+          selectTab($('tab-btn-compress'));
           setProgress(100, 'PPTX 体检完成');
           log(`解析成功：${slides.length} 页 · ${staticImages.length} 张静态图 · ${gifFiles.length} 张 GIF · ${fontFiles.length} 个嵌入字体`, 'success');
           setTimeout(() => { if (!isBusy) progressBox.style.display = 'none'; }, 700);
@@ -3825,7 +4147,9 @@
         $('btnClearResults').style.display = 'inline-flex';
         list.innerHTML = entries.map((r) => {
           const diff = r.origSize - r.size;
-          const pct = r.origSize > 0 ? ((diff / r.origSize) * 100).toFixed(1) : '0.0';
+          const pctText = r.origSize > 0
+            ? (diff >= 0 ? `省 <strong>${((diff / r.origSize) * 100).toFixed(1)}%</strong>` : `较源 +<strong>${((-diff / r.origSize) * 100).toFixed(1)}%</strong>`)
+            : '';
           const meta = SCHEME_META[r.scheme] || { label: r.scheme, pill: '' };
           return `
             <div class="result-row">
@@ -3835,7 +4159,7 @@
                   <span style="word-break:break-all;">${escapeHtml(r.fileName)}</span>
                 </div>
                 <div class="result-row-meta">
-                  <strong>${formatDualMb(r.size)}</strong> · 省 <strong>${pct}%</strong> · ${escapeHtml(r.spec)}
+                  <strong>${formatDualMb(r.size)}</strong>${pctText ? ` · ${pctText}` : ''} · ${escapeHtml(r.spec)}
                 </div>
                 ${r.warning ? `<div class="result-row-warn">⚠️ ${escapeHtml(r.warning)}</div>` : ''}
               </div>
@@ -5160,6 +5484,795 @@
           setBusy(false);
         }
       });
+
+      // =====================================================
+      // Feature 4: PDF -> Pure-Image PPTX (Direct A / B / C Engine!)
+      // =====================================================
+      const PDFJS_JS_URLS = [
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+        'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js',
+      ];
+      const PDFJS_WORKER_URLS = [
+        'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+        'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+      ];
+      const PDFJS_CMAP_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';
+      const PDFJS_STDFONT_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/';
+
+      async function ensurePdfJs() {
+        if (!pdfJsPromise) {
+          pdfJsPromise = (async () => {
+            if (typeof window.pdfjsLib === 'undefined') {
+              let loaded = false;
+              for (const src of PDFJS_JS_URLS) {
+                try {
+                  await new Promise((res, rej) => {
+                    const s = document.createElement('script');
+                    s.src = src;
+                    s.async = true;
+                    s.onload = () => res();
+                    s.onerror = () => rej(new Error('load failed: ' + src));
+                    document.head.appendChild(s);
+                  });
+                  if (typeof window.pdfjsLib !== 'undefined') { loaded = true; break; }
+                } catch (err) { console.warn('pdf.js fallback:', err); }
+              }
+              if (!loaded) throw new Error('无法加载 pdf.js 渲染引擎，请检查网络连接后重试');
+            }
+            // Configure cross-origin-safe Blob worker
+            try {
+              let workerOk = false;
+              for (const wurl of PDFJS_WORKER_URLS) {
+                try {
+                  const r = await fetch(wurl);
+                  if (!r.ok) continue;
+                  const blob = new Blob([await r.text()], { type: 'application/javascript' });
+                  window.pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(blob);
+                  workerOk = true;
+                  break;
+                } catch {}
+              }
+              if (!workerOk) window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URLS[0];
+            } catch {
+              window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URLS[0];
+            }
+            return window.pdfjsLib;
+          })().catch((err) => { pdfJsPromise = null; throw err; });
+        }
+        return pdfJsPromise;
+      }
+
+      function parsePdfPageRange(rangeStr, totalPages) {
+        const s = (rangeStr || '').trim();
+        if (!s) return Array.from({ length: totalPages }, (_, i) => i + 1);
+        const set = new Set();
+        for (const part of s.split(/[,，\s]+/)) {
+          if (!part) continue;
+          const m = part.match(/^(\d+)\s*[-~～]\s*(\d+)$/);
+          if (m) {
+            let a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+            if (a > b) [a, b] = [b, a];
+            for (let p = Math.max(1, a); p <= Math.min(totalPages, b); p++) set.add(p);
+          } else if (/^\d+$/.test(part)) {
+            const p = parseInt(part, 10);
+            if (p >= 1 && p <= totalPages) set.add(p);
+          }
+        }
+        return set.size > 0 ? Array.from(set).sort((a, b) => a - b) : Array.from({ length: totalPages }, (_, i) => i + 1);
+      }
+
+      function getTargetPdfSlideSize() {
+        const ratioKey = $('pdfSlideRatioSelect').value;
+        if (ratioKey !== 'auto' && SLIDE_PRESETS[ratioKey]) return SLIDE_PRESETS[ratioKey];
+        // Match PDF page 1 aspect ratio; keep standard height 6858000 (19.05 cm) or width 12192000 (33.87 cm)
+        const r = currentPdfMeta.widthPt / Math.max(1, currentPdfMeta.heightPt);
+        if (r >= 1) {
+          const cx = 12192000;
+          return { cx, cy: Math.max(1000000, Math.round(cx / r)) };
+        }
+        const cy = 10692000;
+        return { cx: Math.max(1000000, Math.round(cy * r)), cy };
+      }
+
+      async function handlePdfSelect(file) {
+        if (typeof JSZip === 'undefined') {
+          alert('JSZip 未加载，无法生成 PPTX 文件。');
+          return;
+        }
+        setBusy(true);
+        currentFile = file;
+        currentFileKind = 'pdf';
+        if (currentPdfDoc) { try { currentPdfDoc.destroy(); } catch {} currentPdfDoc = null; }
+        clearResultsHistory();
+        resultBanner.style.display = 'none';
+        logTerminal.innerHTML = '';
+        setProgress(15, '正在加载 pdf.js 渲染引擎与解析 PDF...');
+        log(`载入 PDF：${file.name}（${formatBytes(file.size)}）`, 'info');
+
+        try {
+          const pdfjs = await ensurePdfJs();
+          const rawBuf = await file.arrayBuffer();
+          const task = pdfjs.getDocument({
+            data: rawBuf.slice(0),
+            cMapUrl: PDFJS_CMAP_URL,
+            cMapPacked: true,
+            standardFontDataUrl: PDFJS_STDFONT_URL,
+          });
+          const doc = await task.promise;
+          const p1 = await doc.getPage(1);
+          const vp1 = p1.getViewport({ scale: 1 });
+          p1.cleanup();
+
+          currentPdfDoc = doc;
+          const ratio = vp1.width / Math.max(1, vp1.height);
+          const wCm = (vp1.width * 2.54 / 72).toFixed(2);
+          const hCm = (vp1.height * 2.54 / 72).toFixed(2);
+          let ratioLabel = `${ratio.toFixed(2)}:1`;
+          if (Math.abs(ratio - 16 / 9) < 0.04) ratioLabel = '16:9 宽屏';
+          else if (Math.abs(ratio - 4 / 3) < 0.04) ratioLabel = '4:3 标准';
+          else if (Math.abs(ratio - 16 / 10) < 0.04) ratioLabel = '16:10 宽屏';
+          else if (Math.abs(ratio - 297 / 210) < 0.04) ratioLabel = 'A4 横向';
+          else if (Math.abs(ratio - 210 / 297) < 0.04) ratioLabel = 'A4 纵向';
+
+          currentPdfMeta = {
+            pageCount: doc.numPages,
+            widthPt: vp1.width,
+            heightPt: vp1.height,
+            ratioLabel,
+          };
+
+          applyFileModeUI('pdf');
+          $('metaFileName').textContent = file.name;
+          $('metaFileSize').textContent = formatBytes(file.size);
+          $('metaSlideCount').textContent = `${doc.numPages} 页`;
+          $('metaSlideRatio').textContent = `${ratioLabel} (${wCm}×${hCm} cm)`;
+          $('metaMaxRes').textContent = '矢量 PDF（按需渲染至 4K/6K）';
+          $('pdfStatusText').innerHTML = `✅ 已载入：<strong>${escapeHtml(file.name)}</strong>（共 <strong>${doc.numPages}</strong> 页 · ${ratioLabel}）`;
+          $('tabPdfGuide').open = false;
+          $('topPdfGuide').open = false;
+
+          dropzone.classList.add('compact');
+          $('dropzoneTitle').textContent = '拖拽新的 PPTX 或 PDF 文件替换当前文档';
+          $('dropzoneSub').textContent = `当前已加载 PDF：${file.name}（${doc.numPages} 页 · ${formatBytes(file.size)}）`;
+
+          fileMetaCard.style.display = 'block';
+          tabsWrapper.style.display = 'block';
+          selectTab($('tab-btn-pdf2ppt'));
+          setProgress(100, 'PDF 解析完成');
+          log(`PDF 就绪：共 ${doc.numPages} 页 · 第 1 页比例 ${ratioLabel}`, 'success');
+          setTimeout(() => { if (!isBusy) progressBox.style.display = 'none'; }, 700);
+        } catch (err) {
+          console.error(err);
+          currentFileKind = null;
+          setProgress(0, 'PDF 解析失败');
+          log(`读取 PDF 失败：${err.message}`, 'error');
+          alert('无法解析该 PDF 文件，请确认文件未损坏且未被密码加密。\n' + err.message);
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function renderPdfPageToCanvas(pdfDoc, pageNum, maxEdge) {
+        const page = await pdfDoc.getPage(pageNum);
+        const vp0 = page.getViewport({ scale: 1 });
+        const longEdge = Math.max(vp0.width, vp0.height);
+        let scale = maxEdge / Math.max(1, longEdge);
+        // Clamp safe canvas dimensions & pixel count (<= 6144px and <= 24M px)
+        if (vp0.width * scale > 6144 || vp0.height * scale > 6144) {
+          scale = Math.min(6144 / vp0.width, 6144 / vp0.height);
+        }
+        const totalPx = (vp0.width * scale) * (vp0.height * scale);
+        if (totalPx > 24_000_000) {
+          scale *= Math.sqrt(24_000_000 / totalPx);
+        }
+        const vp = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(vp.width));
+        canvas.height = Math.max(1, Math.round(vp.height));
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp, background: '#FFFFFF' }).promise;
+        page.cleanup();
+        return canvas;
+      }
+
+      // Compute centered fit placement of an image (imgW x imgH) inside slide canvas (slideCx x slideCy)
+      function computeFitPlacement(imgW, imgH, slideCx, slideCy) {
+        const ir = imgW / Math.max(1, imgH);
+        const sr = slideCx / Math.max(1, slideCy);
+        if (Math.abs(ir - sr) < 0.005) return { x: 0, y: 0, cx: slideCx, cy: slideCy };
+        if (ir > sr) {
+          const cx = slideCx;
+          const cy = Math.max(1, Math.round(cx / ir));
+          return { x: 0, y: Math.round((slideCy - cy) / 2), cx, cy };
+        }
+        const cy = slideCy;
+        const cx = Math.max(1, Math.round(cy * ir));
+        return { x: Math.round((slideCx - cx) / 2), y: 0, cx, cy };
+      }
+
+      // Build 100% spec-valid minimal OOXML pure-image PPTX skeleton
+      function buildPureImagePptxZip(slideSpecs, slideCx, slideCy) {
+        const zip = new JSZip();
+        const usedExts = new Set();
+        const nowIso = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+        // Track media & extensions
+        slideSpecs.forEach((sl) => {
+          usedExts.add(sl.baseExt.toLowerCase());
+          if (sl.patches) sl.patches.forEach((p) => usedExts.add(p.ext.toLowerCase()));
+        });
+
+        const defaultTypes = [
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+          '<Default Extension="xml" ContentType="application/xml"/>',
+        ];
+        for (const ext of usedExts) {
+          const norm = ext === 'jpg' ? 'jpeg' : ext;
+          const mime = MIME_BY_EXT[norm];
+          if (mime) defaultTypes.push(`<Default Extension="${ext}" ContentType="${mime}"/>`);
+        }
+
+        const slideOverrides = slideSpecs.map((_, idx) =>
+          `<Override PartName="/ppt/slides/slide${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`
+        ).join('');
+
+        zip.file('[Content_Types].xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+          defaultTypes.join('') +
+          `<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>` +
+          `<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>` +
+          `<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>` +
+          `<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>` +
+          `<Override PartName="/ppt/presProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presProps+xml"/>` +
+          `<Override PartName="/ppt/viewProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml"/>` +
+          `<Override PartName="/ppt/tableStyles.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"/>` +
+          `<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>` +
+          `<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>` +
+          slideOverrides + `</Types>`,
+          { compression: 'DEFLATE' }
+        );
+
+        zip.file('_rels/.rels',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>` +
+          `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>` +
+          `<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>` +
+          `</Relationships>`,
+          { compression: 'DEFLATE' }
+        );
+
+        zip.file('docProps/core.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">` +
+          `<dc:title>PDF to Image PPTX</dc:title><dc:creator>HookCola PPT Workshop</dc:creator>` +
+          `<dcterms:created xsi:type="dcterms:W3CDTF">${nowIso}</dcterms:created>` +
+          `<dcterms:modified xsi:type="dcterms:W3CDTF">${nowIso}</dcterms:modified></cp:coreProperties>`,
+          { compression: 'DEFLATE' }
+        );
+
+        zip.file('docProps/app.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">` +
+          `<Application>HookCola PPT Workshop</Application><Slides>${slideSpecs.length}</Slides><Notes>0</Notes><HiddenSlides>0</HiddenSlides><MMClips>0</MMClips></Properties>`,
+          { compression: 'DEFLATE' }
+        );
+
+        const sldIds = slideSpecs.map((_, idx) => `<p:sldId id="${256 + idx}" r:id="rIdS${idx + 1}"/>`).join('');
+        const sldRels = slideSpecs.map((_, idx) =>
+          `<Relationship Id="rIdS${idx + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${idx + 1}.xml"/>`
+        ).join('');
+
+        zip.file('ppt/presentation.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">` +
+          `<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rIdM1"/></p:sldMasterIdLst>` +
+          `<p:sldIdLst>${sldIds}</p:sldIdLst>` +
+          `<p:sldSz cx="${slideCx}" cy="${slideCy}" type="custom"/>` +
+          `<p:notesSz cx="${slideCy}" cy="${slideCx}"/>` +
+          `<p:defaultTextStyle><a:defPPr><a:defRPr lang="zh-CN"/></a:defPPr></p:defaultTextStyle>` +
+          `</p:presentation>`,
+          { compression: 'DEFLATE' }
+        );
+
+        zip.file('ppt/_rels/presentation.xml.rels',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          `<Relationship Id="rIdM1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>` +
+          `<Relationship Id="rIdP1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps" Target="presProps.xml"/>` +
+          `<Relationship Id="rIdV1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/viewProps" Target="viewProps.xml"/>` +
+          `<Relationship Id="rIdT1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/tableStyles" Target="tableStyles.xml"/>` +
+          `<Relationship Id="rIdTh1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>` +
+          sldRels + `</Relationships>`,
+          { compression: 'DEFLATE' }
+        );
+
+        zip.file('ppt/presProps.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentationPr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>`,
+          { compression: 'DEFLATE' }
+        );
+        zip.file('ppt/viewProps.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:viewPr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>`,
+          { compression: 'DEFLATE' }
+        );
+        zip.file('ppt/tableStyles.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`,
+          { compression: 'DEFLATE' }
+        );
+
+        zip.file('ppt/theme/theme1.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme">` +
+          `<a:themeElements>` +
+          `<a:clrScheme name="Office"><a:dk1><a:srgbClr val="000000"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="1F2937"/></a:dk2><a:lt2><a:srgbClr val="F3F4F6"/></a:lt2><a:accent1><a:srgbClr val="2563EB"/></a:accent1><a:accent2><a:srgbClr val="DC2626"/></a:accent2><a:accent3><a:srgbClr val="059669"/></a:accent3><a:accent4><a:srgbClr val="D97706"/></a:accent4><a:accent5><a:srgbClr val="7C3AED"/></a:accent5><a:accent6><a:srgbClr val="0891B2"/></a:accent6><a:hlink><a:srgbClr val="2563EB"/></a:hlink><a:folHlink><a:srgbClr val="7C3AED"/></a:folHlink></a:clrScheme>` +
+          `<a:fontScheme name="Office"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>` +
+          `<a:fmtScheme name="Office"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="25400"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme>` +
+          `</a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`,
+          { compression: 'DEFLATE' }
+        );
+
+        zip.file('ppt/slideMasters/slideMaster1.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">` +
+          `<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>` +
+          `<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>` +
+          `<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rIdL1"/></p:sldLayoutIdLst></p:sldMaster>`,
+          { compression: 'DEFLATE' }
+        );
+
+        zip.file('ppt/slideMasters/_rels/slideMaster1.xml.rels',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          `<Relationship Id="rIdL1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>` +
+          `<Relationship Id="rIdTh1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>` +
+          `</Relationships>`,
+          { compression: 'DEFLATE' }
+        );
+
+        zip.file('ppt/slideLayouts/slideLayout1.xml',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">` +
+          `<p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree></p:cSld>` +
+          `<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`,
+          { compression: 'DEFLATE' }
+        );
+
+        zip.file('ppt/slideLayouts/_rels/slideLayout1.xml.rels',
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          `<Relationship Id="rIdM1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>` +
+          `</Relationships>`,
+          { compression: 'DEFLATE' }
+        );
+
+        // Emit each slide + media (STORE for compressed images!)
+        slideSpecs.forEach((sl, idx) => {
+          const sNum = idx + 1;
+          const baseName = `slide${sNum}.${sl.baseExt}`;
+          zip.file(`ppt/media/${baseName}`, sl.baseBuf, { compression: 'STORE' });
+
+          const rels = [
+            `<Relationship Id="rIdL1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>`,
+            `<Relationship Id="rIdImg0" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${baseName}"/>`,
+          ];
+          const pics = [
+            `<p:pic><p:nvPicPr><p:cNvPr id="2" name="SlideImage${sNum}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>` +
+            `<p:blipFill><a:blip r:embed="rIdImg0"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
+            `<p:spPr><a:xfrm><a:off x="${sl.x}" y="${sl.y}"/><a:ext cx="${sl.cx}" cy="${sl.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`,
+          ];
+
+          if (sl.patches && sl.patches.length > 0) {
+            sl.patches.forEach((p, pi) => {
+              const pName = `roi_s${sNum}_p${pi}.${p.ext}`;
+              zip.file(`ppt/media/${pName}`, p.buf, { compression: 'STORE' });
+              const rid = `rIdRoi${pi}`;
+              rels.push(`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${pName}"/>`);
+              pics.push(
+                `<p:pic><p:nvPicPr><p:cNvPr id="${100 + pi}" name="ROI_${p.kind}_${pi}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>` +
+                `<p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
+                `<p:spPr><a:xfrm><a:off x="${p.x}" y="${p.y}"/><a:ext cx="${p.cx}" cy="${p.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`
+              );
+            });
+          }
+
+          zip.file(`ppt/slides/_rels/slide${sNum}.xml.rels`,
+            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+            `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join('')}</Relationships>`,
+            { compression: 'DEFLATE' }
+          );
+          zip.file(`ppt/slides/slide${sNum}.xml`,
+            `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+            `<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">` +
+            `<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>` +
+            `<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
+            `<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
+            pics.join('') + `</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`,
+            { compression: 'DEFLATE' }
+          );
+        });
+
+        return zip;
+      }
+
+      async function runPdfToPptxSchemes(schemeList) {
+        if (!currentPdfDoc || isBusy) return;
+        setBusy(true);
+        resultBanner.style.display = 'none';
+        logTerminal.innerHTML = '';
+
+        const pages = parsePdfPageRange($('pdfPageRangeInput').value, currentPdfDoc.numPages);
+        const renderMaxDim = parseInt($('pdfRenderMaxDim').value, 10) || 3840;
+        const isTarget = currentPdfMode === 'target';
+        const targetMb = parseFloat($('pdfTargetMbInput').value) || 20;
+        const targetBytes = strictTargetBytes(targetMb);
+        const { cx: slideCx, cy: slideCy } = getTargetPdfSlideSize();
+        const baseName = (currentFile ? currentFile.name : 'slides').replace(/\.pdf$/i, '');
+
+        try {
+          // 1. Fast complexity classification pass (render tiny 320px previews once!)
+          setProgress(4, `正在分析 ${pages.length} 页 PDF 复杂度...`);
+          log(`开始转换 PDF（共 ${pages.length}/${currentPdfDoc.numPages} 页，源渲染上限 ${renderMaxDim}px，画幅 ${(slideCx / EMU_PER_CM).toFixed(2)}×${(slideCy / EMU_PER_CM).toFixed(2)} cm）`, 'info');
+          const tierMap = new Map();
+          const tierCounts = { 1: 0, 2: 0, 3: 0 };
+          for (let i = 0; i < pages.length; i++) {
+            const pn = pages[i];
+            const tiny = await renderPdfPageToCanvas(currentPdfDoc, pn, 320);
+            const info = computeComplexityInfo({ src: tiny, w: tiny.width, h: tiny.height });
+            tiny.width = 0; tiny.height = 0;
+            tierMap.set(pn, info.tier);
+            tierCounts[info.tier]++;
+            if (i % 4 === 0) setProgress(4 + (i / pages.length) * 6, `分析 PDF 页面复杂度 (${i + 1}/${pages.length})...`);
+          }
+          log(`PDF 自动分级：T1 密集文档 ${tierCounts[1]} 页 · T2 图文 ${tierCounts[2]} 页 · T3 封面简约 ${tierCounts[3]} 页`, 'info');
+
+          // Pick representative sample pages for target-cap binary search
+          const samplePages = (() => {
+            if (pages.length <= 4) return pages.slice();
+            const picked = new Set();
+            for (const t of [1, 2, 3]) {
+              const cand = pages.filter((p) => tierMap.get(p) === t);
+              if (cand.length > 0) picked.add(cand[0]);
+              if (cand.length >= 3) picked.add(cand[Math.floor(cand.length / 2)]);
+              if (picked.size >= 4) break;
+            }
+            for (let k = 0; picked.size < 4 && k < pages.length; k++) {
+              picked.add(pages[Math.min(pages.length - 1, Math.floor((k / 4) * pages.length))]);
+            }
+            return Array.from(picked).sort((a, b) => a - b);
+          })();
+
+          const span = 90 / schemeList.length;
+          let successCount = 0;
+          for (let si = 0; si < schemeList.length; si++) {
+            const sc = schemeList[si];
+            const base = 10 + si * span;
+            const setP = (f, msg) => setProgress(base + f * span, msg);
+            const meta = SCHEME_META[sc];
+            log(`▶ 开始执行 PDF → ${meta.label}（${isTarget ? `目标 ≤ ${targetMb} MB` : `直出 ${renderMaxDim}px`}）`, 'info');
+
+            let pool = null;
+            try {
+              const codecKind = sc === 'B' ? 'webp' : (sc === 'C' ? 'avif' : 'mozjpeg');
+              pool = await createEncoderPool(codecKind);
+              if (!pool && sc === 'C') throw new Error('无法加载 AVIF WASM 编码器（可能离线或 CDN 受阻）');
+              const fixedBytes = 40 * 1024 + pages.length * 1200;
+              const mediaBudget = Math.max(512 * 1024, targetBytes - fixedBytes);
+              const slideSpecs = [];
+
+              if (sc === 'A') {
+                let baseNormal = Math.min(renderMaxDim, 2048);
+                let baseSimple = Math.min(renderMaxDim, 1440);
+                let qb = 0, qp = -2;
+                if (isTarget && pool) {
+                  const sData = [];
+                  for (const pn of samplePages) {
+                    const c = await renderPdfPageToCanvas(currentPdfDoc, pn, renderMaxDim);
+                    const tier = tierMap.get(pn) || 2;
+                    const bSize = computeTierTargetSize(c.width, c.height, tier === 3 ? baseSimple : baseNormal);
+                    const bCan = drawScaledCanvas(c, bSize.w, bSize.h, 0, 0, c.width, c.height, true);
+                    const bImg = applyUnsharpMask(bCan.getContext('2d').getImageData(0, 0, bSize.w, bSize.h), 0.35, 3);
+                    bCan.width = 0; bCan.height = 0;
+                    const patches = [];
+                    if (tier !== 3 && c.width >= 1600) {
+                      for (const roi of detectRois({ src: c, w: c.width, h: c.height })) {
+                        const sx = Math.max(0, Math.round(roi.x0Frac * c.width));
+                        const sy = Math.max(0, Math.round(roi.y0Frac * c.height));
+                        const sw = Math.max(1, Math.min(c.width - sx, Math.round(roi.wFrac * c.width)));
+                        const sh = Math.max(1, Math.min(c.height - sy, Math.round(roi.hFrac * c.height)));
+                        const pCan = drawScaledCanvas(c, sw, sh, sx, sy, sw, sh, true);
+                        const pRaw = pCan.getContext('2d').getImageData(0, 0, sw, sh);
+                        pCan.width = 0; pCan.height = 0;
+                        let pngSz = 0;
+                        if (roi.kind === 'paper') {
+                          const pr = await tryMrcPng16(pRaw);
+                          if (pr) pngSz = pr.buffer.byteLength;
+                        }
+                        const pSharp = applyUnsharpMask(new ImageData(new Uint8ClampedArray(pRaw.data), sw, sh), 0.42, 2);
+                        patches.push({ kind: roi.kind, data: pSharp.data, w: sw, h: sh, pngSz });
+                      }
+                    }
+                    c.width = 0; c.height = 0;
+                    sData.push({ bImg, patches });
+                  }
+                  const ladder = [
+                    { qb: 8, qp: 4 }, { qb: 4, qp: 0 }, { qb: 0, qp: -2 },
+                    { qb: -4, qp: -4 }, { qb: -8, qp: -8 }, { qb: -12, qp: -10 }, { qb: -18, qp: -14 },
+                  ];
+                  let lo = 0, hi = ladder.length - 1, picked = ladder[ladder.length - 1];
+                  while (lo <= hi) {
+                    const mid = (lo + hi) >> 1;
+                    let tot = 0;
+                    const qB = Math.max(40, Math.min(86, 70 + ladder[mid].qb));
+                    const qP = Math.max(42, Math.min(86, 68 + ladder[mid].qp));
+                    for (const s of sData) {
+                      tot += (await pool.encode(s.bImg.data, s.bImg.width, s.bImg.height, { quality: qB, auto_subsample: false, chroma_subsample: 2, optimize_coding: true, progressive: true, trellis_multipass: true, trellis_opt_zero: true })).byteLength;
+                      for (const p of s.patches) {
+                        const jb = (await pool.encode(p.data, p.w, p.h, { quality: qP, auto_subsample: false, chroma_subsample: p.kind === 'gold' ? 1 : 2, optimize_coding: true, progressive: true, trellis_multipass: true, trellis_opt_zero: true })).byteLength;
+                        tot += (p.pngSz > 0 && p.pngSz <= jb * 0.94) ? p.pngSz : jb;
+                      }
+                    }
+                    const pred = tot * (pages.length / sData.length);
+                    if (pred <= mediaBudget * 0.94) { picked = ladder[mid]; hi = mid - 1; }
+                    else lo = mid + 1;
+                  }
+                  qb = picked.qb; qp = picked.qp;
+                  if (picked === ladder[ladder.length - 1]) { baseNormal = Math.min(baseNormal, 1600); baseSimple = Math.min(baseSimple, 1280); }
+                } else if (!isTarget) { qb = 10; qp = 8; }
+
+                const qB = Math.max(40, Math.min(86, 70 + qb));
+                const qP = Math.max(42, Math.min(86, 68 + qp));
+                let nPatches = 0, nPng = 0, nJpg = 0;
+                for (let i = 0; i < pages.length; i++) {
+                  const pn = pages[i];
+                  setP(0.15 + (i / pages.length) * 0.72, `方案 A：渲染与编码第 ${pn} 页 (${i + 1}/${pages.length})...`);
+                  const c = await renderPdfPageToCanvas(currentPdfDoc, pn, renderMaxDim);
+                  const tier = tierMap.get(pn) || 2;
+                  const fit = computeFitPlacement(c.width, c.height, slideCx, slideCy);
+                  const bSize = computeTierTargetSize(c.width, c.height, tier === 3 ? baseSimple : baseNormal);
+                  const bCan = drawScaledCanvas(c, bSize.w, bSize.h, 0, 0, c.width, c.height, true);
+                  const bImg = applyUnsharpMask(bCan.getContext('2d').getImageData(0, 0, bSize.w, bSize.h), 0.35, 3);
+                  bCan.width = 0; bCan.height = 0;
+                  const baseBuf = pool
+                    ? await pool.encode(bImg.data, bSize.w, bSize.h, { quality: qB, auto_subsample: false, chroma_subsample: 2, optimize_coding: true, progressive: true, trellis_multipass: true, trellis_opt_zero: true }, true)
+                    : await new Promise((res) => { const cc = document.createElement('canvas'); cc.width = bSize.w; cc.height = bSize.h; cc.getContext('2d').putImageData(bImg, 0, 0); cc.toBlob((bl) => { cc.width = 0; bl.arrayBuffer().then(res); }, 'image/jpeg', qB / 100); });
+                  const patches = [];
+                  if (tier !== 3 && c.width >= 1600) {
+                    for (const roi of detectRois({ src: c, w: c.width, h: c.height })) {
+                      const sx = Math.max(0, Math.round(roi.x0Frac * c.width));
+                      const sy = Math.max(0, Math.round(roi.y0Frac * c.height));
+                      const sw = Math.max(1, Math.min(c.width - sx, Math.round(roi.wFrac * c.width)));
+                      const sh = Math.max(1, Math.min(c.height - sy, Math.round(roi.hFrac * c.height)));
+                      const pCan = drawScaledCanvas(c, sw, sh, sx, sy, sw, sh, true);
+                      const pRaw = pCan.getContext('2d').getImageData(0, 0, sw, sh);
+                      pCan.width = 0; pCan.height = 0;
+                      const pr = roi.kind === 'paper' ? await tryMrcPng16(pRaw) : null;
+                      const pSharp = applyUnsharpMask(pRaw, 0.42, 2);
+                      const jb = pool
+                        ? await pool.encode(pSharp.data, sw, sh, { quality: qP, auto_subsample: false, chroma_subsample: roi.kind === 'gold' ? 1 : 2, optimize_coding: true, progressive: true, trellis_multipass: true, trellis_opt_zero: true }, true)
+                        : await new Promise((res) => { const cc = document.createElement('canvas'); cc.width = sw; cc.height = sh; cc.getContext('2d').putImageData(pSharp, 0, 0); cc.toBlob((bl) => { cc.width = 0; bl.arrayBuffer().then(res); }, 'image/jpeg', qP / 100); });
+                      const usePng = pr && pr.buffer.byteLength <= jb.byteLength * 0.94;
+                      nPatches++; if (usePng) nPng++; else nJpg++;
+                      patches.push({
+                        kind: roi.kind, ext: usePng ? 'png' : 'jpeg', buf: usePng ? pr.buffer : jb,
+                        x: Math.round(fit.x + fit.cx * roi.x0Frac), y: Math.round(fit.y + fit.cy * roi.y0Frac),
+                        cx: Math.round(fit.cx * roi.wFrac), cy: Math.round(fit.cy * roi.hFrac),
+                      });
+                    }
+                  }
+                  c.width = 0; c.height = 0;
+                  slideSpecs.push({ baseExt: 'jpeg', baseBuf, x: fit.x, y: fit.y, cx: fit.cx, cy: fit.cy, patches });
+                }
+                const outZip = buildPureImagePptxZip(slideSpecs, slideCx, slideCy);
+                const outBlob = await outZip.generateAsync({ type: 'blob' }, (m) => setP(0.88 + m.percent * 0.0012, `方案 A：打包 PPTX (${Math.round(m.percent)}%)...`));
+                const outName = makeOutputName(baseName + '_PDF转纯图', 'A', isTarget, targetMb, outBlob.size);
+                const spec = `${pages.length}页 · 源 ${renderMaxDim}px · 底图 ${baseNormal}px q${qB} · 补丁 ${nPatches} 处（PNG-16 ×${nPng}，MozJPG ×${nJpg}）`;
+                publishSchemeResult('A', outBlob, outName, spec, isTarget && outBlob.size > targetMb * 1e6 ? `略超 ${targetMb} MB` : '');
+                log(`✅ [PDF → 方案 A] 完成：${formatDualMb(outBlob.size)} | ${spec}`, 'success');
+              } else if (sc === 'B' || sc === 'C') {
+                const isWebp = sc === 'B';
+                const targetExt = isWebp ? 'webp' : 'avif';
+                const avifSp = parseInt($('avifSpeedSelect').value, 10) || 8;
+                let chosen = isWebp
+                  ? { t1w: Math.min(renderMaxDim, 4480), t1q: 68, t2w: Math.min(renderMaxDim, 3840), t2q: 60, t3w: Math.min(renderMaxDim, 2560), t3q: 64 }
+                  : { t1w: Math.min(renderMaxDim, 5760), t1q: 54, t2w: Math.min(renderMaxDim, 5760), t2q: 48, t3w: Math.min(renderMaxDim, 3840), t3q: 56 };
+
+                if (isTarget) {
+                  const sCanvases = [];
+                  for (const pn of samplePages) {
+                    sCanvases.push({ pn, tier: tierMap.get(pn) || 2, canvas: await renderPdfPageToCanvas(currentPdfDoc, pn, renderMaxDim) });
+                  }
+                  const ladder = isWebp
+                    ? [
+                        { t1w: 4480, t1q: 76, t2w: 4480, t2q: 70, t3w: 3840, t3q: 70 },
+                        { t1w: 4480, t1q: 60, t2w: 3840, t2q: 52, t3w: 2560, t3q: 60 },
+                        { t1w: 4480, t1q: 50, t2w: 3840, t2q: 44, t3w: 2560, t3q: 54 },
+                        { t1w: 3840, t1q: 54, t2w: 3840, t2q: 42, t3w: 2560, t3q: 50 },
+                        { t1w: 3200, t1q: 48, t2w: 2880, t2q: 40, t3w: 2048, t3q: 46 },
+                        { t1w: 2560, t1q: 48, t2w: 2560, t2q: 38, t3w: 1920, t3q: 42 },
+                        { t1w: 1920, t1q: 44, t2w: 1920, t2q: 36, t3w: 1440, t3q: 38 },
+                      ]
+                    : [
+                        { t1w: 5760, t1q: 58, t2w: 5760, t2q: 52, t3w: 3840, t3q: 60 },
+                        { t1w: 5760, t1q: 48, t2w: 5760, t2q: 42, t3w: 3840, t3q: 52 },
+                        { t1w: 4800, t1q: 44, t2w: 4800, t2q: 38, t3w: 3200, t3q: 46 },
+                        { t1w: 3840, t1q: 50, t2w: 3840, t2q: 44, t3w: 2560, t3q: 48 },
+                        { t1w: 3840, t1q: 42, t2w: 3840, t2q: 36, t3w: 2560, t3q: 42 },
+                        { t1w: 2560, t1q: 44, t2w: 2560, t2q: 38, t3w: 1920, t3q: 40 },
+                        { t1w: 1920, t1q: 40, t2w: 1920, t2q: 34, t3w: 1440, t3q: 36 },
+                      ];
+                  let lo = 0, hi = ladder.length - 1, picked = ladder[ladder.length - 1];
+                  while (lo <= hi) {
+                    const mid = (lo + hi) >> 1;
+                    const r = ladder[mid];
+                    let tot = 0;
+                    for (const s of sCanvases) {
+                      const mw = Math.min(renderMaxDim, s.tier === 1 ? r.t1w : (s.tier === 3 ? r.t3w : r.t2w));
+                      const q = s.tier === 1 ? r.t1q : (s.tier === 3 ? r.t3q : r.t2q);
+                      const sz = computeTierTargetSize(s.canvas.width, s.canvas.height, mw);
+                      const scCan = drawScaledCanvas(s.canvas, sz.w, sz.h, 0, 0, s.canvas.width, s.canvas.height, true);
+                      if (pool) {
+                        const imgD = scCan.getContext('2d').getImageData(0, 0, sz.w, sz.h);
+                        scCan.width = 0; scCan.height = 0;
+                        const buf = await pool.encode(imgD.data, sz.w, sz.h, isWebp ? { quality: q, method: 4, use_sharp_yuv: 1 } : { quality: q, speed: 8, subsample: 3, tileColsLog2: sz.w >= 2560 ? 1 : 0 }, true);
+                        tot += buf.byteLength;
+                      } else {
+                        const bl = await new Promise((res) => scCan.toBlob(res, 'image/webp', q / 100));
+                        scCan.width = 0; scCan.height = 0;
+                        tot += bl ? bl.size : 0;
+                      }
+                    }
+                    const pred = tot * (pages.length / sCanvases.length);
+                    if (pred <= mediaBudget * 0.94) { picked = r; hi = mid - 1; }
+                    else lo = mid + 1;
+                  }
+                  sCanvases.forEach((s) => { s.canvas.width = 0; s.canvas.height = 0; });
+                  chosen = {
+                    t1w: Math.min(renderMaxDim, picked.t1w), t1q: picked.t1q,
+                    t2w: Math.min(renderMaxDim, picked.t2w), t2q: picked.t2q,
+                    t3w: Math.min(renderMaxDim, picked.t3w), t3q: picked.t3q,
+                  };
+                }
+
+                for (let i = 0; i < pages.length; i++) {
+                  const pn = pages[i];
+                  setP(0.15 + (i / pages.length) * 0.72, `${meta.label}：渲染与编码第 ${pn} 页 (${i + 1}/${pages.length})...`);
+                  const tier = tierMap.get(pn) || 2;
+                  const mw = tier === 1 ? chosen.t1w : (tier === 3 ? chosen.t3w : chosen.t2w);
+                  const q = tier === 1 ? chosen.t1q : (tier === 3 ? chosen.t3q : chosen.t2q);
+                  const c = await renderPdfPageToCanvas(currentPdfDoc, pn, mw);
+                  const fit = computeFitPlacement(c.width, c.height, slideCx, slideCy);
+                  let baseBuf = null;
+                  if (pool) {
+                    const imgD = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+                    const w = c.width, h = c.height;
+                    c.width = 0; c.height = 0;
+                    baseBuf = await pool.encode(imgD.data, w, h, isWebp ? { quality: q, method: 6, use_sharp_yuv: 1 } : { quality: q, speed: avifSp, subsample: 3, tileColsLog2: w >= 2560 ? 1 : 0 }, true);
+                  } else {
+                    const bl = await new Promise((res) => c.toBlob(res, 'image/webp', q / 100));
+                    c.width = 0; c.height = 0;
+                    baseBuf = await bl.arrayBuffer();
+                  }
+                  slideSpecs.push({ baseExt: targetExt, baseBuf, x: fit.x, y: fit.y, cx: fit.cx, cy: fit.cy, patches: [] });
+                }
+                const outZip = buildPureImagePptxZip(slideSpecs, slideCx, slideCy);
+                const outBlob = await outZip.generateAsync({ type: 'blob' }, (m) => setP(0.88 + m.percent * 0.0012, `${meta.label}：打包 PPTX (${Math.round(m.percent)}%)...`));
+                const outName = makeOutputName(baseName + '_PDF转纯图', sc, isTarget, targetMb, outBlob.size);
+                const spec = `${pages.length}页 · ${isWebp ? 'WebP SharpYUV' : `AVIF 4:4:4 sp=${avifSp}`} · T1=${chosen.t1w}px q${chosen.t1q} / T2=${chosen.t2w}px q${chosen.t2q} / T3=${chosen.t3w}px q${chosen.t3q}`;
+                publishSchemeResult(sc, outBlob, outName, spec, isTarget && outBlob.size > targetMb * 1e6 ? `略超 ${targetMb} MB` : '');
+                log(`✅ [PDF → ${meta.label}] 完成：${formatDualMb(outBlob.size)} | ${spec}`, 'success');
+              } else {
+                // Classic MozJPEG 4:4:4 direct render
+                let outW = renderMaxDim, outQ = 82;
+                if (isTarget && pool) {
+                  const sCanvases = [];
+                  for (const pn of samplePages) sCanvases.push(await renderPdfPageToCanvas(currentPdfDoc, pn, renderMaxDim));
+                  const ladder = [
+                    { w: renderMaxDim, q: 84 }, { w: renderMaxDim, q: 76 },
+                    { w: Math.min(renderMaxDim, 2560), q: 80 }, { w: Math.min(renderMaxDim, 2560), q: 70 },
+                    { w: Math.min(renderMaxDim, 1920), q: 78 }, { w: Math.min(renderMaxDim, 1600), q: 70 },
+                    { w: Math.min(renderMaxDim, 1280), q: 62 },
+                  ];
+                  let picked = ladder[ladder.length - 1];
+                  for (const r of ladder) {
+                    let tot = 0;
+                    for (const sc0 of sCanvases) {
+                      const sz = computeTierTargetSize(sc0.width, sc0.height, r.w);
+                      const cc = drawScaledCanvas(sc0, sz.w, sz.h, 0, 0, sc0.width, sc0.height, true);
+                      const id = cc.getContext('2d').getImageData(0, 0, sz.w, sz.h);
+                      cc.width = 0; cc.height = 0;
+                      tot += (await pool.encode(id.data, sz.w, sz.h, { quality: r.q, auto_subsample: false, chroma_subsample: 1, optimize_coding: true, progressive: true, trellis_opt_zero: true }, true)).byteLength;
+                    }
+                    if (tot * (pages.length / sCanvases.length) <= mediaBudget * 0.94) { picked = r; break; }
+                  }
+                  sCanvases.forEach((sc0) => { sc0.width = 0; sc0.height = 0; });
+                  outW = picked.w; outQ = picked.q;
+                }
+                for (let i = 0; i < pages.length; i++) {
+                  const pn = pages[i];
+                  setP(0.15 + (i / pages.length) * 0.72, `常规模式：渲染与编码第 ${pn} 页 (${i + 1}/${pages.length})...`);
+                  const c = await renderPdfPageToCanvas(currentPdfDoc, pn, outW);
+                  const fit = computeFitPlacement(c.width, c.height, slideCx, slideCy);
+                  let baseBuf = null;
+                  if (pool) {
+                    const id = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+                    const w = c.width, h = c.height;
+                    c.width = 0; c.height = 0;
+                    baseBuf = await pool.encode(id.data, w, h, { quality: outQ, auto_subsample: false, chroma_subsample: 1, optimize_coding: true, progressive: true, trellis_opt_zero: true }, true);
+                  } else {
+                    const bl = await new Promise((res) => c.toBlob(res, 'image/jpeg', outQ / 100));
+                    c.width = 0; c.height = 0;
+                    baseBuf = await bl.arrayBuffer();
+                  }
+                  slideSpecs.push({ baseExt: 'jpeg', baseBuf, x: fit.x, y: fit.y, cx: fit.cx, cy: fit.cy, patches: [] });
+                }
+                const outZip = buildPureImagePptxZip(slideSpecs, slideCx, slideCy);
+                const outBlob = await outZip.generateAsync({ type: 'blob' }, (m) => setP(0.88 + m.percent * 0.0012, `常规模式：打包 PPTX (${Math.round(m.percent)}%)...`));
+                const outName = makeOutputName(baseName + '_PDF转纯图', 'classic', isTarget, targetMb, outBlob.size);
+                const spec = `${pages.length}页 · ${outW}px q${outQ} MozJPEG 4:4:4`;
+                publishSchemeResult('classic', outBlob, outName, spec);
+                log(`✅ [PDF → 常规模式] 完成：${formatDualMb(outBlob.size)} | ${spec}`, 'success');
+              }
+              successCount++;
+            } catch (err) {
+              console.error(`PDF scheme ${sc} failed:`, err);
+              log(`❌ [PDF → ${meta.label}] 失败：${err.message}`, 'error');
+              if (schemeList.length === 1) alert(`PDF 转换失败：${err.message}`);
+            } finally {
+              if (pool) pool.terminate();
+            }
+          }
+
+          if (successCount > 0) {
+            setProgress(100, schemeList.length > 1 ? `已完成 ${successCount}/${schemeList.length} 套 PDF 转纯图片 PPT！` : 'PDF 转纯图片 PPT 完成');
+            const latest = resultsHistory.get(schemeList[schemeList.length - 1]) || Array.from(resultsHistory.values()).pop();
+            if (latest) {
+              $('resultTitle').textContent = schemeList.length > 1
+                ? `🎉 已从 PDF 生成 ${successCount} 套纯图片 PPTX（可分别下载）`
+                : `🎉 PDF → ${SCHEME_META[latest.scheme].label} 纯图片 PPTX 完成！`;
+              $('resultDesc').innerHTML = `源 PDF：<strong>${formatDualMb(currentFile.size)}</strong>（${pages.length} 页） ➔ 最新成品：<strong>${formatDualMb(latest.size)}</strong>（100% 防跑版、零字体依赖）`;
+              resultBanner.style.display = 'block';
+            }
+          }
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      // Tab 4 UI bindings
+      $('btnPickPdf').addEventListener('click', () => {
+        if (isBusy) return;
+        fileInput.value = '';
+        fileInput.click();
+      });
+      document.querySelectorAll('#pdfSchemeCards .scheme-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          currentPdfScheme = card.dataset.pdfScheme;
+          document.querySelectorAll('#pdfSchemeCards .scheme-card').forEach((c) => {
+            c.setAttribute('aria-pressed', String(c === card));
+          });
+          $('btnStartPdfToPpt').textContent = `⚡ 转为 ${SCHEME_META[currentPdfScheme].short}`;
+        });
+      });
+      $('pdfModeBtnTarget').addEventListener('click', () => {
+        currentPdfMode = 'target';
+        $('pdfModeBtnTarget').setAttribute('aria-pressed', 'true');
+        $('pdfModeBtnQuality').setAttribute('aria-pressed', 'false');
+        $('pdfTargetPanel').style.display = 'block';
+      });
+      $('pdfModeBtnQuality').addEventListener('click', () => {
+        currentPdfMode = 'quality';
+        $('pdfModeBtnQuality').setAttribute('aria-pressed', 'true');
+        $('pdfModeBtnTarget').setAttribute('aria-pressed', 'false');
+        $('pdfTargetPanel').style.display = 'none';
+      });
+      document.querySelectorAll('[data-pdf-target-mb]').forEach((b) => {
+        b.addEventListener('click', () => { $('pdfTargetMbInput').value = b.dataset.pdfTargetMb; });
+      });
+      $('btnStartPdfToPpt').addEventListener('click', () => runPdfToPptxSchemes([currentPdfScheme]));
+      $('btnPdfBatchABC').addEventListener('click', () => runPdfToPptxSchemes(['A', 'B', 'C']));
 
       // =====================================================
       // Download
