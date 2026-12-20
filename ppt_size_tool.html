@@ -577,6 +577,203 @@
       margin-bottom: 16px;
     }
 
+    /* Scheme Selector Cards (A / B / C / Classic) */
+    .scheme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .scheme-card {
+      text-align: left;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 15px 13px;
+      background: var(--surface-solid);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.16s, background-color 0.16s, transform 0.14s, box-shadow 0.16s;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .scheme-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+    .scheme-card[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 14px var(--primary-glow);
+    }
+    .scheme-card[data-scheme="A"][aria-pressed="true"] {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.18);
+    }
+    .scheme-card[data-scheme="B"][aria-pressed="true"] {
+      border-color: var(--sky);
+      background: var(--sky-soft);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.18);
+    }
+    .scheme-card[data-scheme="C"][aria-pressed="true"] {
+      border-color: var(--purple);
+      background: var(--purple-soft);
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.2);
+    }
+    .scheme-card .s-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .scheme-card .s-badge {
+      flex-shrink: 0;
+      font-size: 0.67rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--amber);
+      white-space: nowrap;
+    }
+    .scheme-card[data-scheme="A"] .s-badge { background: var(--emerald); }
+    .scheme-card[data-scheme="B"] .s-badge { background: var(--sky); }
+    .scheme-card[data-scheme="C"] .s-badge { background: var(--purple); }
+    .scheme-card h4 {
+      font-size: 0.91rem;
+      font-weight: 750;
+      line-height: 1.32;
+    }
+    .scheme-card p {
+      font-size: 0.77rem;
+      color: var(--text-3);
+      line-height: 1.45;
+      flex: 1;
+    }
+    .scheme-card .s-compat {
+      font-size: 0.72rem;
+      font-weight: 650;
+      color: var(--text-2);
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .scheme-extra-bar {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+    .scheme-extra-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .inline-select-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 650;
+      color: var(--text);
+      font-size: 0.83rem;
+    }
+    .inline-select-label select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+    .inline-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 0.83rem;
+      color: var(--text);
+      user-select: none;
+    }
+    .inline-chk input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-batch {
+      background: linear-gradient(135deg, #7c3aed, #0284c7);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.25);
+    }
+    .btn-batch:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.34);
+    }
+
+    .results-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .result-row {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .result-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 240px;
+      flex: 1;
+    }
+    .result-row-title {
+      font-size: 0.9rem;
+      font-weight: 750;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--text);
+    }
+    .r-pill {
+      font-size: 0.68rem;
+      font-weight: 750;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--amber);
+    }
+    .r-pill.p-A { background: var(--emerald); }
+    .r-pill.p-B { background: var(--sky); }
+    .r-pill.p-C { background: var(--purple); }
+    .result-row-meta {
+      font-size: 0.8rem;
+      color: var(--text-2);
+    }
+    .result-row-warn {
+      font-size: 0.76rem;
+      color: var(--amber);
+      font-weight: 600;
+    }
+
     /* Preset Cards */
     .preset-grid {
       display: grid;
@@ -1115,7 +1312,7 @@
         <div class="logo-icon" aria-hidden="true">P</div>
         <div class="logo-title">
           <h1>PPT 压缩与画幅工坊</h1>
-          <p>体积体检 · 4:4:4 锐利瘦身 · 动图/透明保护 · 精准增容 · 画幅缩放</p>
+          <p>体积体检 · A(JPEG+6K补丁) / B(WebP 4K) / C(AVIF 6K 4:4:4) · 动图/透明保护 · 增容 · 画幅</p>
         </div>
       </div>
       <div class="header-right">
@@ -1205,41 +1402,106 @@
         <!-- TAB 1: COMPRESS -->
         <div class="tab-panel" role="tabpanel" id="tab-compress" aria-labelledby="tab-btn-compress">
           <div class="tab-pane-inner">
-            <div class="mode-switch-group" role="group" aria-label="压缩策略切换">
-              <button type="button" class="mode-switch-btn" id="modeBtnPreset" aria-pressed="true">
-                🎚️ 模式 A：画质档位瘦身（推荐）
+            <div class="section-title">① 选择压缩方案（3 大实测主力方案 + 常规单层）</div>
+            <div class="section-subtitle">
+              A/B/C 均采用浏览器本地 WASM 多核并行编码 + 智能页面复杂度分级；支持一键单独生成，或一次性顺序生成 A+B+C 三套对比挑选。
+            </div>
+
+            <div class="scheme-grid" id="schemeCards" role="group" aria-label="压缩引擎方案">
+              <button type="button" class="scheme-card" data-scheme="A" aria-pressed="false">
+                <div class="s-top">
+                  <h4>🛡️ 方案 A：JPEG + 6K 超清补丁</h4>
+                  <span class="s-badge">全平台通吃</span>
+                </div>
+                <p>2K 锐利底图 + 自动识别白底文档/证书/奖牌叠 6K 补丁；白底黑红文档自动竞争 8 级灰度 PNG-16（零振铃省 30%~45%），奖牌走 4:4:4。</p>
+                <div class="s-compat">兼容：100% 老版 Office / WPS / 比赛系统</div>
               </button>
-              <button type="button" class="mode-switch-btn" id="modeBtnTarget" aria-pressed="false">
-                🎯 模式 B：目标体积上限（≤ X MB 自动控画质）
+              <button type="button" class="scheme-card" data-scheme="B" aria-pressed="true">
+                <div class="s-top">
+                  <h4>🚀 方案 B：全页分级 WebP</h4>
+                  <span class="s-badge">均衡推荐</span>
+                </div>
+                <p>无补丁无接缝。自动按复杂度三级分配（文档 4.5K / 图文 4K / 封面 2K），启用 Sharp YUV 保红字小字清晰度，体积小、速度极快。</p>
+                <div class="s-compat">兼容：Office 2021 / 365 &amp; 新版 WPS</div>
+              </button>
+              <button type="button" class="scheme-card" data-scheme="C" aria-pressed="false">
+                <div class="s-top">
+                  <h4>👑 方案 C：全页 AVIF 4:4:4</h4>
+                  <span class="s-badge">画质天花板</span>
+                </div>
+                <p>无补丁无接缝。自动三级分配（文档与图文真 6K 4:4:4 / 封面 4K），同体积清晰度远超 JPEG/WebP，微缩文字近乎原图无损。</p>
+                <div class="s-compat">兼容：Office 365 / 装有 AV1 扩展的 Windows</div>
+              </button>
+              <button type="button" class="scheme-card" data-scheme="classic" aria-pressed="false">
+                <div class="s-top">
+                  <h4>⚡ 常规：单层 MozJPEG 4:4:4</h4>
+                  <span class="s-badge">常规极速</span>
+                </div>
+                <p>不插补丁、不做分级，直接压缩静态位图并保留原像素比例，最适合带大量可编辑文本框、公式与动画的普通 PPT。</p>
+                <div class="s-compat">兼容：全部设备 · 编码最快</div>
               </button>
             </div>
 
-            <!-- Mode A -->
-            <div id="panelPresetCompress">
-              <div class="section-title">选择压缩画质预设</div>
+            <div class="mode-switch-group" role="group" aria-label="压缩策略切换">
+              <button type="button" class="mode-switch-btn" id="modeBtnTarget" aria-pressed="true">
+                🎯 目标体积上限（≤ X MB 自动配平 · 推荐）
+              </button>
+              <button type="button" class="mode-switch-btn" id="modeBtnPreset" aria-pressed="false">
+                🎚️ 固定画质档位（手动控分辨率 / 画质）
+              </button>
+            </div>
+
+            <!-- Mode B (Default for A/B/C): Target MB Cap -->
+            <div id="panelTargetCompress" class="sub-panel">
+              <div class="section-title">设定体积上限（严格按 1000/1024 双口径 ≤ 目标值）</div>
+              <div class="section-subtitle" style="margin-bottom:12px;">
+                自动抽样并二分试算，在<strong>同时小于十进制 MB 与二进制 MiB 目标</strong>的前提下榨满画质上限，绝不先压糊再浪费空间。
+              </div>
+              <div style="max-width:520px;">
+                <div class="form-group">
+                  <label class="form-label" for="compressTargetMbInput">期望体积上限 (MB)</label>
+                  <div style="display:flex; gap:10px; align-items:center;">
+                    <input type="number" id="compressTargetMbInput" class="form-input" min="1" max="500" step="1" value="20" style="font-size:1.05rem; font-weight:700;">
+                    <span style="font-weight:700; color:var(--text-2);">MB</span>
+                  </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                  <button type="button" class="btn-chip" data-target-mb="10">≤ 10 MB</button>
+                  <button type="button" class="btn-chip" data-target-mb="15">≤ 15 MB</button>
+                  <button type="button" class="btn-chip" data-target-mb="20">≤ 20 MB</button>
+                  <button type="button" class="btn-chip" data-target-mb="30">≤ 30 MB</button>
+                  <button type="button" class="btn-chip" data-target-mb="50">≤ 50 MB</button>
+                </div>
+              </div>
+              <div id="targetBudgetHint" style="margin-top:12px; font-size:0.8rem; color:var(--text-2);"></div>
+            </div>
+
+            <!-- Mode A: Fixed Presets -->
+            <div id="panelPresetCompress" style="display:none;">
+              <div class="section-title">选择固定画质档位</div>
               <div class="section-subtitle">
-                自动将不透明大图转码为高质量 JPEG 并同步修正全部 XML 引用，保留动图与真透明图层，文字与动画无损。
+                自动将不透明大图转码为当前方案格式并同步修正全部 XML 引用，保留动图与真透明图层，文字与动画无损。
               </div>
 
               <div class="preset-grid" id="compressPresets">
                 <button type="button" class="preset-card" data-preset="sharp" aria-pressed="true">
                   <span class="badge">推荐</span>
-                  <h4>小字超清 (原分辨率 · 80%)</h4>
-                  <p>不缩放任何像素，开启真 MozJPEG 4:4:4 编码。体积直降 75%~85%，放大看证书、表格与微缩文字依然清晰锐利。</p>
+                  <h4>小字超清 (高分 / 原图 · 高画质)</h4>
+                  <p id="presetDescSharp">保留高分辨率与锐利色度编码，放大看证书、表格与微缩文字依然清晰锐利。</p>
                 </button>
                 <button type="button" class="preset-card" data-preset="2k" aria-pressed="false">
                   <span class="badge">均衡</span>
-                  <h4>2K 清晰 (2560px · 82%)</h4>
-                  <p>保留 2K 分辨率 + 4:4:4 锐利文字编码，适合 4K 原图或 60 页以上超长 PPT，小字放大依然清晰可读。</p>
+                  <h4>2K 清晰 (2560px · 均衡)</h4>
+                  <p id="presetDesc2k">保留 2K 分辨率，适合 4K 原图或 60 页以上超长 PPT，兼顾清晰度与体积。</p>
                 </button>
                 <button type="button" class="preset-card" data-preset="hd" aria-pressed="false">
                   <span class="badge">便携</span>
-                  <h4>1080p 投屏 (1920px · 85%)</h4>
-                  <p>适合常规 1080p 投影全屏播放及严格体积限制（如 ≤ 20MB 上传上限），不建议用于需放大查看极小字的文档。</p>
+                  <h4>1080p 投屏 (1920px · 轻量)</h4>
+                  <p id="presetDescHd">适合常规 1080p 投影全屏播放及快速微信/邮件发送。</p>
                 </button>
                 <button type="button" class="preset-card" data-preset="custom" aria-pressed="false">
                   <h4>自定义参数</h4>
-                  <p>自由设定画质百分比与最大长边分辨率（默认不缩放原分辨率）。</p>
+                  <p>自由设定画质参数与最大长边分辨率（对 A/B/C/常规均生效）。</p>
                 </button>
               </div>
 
@@ -1247,10 +1509,10 @@
                 <div class="form-row">
                   <div class="form-group">
                     <label class="form-label" for="qualityRange">
-                      <span>JPEG 压缩画质</span>
+                      <span id="qualityRangeTitle">编码画质参数</span>
                       <span class="value-indicator" id="qualityVal">80%</span>
                     </label>
-                    <input type="range" min="40" max="95" step="1" value="80" class="slider" id="qualityRange" aria-valuetext="80%">
+                    <input type="range" min="25" max="95" step="1" value="80" class="slider" id="qualityRange" aria-valuetext="80%">
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="maxDimSelect">
@@ -1259,6 +1521,8 @@
                     </label>
                     <select class="form-select" id="maxDimSelect">
                       <option value="0" selected>不缩放（保持原分辨率 · 小字最清晰）</option>
+                      <option value="5760">5760 px (6K 超清)</option>
+                      <option value="4480">4480 px (4.5K)</option>
                       <option value="3840">3840 px (4K)</option>
                       <option value="2560">2560 px (2K 均衡)</option>
                       <option value="1920">1920 px (1080p 投屏)</option>
@@ -1272,45 +1536,58 @@
               </div>
             </div>
 
-            <!-- Mode B -->
-            <div id="panelTargetCompress" class="sub-panel" style="display:none;">
-              <div class="section-title">设定体积上限（自动匹配最高可用画质）</div>
-              <div class="section-subtitle" style="margin-bottom:12px;">
-                工具会先抽取代表性页面做快速试算，在<strong>不超过目标上限</strong>的前提下自动选择最高画质与分辨率（绝不先压糊再塞垃圾字节）。
+            <!-- Scheme-specific Extra Bar -->
+            <div class="scheme-extra-bar" id="schemeExtraBar">
+              <div class="scheme-extra-controls" id="extraOptA" style="display:none;">
+                <label class="inline-chk" for="enableMrcPng16">
+                  <input type="checkbox" id="enableMrcPng16" checked>
+                  <span>启用 8 级灰度 MRC PNG-16（白底黑红文档零振铃，比 JPEG 再省 30%~45%）</span>
+                </label>
+                <span style="font-size:0.77rem;color:var(--text-3);">金底奖牌自动走 4:4:4 · 补丁自动插在可编辑文字层下方</span>
               </div>
-              <div style="max-width:460px;">
-                <div class="form-group">
-                  <label class="form-label" for="compressTargetMbInput">期望体积上限 (MB)</label>
-                  <div style="display:flex; gap:10px; align-items:center;">
-                    <input type="number" id="compressTargetMbInput" class="form-input" min="1" max="500" step="1" value="25" style="font-size:1.05rem; font-weight:700;">
-                    <span style="font-weight:700; color:var(--text-2);">MB</span>
-                  </div>
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-                  <button type="button" class="btn-chip" data-target-mb="10">≤ 10 MB</button>
-                  <button type="button" class="btn-chip" data-target-mb="20">≤ 20 MB</button>
-                  <button type="button" class="btn-chip" data-target-mb="30">≤ 30 MB</button>
-                  <button type="button" class="btn-chip" data-target-mb="50">≤ 50 MB</button>
-                </div>
+              <div class="scheme-extra-controls" id="extraOptB">
+                <label class="inline-select-label" for="tierModeB">
+                  <span>分辨率分配：</span>
+                  <select class="form-select" id="tierModeB">
+                    <option value="auto" selected>智能三级（文档 4.5K / 图文 4K / 封面 2K）</option>
+                    <option value="uniform">统一分辨率（不按页分级）</option>
+                  </select>
+                </label>
+                <span style="font-size:0.77rem;color:var(--text-3);">libwebp SIMD method=6 + Sharp YUV（红字/细线更锐利）</span>
               </div>
-              <div id="targetBudgetHint" style="margin-top:12px; font-size:0.8rem; color:var(--text-2);"></div>
+              <div class="scheme-extra-controls" id="extraOptC" style="display:none;">
+                <label class="inline-select-label" for="tierModeC">
+                  <span>分辨率分配：</span>
+                  <select class="form-select" id="tierModeC">
+                    <option value="auto" selected>智能三级（文档与图文 6K / 封面 4K）</option>
+                    <option value="uniform">统一分辨率（不按页分级）</option>
+                  </select>
+                </label>
+                <label class="inline-select-label" for="avifSpeedSelect">
+                  <span>AVIF 编码速度：</span>
+                  <select class="form-select" id="avifSpeedSelect">
+                    <option value="8" selected>极速 (speed=8 · 推荐浏览器)</option>
+                    <option value="7">均衡 (speed=7)</option>
+                    <option value="6">压榨 (speed=6 · 最省体积但较慢)</option>
+                  </select>
+                </label>
+                <span style="font-size:0.77rem;color:var(--text-3);">真 4:4:4 色度采样 · 多核 Worker 并行</span>
+              </div>
+              <div class="scheme-extra-controls" id="extraOptClassic" style="display:none;">
+                <label class="inline-chk" for="useMozJpeg444">
+                  <input type="checkbox" id="useMozJpeg444" checked>
+                  <span>4:4:4 锐利文字编码（MozJPEG WASM，防红字/小字发虚；离线自动降级 Canvas）</span>
+                </label>
+              </div>
             </div>
 
-            <!-- Smart Options -->
+            <!-- Smart Common Options -->
             <div class="options-stack">
-              <label class="checkbox-wrap" for="useMozJpeg444">
-                <input type="checkbox" id="useMozJpeg444" checked>
-                <div>
-                  <div class="chk-title">✨ 4:4:4 锐利文字编码（MozJPEG WASM，防红字/小字发虚）</div>
-                  <div class="chk-desc">关闭色度子采样（chroma 4:4:4）并开启霍夫曼表优化，深色底白字、红底黄字边缘依然锐利。首次使用将按需加载约 250KB WASM；若离线自动降级为浏览器原生 Canvas 编码。</div>
-                </div>
-              </label>
-
               <label class="checkbox-wrap" for="preservePngAlpha">
                 <input type="checkbox" id="preservePngAlpha" checked>
                 <div>
                   <div class="chk-title">🛡️ 智能保留真透明 PNG（自动过滤 alpha=253/254 导出噪点）</div>
-                  <div class="chk-desc">高密度像素扫描透明通道：仅当存在真正透明区域（alpha &lt; 250）时保留 PNG 格式与透明度；对只有微弱导出噪点（253~255）的全页大图自动铺白底转 JPEG，彻底解决压不动的问题。</div>
+                  <div class="chk-desc">高密度像素扫描透明通道：仅当存在真正透明区域（alpha &lt; 250）时保留 PNG 格式与透明度；对只有微弱导出噪点（253~255）的全页大图自动铺白底转码，彻底解决压不动的问题。</div>
                 </div>
               </label>
 
@@ -1332,15 +1609,18 @@
             </div>
 
             <div class="action-bar">
-              <div style="font-size:0.84rem; color:var(--text-3);" id="compressHint">
-                建议先点击「抽样 1:1 画质对比」肉眼确认清晰度
+              <div style="font-size:0.83rem; color:var(--text-3);" id="compressHint">
+                建议先点「抽样 1:1 画质对比」，或直接「一次生成 A+B+C 三套」横向比对
               </div>
               <div class="action-btns">
                 <button type="button" class="btn btn-secondary" id="btnPreviewCompare">
-                  🔍 抽样 1:1 画质对比
+                  🔍 抽样 1:1 对比
+                </button>
+                <button type="button" class="btn btn-batch" id="btnBatchABC" title="按当前目标体积上限或画质档位，依次生成方案 A、B、C 三套成品供下载对比">
+                  📦 一次生成 A+B+C 三套
                 </button>
                 <button type="button" class="btn btn-primary" id="btnStartCompress">
-                  ⚡ 开始压缩打包
+                  ⚡ 生成当前方案
                 </button>
               </div>
             </div>
@@ -1486,10 +1766,14 @@
           <div class="result-title" id="resultTitle">🎉 处理完成！</div>
           <div class="result-stats" id="resultDesc"></div>
         </div>
-        <button type="button" class="btn btn-success" id="btnDownload">
-          📥 下载处理后的 PPTX
-        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn-chip" id="btnClearResults" style="display:none;">清空对比列表</button>
+          <button type="button" class="btn btn-success" id="btnDownload">
+            📥 下载处理后的 PPTX
+          </button>
+        </div>
       </div>
+      <div class="results-list" id="resultsList"></div>
     </section>
   </main>
 
@@ -1505,6 +1789,10 @@
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <label for="compareImgSelect" style="font-weight:650;">抽检图片：</label>
         <select id="compareImgSelect" class="form-select" style="width:auto; padding:6px 10px; font-size:0.82rem;"></select>
+        <label class="inline-chk" id="compareRoiToggleWrap" style="display:none; font-size:0.8rem;">
+          <input type="checkbox" id="compareShowRoiBoxes" checked>
+          <span>标出补丁框（青=PNG-16，橙=MozJPEG）</span>
+        </label>
         <button type="button" class="btn-chip" id="btnToggleZoom">缩放：适配窗口（点击切 1:1 / 200%）</button>
       </div>
       <div style="display:flex; align-items:center; gap:10px; min-width:220px;">
@@ -1537,9 +1825,13 @@
       'use strict';
 
       // =====================================================
-      // Constants & Presets
+      // Constants, Scheme Metadata & Presets
       // =====================================================
       const EMU_PER_CM = 360000;
+      const P_NS = 'http://schemas.openxmlformats.org/presentationml/2006/main';
+      const A_NS = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+      const R_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+
       const SLIDE_PRESETS = {
         '16:9':  { cx: 12192000, cy: 6858000 },
         '4:3':   { cx: 9144000,  cy: 6858000 },
@@ -1548,31 +1840,146 @@
         'A4_V':  { cx: 7560000,  cy: 10692000 },
       };
 
-      const COMPRESS_PRESETS = {
-        sharp: { quality: 80, maxDim: 0,    moz444: true },
-        '2k':  { quality: 82, maxDim: 2560, moz444: true },
-        hd:    { quality: 85, maxDim: 1920, moz444: true },
+      const SCHEME_META = {
+        A: { label: '方案 A · 全通用', short: 'JPEG+6K补丁', pill: 'p-A', tag: '全通用A_JPEG+超清补丁' },
+        B: { label: '方案 B · 均衡推荐', short: 'WebP 分级', pill: 'p-B', tag: '均衡推荐B_全页WebP' },
+        C: { label: '方案 C · 画质天花板', short: 'AVIF 4:4:4', pill: 'p-C', tag: '终极画质C_全页AVIF444' },
+        classic: { label: '常规 · 单层', short: 'MozJPEG 4:4:4', pill: '', tag: '常规_MozJPEG444' },
       };
 
-      const MEDIA_EXT_RE = /\.(png|jpe?g|webp|bmp|gif|mp4|m4v|mov|wmv|avi|mp3|wav|m4a|ogg|flac|wdp|tiff?)$/i;
-      const STATIC_IMG_RE = /^ppt\/media\/.*\.(png|jpe?g|webp|bmp)$/i;
+      const COMPRESS_PRESETS = {
+        classic: {
+          sharp: { quality: 80, maxDim: 0 },
+          '2k':  { quality: 82, maxDim: 2560 },
+          hd:    { quality: 85, maxDim: 1920 },
+        },
+        A: {
+          sharp: { qb: 4, qp: 0, baseNormal: 2240, baseSimple: 1440, quality: 72, maxDim: 0 },
+          '2k':  { qb: 0, qp: -2, baseNormal: 2048, baseSimple: 1440, quality: 68, maxDim: 2560 },
+          hd:    { qb: -6, qp: -6, baseNormal: 1920, baseSimple: 1280, quality: 62, maxDim: 1920 },
+        },
+        B: {
+          sharp: { t1w: 4480, t1q: 60, t2w: 3840, t2q: 52, t3w: 2560, t3q: 60, quality: 58, maxDim: 4480 },
+          '2k':  { t1w: 3840, t1q: 54, t2w: 2880, t2q: 48, t3w: 2048, t3q: 54, quality: 52, maxDim: 2560 },
+          hd:    { t1w: 2560, t1q: 50, t2w: 1920, t2q: 46, t3w: 1600, t3q: 50, quality: 48, maxDim: 1920 },
+        },
+        C: {
+          sharp: { t1w: 5760, t1q: 50, t2w: 5760, t2q: 44, t3w: 3840, t3q: 54, quality: 46, maxDim: 5760 },
+          '2k':  { t1w: 3840, t1q: 50, t2w: 3840, t2q: 44, t3w: 2560, t3q: 48, quality: 46, maxDim: 3840 },
+          hd:    { t1w: 2560, t1q: 46, t2w: 2560, t2q: 40, t3w: 1920, t3q: 44, quality: 42, maxDim: 2560 },
+        },
+      };
+
+      const MOZJPEG_DEFAULTS = {
+        quality: 75, baseline: false, arithmetic: false, progressive: true,
+        optimize_coding: true, smoothing: 0, color_space: 3, quant_table: 3,
+        trellis_multipass: false, trellis_opt_zero: false, trellis_opt_table: false,
+        trellis_loops: 1, auto_subsample: true, chroma_subsample: 2,
+        separate_chroma_quality: false, chroma_quality: 75,
+      };
+      const WEBP_DEFAULTS = {
+        quality: 75, target_size: 0, target_PSNR: 0, method: 6, sns_strength: 50,
+        filter_strength: 60, filter_sharpness: 0, filter_type: 1, partitions: 0,
+        segments: 4, pass: 1, show_compressed: 0, preprocessing: 0, autofilter: 0,
+        partition_limit: 0, alpha_compression: 1, alpha_filtering: 1, alpha_quality: 100,
+        lossless: 0, exact: 0, image_hint: 0, emulate_jpeg_size: 0, thread_level: 0,
+        low_memory: 0, near_lossless: 100, use_delta_palette: 0, use_sharp_yuv: 1,
+      };
+      const AVIF_DEFAULTS = {
+        quality: 50, qualityAlpha: -1, denoiseLevel: 0, tileColsLog2: 1, tileRowsLog2: 0,
+        speed: 8, subsample: 3, chromaDeltaQ: false, sharpness: 0, tune: 0,
+        enableSharpYUV: false, bitDepth: 8, lossless: false,
+      };
+
+      const MEDIA_EXT_RE = /\.(png|jpe?g|webp|avif|bmp|gif|mp4|m4v|mov|wmv|avi|mp3|wav|m4a|ogg|flac|wdp|tiff?)$/i;
+      const STATIC_IMG_RE = /^ppt\/media\/.*\.(png|jpe?g|webp|avif|bmp)$/i;
       const GIF_RE = /^ppt\/media\/.*\.gif$/i;
       const AV_RE = /^ppt\/media\/.*\.(mp4|m4v|mov|wmv|avi|mp3|wav|m4a|ogg|flac)$/i;
       const FONT_RE = /^ppt\/fonts\//i;
+
+      const MIME_BY_EXT = {
+        png: 'image/png',
+        jpg: 'image/jpeg',
+        jpeg: 'image/jpeg',
+        webp: 'image/webp',
+        avif: 'image/avif',
+        bmp: 'image/bmp',
+        gif: 'image/gif',
+      };
+
+      const hasWasmSimd = (() => {
+        try {
+          return WebAssembly.validate(new Uint8Array([
+            0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11
+          ]));
+        } catch { return false; }
+      })();
+
+      const CODEC_SOURCES = {
+        mozjpeg: {
+          label: 'MozJPEG WASM',
+          js: [
+            'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.js/+esm',
+            'https://esm.sh/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.js',
+          ],
+          wasm: [
+            'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.wasm',
+            'https://unpkg.com/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.wasm',
+          ],
+        },
+        webp: {
+          label: hasWasmSimd ? 'libwebp SIMD WASM' : 'libwebp WASM',
+          js: hasWasmSimd
+            ? [
+                'https://cdn.jsdelivr.net/npm/@jsquash/webp@1.5.0/codec/enc/webp_enc_simd.js/+esm',
+                'https://esm.sh/@jsquash/webp@1.5.0/codec/enc/webp_enc_simd.js',
+              ]
+            : [
+                'https://cdn.jsdelivr.net/npm/@jsquash/webp@1.5.0/codec/enc/webp_enc.js/+esm',
+                'https://esm.sh/@jsquash/webp@1.5.0/codec/enc/webp_enc.js',
+              ],
+          wasm: hasWasmSimd
+            ? [
+                'https://cdn.jsdelivr.net/npm/@jsquash/webp@1.5.0/codec/enc/webp_enc_simd.wasm',
+                'https://unpkg.com/@jsquash/webp@1.5.0/codec/enc/webp_enc_simd.wasm',
+              ]
+            : [
+                'https://cdn.jsdelivr.net/npm/@jsquash/webp@1.5.0/codec/enc/webp_enc.wasm',
+                'https://unpkg.com/@jsquash/webp@1.5.0/codec/enc/webp_enc.wasm',
+              ],
+        },
+        avif: {
+          label: 'libaom AVIF WASM',
+          js: [
+            'https://cdn.jsdelivr.net/npm/@jsquash/avif@2.1.1/codec/enc/avif_enc.js/+esm',
+            'https://esm.sh/@jsquash/avif@2.1.1/codec/enc/avif_enc.js',
+          ],
+          wasm: [
+            'https://cdn.jsdelivr.net/npm/@jsquash/avif@2.1.1/codec/enc/avif_enc.wasm',
+            'https://unpkg.com/@jsquash/avif@2.1.1/codec/enc/avif_enc.wasm',
+          ],
+        },
+      };
 
       // =====================================================
       // State
       // =====================================================
       let currentFile = null;
       let isBusy = false;
-      let currentCompressMode = 'preset'; // 'preset' | 'target'
+      let currentScheme = 'B';            // 'A' | 'B' | 'C' | 'classic'
+      let currentCompressMode = 'target'; // 'target' | 'preset'
+      let currentPresetKey = 'sharp';     // 'sharp' | '2k' | 'hd' | 'custom'
       let processedBlob = null;
       let processedBlobUrl = null;
       let processedFileName = '';
       let compareUrls = [];
+      let resultsHistory = new Map();     // schemeKey -> { scheme, title, fileName, blob, url, size, origSize, spec, warning }
 
-      let mozJpegPromise = null;
-      let mozJpegState = 'idle'; // 'idle' | 'ready' | 'failed'
+      const codecCache = {
+        mozjpeg: { promise: null, asset: null, failed: false },
+        webp:    { promise: null, asset: null, failed: false },
+        avif:    { promise: null, asset: null, failed: false },
+      };
 
       let deckInfo = {
         cx: 12192000,
@@ -1584,6 +1991,7 @@
         fontFiles: [],      // [{ path, size }]
         avFiles: [],        // [{ path, size }]
         otherBytes: 0,
+        otherZipBytes: 0,
         pngBytes: 0,
         jpgBytes: 0,
         gifBytes: 0,
@@ -1661,13 +2069,14 @@
 
       function setBusy(busy) {
         isBusy = busy;
-        const btns = ['btnStartCompress', 'btnPreviewCompare', 'btnStartExpand', 'btnStartResizeDimensions', 'btnChangeFile'];
+        const btns = ['btnStartCompress', 'btnBatchABC', 'btnPreviewCompare', 'btnStartExpand', 'btnStartResizeDimensions', 'btnChangeFile', 'btnClearResults'];
         for (const id of btns) {
           const el = $(id);
           if (el) el.disabled = busy;
         }
         if (!busy && deckInfo.staticImages.length === 0) {
           $('btnPreviewCompare').disabled = true;
+          $('btnBatchABC').disabled = true;
         }
       }
 
@@ -1742,82 +2151,332 @@
       });
 
       // =====================================================
-      // MozJPEG WASM Loader (encode.js entry + SOF 4:4:4 Self-Test)
+      // Unified WASM Codec Loader & Multi-Worker Pool
+      // (MozJPEG 4:4:4/Trellis, libwebp SIMD, libaom AVIF 4:4:4)
       // =====================================================
+      function formatDualMb(bytes) {
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MiB (${(bytes / 1e6).toFixed(2)} MB)`;
+      }
+
       function verifyJpeg444(arrayBuffer) {
         const u8 = new Uint8Array(arrayBuffer);
         if (u8.byteLength < 20 || u8[0] !== 0xFF || u8[1] !== 0xD8) return false;
         for (let i = 2; i < u8.length - 12; i++) {
           if (u8[i] === 0xFF && (u8[i + 1] === 0xC0 || u8[i + 1] === 0xC2)) {
-            const ySamp = u8[i + 11];
-            return ySamp === 0x11; // 1x1 luminance sampling = true 4:4:4
+            return u8[i + 11] === 0x11;
           }
         }
         return false;
       }
 
-      async function getMozJpegEncoder() {
-        if (mozJpegState === 'failed') return null;
-        if (!mozJpegPromise) {
-          mozJpegPromise = (async () => {
-            const cdns = [
-              {
-                // IMPORTANT: must import /encode.js (not root index.js) because only encode.js exports init()!
-                esm: 'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/encode.js/+esm',
-                wasm: 'https://cdn.jsdelivr.net/npm/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.wasm',
-              },
-              {
-                esm: 'https://esm.sh/@jsquash/jpeg@1.6.0/encode',
-                wasm: 'https://unpkg.com/@jsquash/jpeg@1.6.0/codec/enc/mozjpeg_enc.wasm',
-              },
-            ];
-            for (const cdn of cdns) {
+      function verifyWebpHeader(arrayBuffer) {
+        const u8 = new Uint8Array(arrayBuffer);
+        if (u8.byteLength < 12) return false;
+        return u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 &&
+               u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50;
+      }
+
+      function verifyAvifHeader(arrayBuffer) {
+        const u8 = new Uint8Array(arrayBuffer);
+        if (u8.byteLength < 16) return false;
+        const ftyp = String.fromCharCode(u8[4], u8[5], u8[6], u8[7]);
+        if (ftyp !== 'ftyp') return false;
+        const brand = String.fromCharCode(u8[8], u8[9], u8[10], u8[11]);
+        return brand === 'avif' || brand === 'avis' || brand === 'mif1' || brand === 'miaf';
+      }
+
+      function updateEncoderBadge() {
+        const ready = [];
+        if (codecCache.mozjpeg.asset) ready.push('MozJPEG');
+        if (codecCache.webp.asset) ready.push(hasWasmSimd ? 'WebP-SIMD' : 'WebP');
+        if (codecCache.avif.asset) ready.push('AVIF-4:4:4');
+        $('encoderBadge').textContent = ready.length
+          ? `已就绪引擎：${ready.join(' · ')}`
+          : '编码引擎按需加载（100% 本地 WASM）';
+      }
+
+      async function loadCodecAsset(kind) {
+        const slot = codecCache[kind];
+        if (slot.asset) return slot.asset;
+        if (slot.failed) return null;
+        if (!slot.promise) {
+          slot.promise = (async () => {
+            const src = CODEC_SOURCES[kind];
+            for (const wasmUrl of src.wasm) {
+              let wasmModule = null;
               try {
-                const [mod, wasmResp] = await Promise.all([
-                  import(cdn.esm),
-                  fetch(cdn.wasm),
-                ]);
-                if (!wasmResp.ok) throw new Error('WASM HTTP ' + wasmResp.status);
-                const encodeFn = mod.default || mod.encode;
-                if (typeof mod.init !== 'function' || typeof encodeFn !== 'function') {
-                  throw new Error('encode.js missing init/default exports');
-                }
-                const wasmBuf = await wasmResp.arrayBuffer();
-                const wasmModule = await WebAssembly.compile(wasmBuf);
-                await mod.init(wasmModule);
-
-                // Mandatory self-test: encode 8x8 pixels and verify true 4:4:4 SOF header!
-                const testData = new Uint8ClampedArray(8 * 8 * 4).fill(200);
-                const probeBuf = await encodeFn({ data: testData, width: 8, height: 8 }, {
-                  quality: 80,
-                  auto_subsample: false,
-                  chroma_subsample: 1,
-                  optimize_coding: true,
-                  progressive: true,
-                  trellis_opt_zero: true,
-                });
-                if (!verifyJpeg444(probeBuf)) {
-                  throw new Error('Self-test failed: output is not valid 4:4:4 JPEG');
-                }
-
-                mozJpegState = 'ready';
-                $('encoderBadge').textContent = '编码引擎：MozJPEG WASM 4:4:4 已实测就绪';
-                return encodeFn;
+                const resp = await fetch(wasmUrl);
+                if (!resp.ok) continue;
+                const buf = await resp.arrayBuffer();
+                wasmModule = await WebAssembly.compile(buf);
               } catch (err) {
-                console.warn('MozJPEG CDN fallback:', cdn.esm, err);
+                console.warn(`WASM fetch failed (${kind}):`, wasmUrl, err);
+                continue;
+              }
+              for (const jsUrl of src.js) {
+                try {
+                  const mod = await import(jsUrl);
+                  const factory = mod.default;
+                  if (typeof factory !== 'function') throw new Error('missing default factory export');
+                  const inst = await factory({
+                    noInitialRun: true,
+                    instantiateWasm(imports, cb) {
+                      WebAssembly.instantiate(wasmModule, imports).then((r) => cb(r));
+                      return {};
+                    },
+                  });
+                  // Self-test tiny 16x16 RGBA encode to verify valid output & zero option mismatch
+                  const testRgba = new Uint8ClampedArray(16 * 16 * 4).fill(180);
+                  let testBuf;
+                  if (kind === 'mozjpeg') {
+                    const out = inst.encode(testRgba, 16, 16, { ...MOZJPEG_DEFAULTS, quality: 80, auto_subsample: false, chroma_subsample: 1 });
+                    testBuf = out.slice().buffer;
+                    if (!verifyJpeg444(testBuf)) throw new Error('MozJPEG 4:4:4 self-test failed');
+                  } else if (kind === 'webp') {
+                    const out = inst.encode(testRgba, 16, 16, { ...WEBP_DEFAULTS, quality: 60, method: 4 });
+                    testBuf = out.slice().buffer;
+                    if (!verifyWebpHeader(testBuf)) throw new Error('WebP header self-test failed');
+                  } else {
+                    const out = inst.encode(new Uint8Array(testRgba.buffer), 16, 16, { ...AVIF_DEFAULTS, quality: 45, speed: 8, subsample: 3, tileColsLog2: 0 });
+                    testBuf = out.slice().buffer;
+                    if (!verifyAvifHeader(testBuf)) throw new Error('AVIF 4:4:4 header self-test failed');
+                  }
+                  slot.asset = { kind, jsUrl, wasmModule, mainInst: inst };
+                  updateEncoderBadge();
+                  return slot.asset;
+                } catch (err) {
+                  console.warn(`JS factory failed (${kind}):`, jsUrl, err);
+                }
               }
             }
-            mozJpegState = 'failed';
-            $('encoderBadge').textContent = '编码引擎：原生 Canvas 4:2:0（离线降级）';
+            slot.failed = true;
             return null;
           })();
         }
-        return mozJpegPromise;
+        return slot.promise;
+      }
+
+      const WORKER_SCRIPT = `
+        let mod = null;
+        let kind = '';
+        self.onmessage = async (e) => {
+          const msg = e.data;
+          if (msg.type === 'init') {
+            try {
+              kind = msg.kind;
+              const imported = await import(msg.jsUrl);
+              const factory = imported.default;
+              mod = await factory({
+                noInitialRun: true,
+                instantiateWasm(imports, cb) {
+                  WebAssembly.instantiate(msg.wasmModule, imports).then((r) => cb(r));
+                  return {};
+                },
+              });
+              self.postMessage({ type: 'ready' });
+            } catch (err) {
+              self.postMessage({ type: 'init_error', error: String(err && err.message || err) });
+            }
+            return;
+          }
+          if (msg.type === 'encode') {
+            try {
+              const input = kind === 'avif'
+                ? new Uint8Array(msg.rgbaBuf)
+                : new Uint8ClampedArray(msg.rgbaBuf);
+              const out = mod.encode(input, msg.width, msg.height, msg.options);
+              if (!out || !out.byteLength) throw new Error('empty encode output');
+              const copy = out.slice();
+              self.postMessage({ type: 'done', id: msg.id, buf: copy.buffer }, [copy.buffer]);
+            } catch (err) {
+              self.postMessage({ type: 'error', id: msg.id, error: String(err && err.message || err) });
+            }
+          }
+        };
+      `;
+
+      async function createEncoderPool(kind, desiredWorkers) {
+        const asset = await loadCodecAsset(kind);
+        if (!asset) return null;
+
+        const maxWorkers = desiredWorkers || Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
+        const workers = [];
+        const idle = [];
+        const waiters = [];
+        const pending = new Map();
+        let nextId = 1;
+        let blobUrl = null;
+        let workerReady = false;
+
+        if (typeof Worker === 'function' && maxWorkers >= 2) {
+          try {
+            blobUrl = URL.createObjectURL(new Blob([WORKER_SCRIPT], { type: 'text/javascript' }));
+            const initPromises = [];
+            for (let i = 0; i < maxWorkers; i++) {
+              const w = new Worker(blobUrl, { type: 'module' });
+              const p = new Promise((resolve, reject) => {
+                const timer = setTimeout(() => reject(new Error('worker init timeout')), 12000);
+                w.onmessage = (e) => {
+                  const m = e.data;
+                  if (m.type === 'ready') {
+                    clearTimeout(timer);
+                    w.onmessage = handleWorkerMsg;
+                    w.onerror = handleWorkerErr;
+                    resolve(w);
+                  } else if (m.type === 'init_error') {
+                    clearTimeout(timer);
+                    reject(new Error(m.error));
+                  }
+                };
+                w.onerror = (err) => { clearTimeout(timer); reject(err); };
+              });
+              const handleWorkerMsg = (e) => {
+                const m = e.data;
+                const slot = pending.get(m.id);
+                if (slot) {
+                  pending.delete(m.id);
+                  if (m.type === 'done') slot.resolve(m.buf);
+                  else slot.reject(new Error(m.error || 'worker encode failed'));
+                }
+                const nextWaiter = waiters.shift();
+                if (nextWaiter) nextWaiter(w);
+                else idle.push(w);
+              };
+              const handleWorkerErr = (err) => {
+                for (const [id, slot] of pending.entries()) {
+                  if (slot.worker === w) {
+                    pending.delete(id);
+                    slot.reject(new Error(err.message || 'worker crashed'));
+                  }
+                }
+              };
+              w.postMessage({ type: 'init', kind, jsUrl: asset.jsUrl, wasmModule: asset.wasmModule });
+              workers.push(w);
+              initPromises.push(p);
+            }
+            const readyWorkers = await Promise.all(initPromises);
+            idle.push(...readyWorkers);
+            workerReady = true;
+          } catch (err) {
+            console.warn(`Worker pool fallback to main thread (${kind}):`, err);
+            workers.forEach((w) => { try { w.terminate(); } catch {} });
+            workers.length = 0;
+            if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+          }
+        }
+
+        const acquireWorker = () => new Promise((resolve) => {
+          if (idle.length > 0) resolve(idle.pop());
+          else waiters.push(resolve);
+        });
+
+        return {
+          kind,
+          workerCount: workerReady ? workers.length : 1,
+          async encode(rgbaData, width, height, options, transferOwned = false) {
+            const defaults = kind === 'mozjpeg' ? MOZJPEG_DEFAULTS : (kind === 'webp' ? WEBP_DEFAULTS : AVIF_DEFAULTS);
+            const fullOpts = { ...defaults, ...options };
+            if (workerReady) {
+              const w = await acquireWorker();
+              const id = nextId++;
+              const sendBuf = transferOwned && rgbaData.byteOffset === 0 && rgbaData.byteLength === rgbaData.buffer.byteLength
+                ? rgbaData.buffer
+                : rgbaData.slice().buffer;
+              return new Promise((resolve, reject) => {
+                pending.set(id, { resolve, reject, worker: w });
+                w.postMessage({ type: 'encode', id, rgbaBuf: sendBuf, width, height, options: fullOpts }, [sendBuf]);
+              });
+            }
+            const input = kind === 'avif'
+              ? new Uint8Array(rgbaData.buffer, rgbaData.byteOffset, rgbaData.byteLength)
+              : rgbaData;
+            const out = asset.mainInst.encode(input, width, height, fullOpts);
+            if (!out || !out.byteLength) throw new Error(`${kind} encode returned empty buffer`);
+            return out.slice().buffer;
+          },
+          terminate() {
+            workers.forEach((w) => { try { w.terminate(); } catch {} });
+            workers.length = 0;
+            idle.length = 0;
+            if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+          },
+        };
       }
 
       // =====================================================
-      // UI Bindings
+      // UI Bindings (Schemes A/B/C/Classic, Modes, Presets)
       // =====================================================
+      function updateSchemeUI() {
+        document.querySelectorAll('#schemeCards .scheme-card').forEach((c) => {
+          c.setAttribute('aria-pressed', String(c.dataset.scheme === currentScheme));
+        });
+        $('extraOptA').style.display = currentScheme === 'A' ? 'flex' : 'none';
+        $('extraOptB').style.display = currentScheme === 'B' ? 'flex' : 'none';
+        $('extraOptC').style.display = currentScheme === 'C' ? 'flex' : 'none';
+        $('extraOptClassic').style.display = currentScheme === 'classic' ? 'flex' : 'none';
+
+        const meta = SCHEME_META[currentScheme];
+        $('btnStartCompress').textContent = `⚡ 生成${meta.short}`;
+
+        const pDesc = {
+          A: [
+            '2240px 底图 + 6K 文档/奖牌补丁，白底文档优先 PNG-16 零振铃。',
+            '2048px 底图 + 5K 局部补丁，体积与锐度平衡。',
+            '1920px 底图 + 便携补丁，极限缩小体积。',
+          ],
+          B: [
+            'T1 文档 4.5K (q60) / T2 图文 4K (q52) / T3 封面 2.5K (q60)。',
+            'T1 4K (q54) / T2 2.9K (q48) / T3 2K (q54)，体积更轻。',
+            'T1 2.5K (q50) / T2 1080p (q46) / T3 1600px (q50)，便携极小。',
+          ],
+          C: [
+            'T1 文档 6K 4:4:4 (q50) / T2 6K (q44) / T3 4K (q54)，画质天花板。',
+            'T1 4K 4:4:4 (q50) / T2 4K (q44) / T3 2.5K (q48)，均衡高效。',
+            'T1 2.5K (q46) / T2 2.5K (q40) / T3 1080p (q44)，极限体积。',
+          ],
+          classic: [
+            '不缩放任何像素，开启真 MozJPEG 4:4:4 编码，放大看小字锐利。',
+            '保留 2K 分辨率 + 4:4:4 锐利编码，适合超长 PPT。',
+            '适合 1080p 投影全屏播放及快速发送。',
+          ],
+        }[currentScheme];
+        $('presetDescSharp').textContent = pDesc[0];
+        $('presetDesc2k').textContent = pDesc[1];
+        $('presetDescHd').textContent = pDesc[2];
+
+        const qTitle = currentScheme === 'C' ? 'AVIF 画质 (建议 34~56)'
+          : (currentScheme === 'B' ? 'WebP 画质 (建议 42~68)' : 'JPEG 压缩画质');
+        $('qualityRangeTitle').textContent = qTitle;
+
+        const cfg = COMPRESS_PRESETS[currentScheme][currentPresetKey];
+        if (cfg) {
+          const qRange = $('qualityRange');
+          qRange.value = String(cfg.quality);
+          syncSlider(qRange);
+          $('qualityVal').textContent = cfg.quality + '%';
+          qRange.setAttribute('aria-valuetext', cfg.quality + '%');
+          $('maxDimSelect').value = String(cfg.maxDim);
+          $('maxDimLabel').textContent = $('maxDimSelect').selectedOptions[0].textContent;
+        }
+        updateTargetBudgetHint();
+      }
+
+      document.querySelectorAll('#schemeCards .scheme-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const next = card.dataset.scheme;
+          currentScheme = next;
+          // Classic defaults naturally to preset mode (orig res 80%); A/B/C stay on target mode unless switched
+          if (next === 'classic' && currentCompressMode === 'target' && !currentFile) {
+            currentCompressMode = 'preset';
+            $('modeBtnPreset').setAttribute('aria-pressed', 'true');
+            $('modeBtnTarget').setAttribute('aria-pressed', 'false');
+            $('panelPresetCompress').style.display = 'block';
+            $('panelTargetCompress').style.display = 'none';
+          }
+          updateSchemeUI();
+        });
+      });
+
       dropzone.addEventListener('click', (e) => {
         if (!isBusy && e.target !== fileInput) fileInput.click();
       });
@@ -1843,7 +2502,7 @@
         fileInput.click();
       });
 
-      // Mode switch (Preset vs Target Cap)
+      // Mode switch (Target Cap vs Preset)
       $('modeBtnPreset').addEventListener('click', () => {
         currentCompressMode = 'preset';
         $('modeBtnPreset').setAttribute('aria-pressed', 'true');
@@ -1870,24 +2529,29 @@
       $('preserveGif').addEventListener('change', updateTargetBudgetHint);
       $('stripFonts').addEventListener('change', updateTargetBudgetHint);
 
+      function strictTargetBytes(targetMb) {
+        // Strict decimal MB buffer guarantees result is < targetMb under BOTH 1000-based MB & 1024-based MiB!
+        return Math.max(512 * 1024, Math.floor(targetMb * 1_000_000 * 0.985));
+      }
+
       function updateTargetBudgetHint() {
         const el = $('targetBudgetHint');
         if (!currentFile) { el.textContent = ''; return; }
         const targetMb = parseFloat($('compressTargetMbInput').value) || 0;
-        const targetBytes = targetMb * 1024 * 1024;
+        const targetBytes = strictTargetBytes(targetMb);
         const fixedBytes =
           ($('preserveGif').checked ? deckInfo.gifBytes : 0) +
           deckInfo.avBytes +
           ($('stripFonts').checked ? 0 : deckInfo.fontBytes) +
-          deckInfo.otherBytes;
-        if (targetBytes <= 0) {
+          (deckInfo.otherZipBytes || Math.round(deckInfo.otherBytes * 0.28));
+        if (targetMb <= 0) {
           el.textContent = '请输入大于 0 的目标 MB 数值。';
         } else if (fixedBytes >= targetBytes) {
           el.innerHTML = `<span style="color:var(--danger);font-weight:650;">⚠️ 提示：不可压缩部分（GIF 动图 ${formatBytes(deckInfo.gifBytes)} + 音视频/字体/结构）已占 ${formatBytes(fixedBytes)}，超过目标 ${targetMb} MB。请调高目标，或勾选移除嵌入字体。</span>`;
         } else {
           const imgBudget = targetBytes - fixedBytes;
           const perImg = deckInfo.staticImages.length > 0 ? imgBudget / deckInfo.staticImages.length : 0;
-          el.textContent = `不可压缩固定项约 ${formatBytes(fixedBytes)}，静态图片可用预算约 ${formatBytes(imgBudget)}（${deckInfo.staticImages.length} 张图，平均约 ${formatBytes(perImg)}/张）。`;
+          el.textContent = `双口径安全上限 ≈ ${formatDualMb(targetBytes)} · 固定项 ${formatBytes(fixedBytes)} · 静态图可用预算 ≈ ${formatBytes(imgBudget)}（${deckInfo.staticImages.length} 张，平均约 ${formatBytes(perImg)}/张）。`;
         }
       }
 
@@ -1897,12 +2561,13 @@
         card.addEventListener('click', () => {
           presetCards.forEach((c) => c.setAttribute('aria-pressed', String(c === card)));
           const key = card.dataset.preset;
+          currentPresetKey = key;
           const customBox = $('customCompressConfig');
           if (key === 'custom') {
             customBox.style.display = 'block';
           } else {
             customBox.style.display = 'none';
-            const cfg = COMPRESS_PRESETS[key];
+            const cfg = COMPRESS_PRESETS[currentScheme][key];
             if (cfg) {
               const qRange = $('qualityRange');
               qRange.value = String(cfg.quality);
@@ -1912,7 +2577,6 @@
 
               $('maxDimSelect').value = String(cfg.maxDim);
               $('maxDimLabel').textContent = $('maxDimSelect').selectedOptions[0].textContent;
-              $('useMozJpeg444').checked = cfg.moz444;
             }
           }
         });
@@ -1952,6 +2616,13 @@
         e.target.setAttribute('aria-valuetext', e.target.value + '%');
       });
 
+      $('btnClearResults').addEventListener('click', () => {
+        clearResultsHistory();
+        resultBanner.style.display = 'none';
+      });
+
+      updateSchemeUI();
+
       // =====================================================
       // File Loading & Full Diagnostic Breakdown
       // =====================================================
@@ -1989,6 +2660,7 @@
 
         setBusy(true);
         currentFile = file;
+        clearResultsHistory();
         resultBanner.style.display = 'none';
         logTerminal.innerHTML = '';
         setProgress(15, '正在解析 PPTX 内部结构与体积构成...');
@@ -2005,7 +2677,7 @@
           const avFiles = [];
           const allSizedEntries = [];
 
-          let pngBytes = 0, jpgBytes = 0, gifBytes = 0, fontBytes = 0, avBytes = 0, otherBytes = 0;
+          let pngBytes = 0, jpgBytes = 0, gifBytes = 0, fontBytes = 0, avBytes = 0, otherBytes = 0, otherZipBytes = 0;
 
           for (const p of allPaths) {
             const entry = zip.files[p];
@@ -2014,6 +2686,9 @@
               const u8 = await entry.async('uint8array');
               sz = u8.byteLength;
             }
+            const compSz = (entry && entry._data && typeof entry._data.compressedSize === 'number' && entry._data.compressedSize > 0)
+              ? entry._data.compressedSize
+              : Math.round(sz * 0.28);
             allSizedEntries.push({ path: p, size: sz });
 
             if (STATIC_IMG_RE.test(p)) {
@@ -2032,6 +2707,7 @@
               avBytes += sz;
             } else {
               otherBytes += sz;
+              otherZipBytes += compSz;
             }
           }
 
@@ -2077,6 +2753,7 @@
             fontBytes,
             avBytes,
             otherBytes,
+            otherZipBytes,
             maxWidth: maxW,
             maxHeight: maxH,
           };
@@ -2187,15 +2864,514 @@
           `<option value="${escapeHtml(img.path)}">${escapeHtml(img.path.replace('ppt/media/', ''))} (${formatBytes(img.size)})</option>`
         ).join('');
         $('btnPreviewCompare').disabled = deckInfo.staticImages.length === 0;
+        $('btnBatchABC').disabled = deckInfo.staticImages.length === 0;
 
         updateTargetBudgetHint();
       }
 
       // =====================================================
-      // Image Compression Engine (MozJPEG 4:4:4 + Alpha Scan)
+      // Image Helpers: Decode, Progressive Crop/Scale, Unsharp, Complexity, ROI, PNG-16
+      // =====================================================
+      async function decodeImageSource(buf, ext) {
+        const mime = MIME_BY_EXT[ext] || 'image/jpeg';
+        const blob = new Blob([buf], { type: mime });
+        if (typeof createImageBitmap === 'function') {
+          const bitmap = await createImageBitmap(blob);
+          return {
+            src: bitmap,
+            w: bitmap.width,
+            h: bitmap.height,
+            close() { try { bitmap.close(); } catch {} },
+          };
+        }
+        const url = URL.createObjectURL(blob);
+        const im = await new Promise((res, rej) => {
+          const el = new Image();
+          el.onload = () => res(el);
+          el.onerror = rej;
+          el.src = url;
+        });
+        return {
+          src: im,
+          w: im.naturalWidth,
+          h: im.naturalHeight,
+          close() { URL.revokeObjectURL(url); },
+        };
+      }
+
+      function drawScaledCanvas(src, targetW, targetH, sx = 0, sy = 0, sw = 0, sh = 0, fillWhite = false) {
+        const srcW = sw || src.width || src.naturalWidth;
+        const srcH = sh || src.height || src.naturalHeight;
+        let curSrc = src;
+        let csx = sx, csy = sy, cw = srcW, ch = srcH;
+        const temps = [];
+
+        while (cw > targetW * 2 && ch > targetH * 2) {
+          const stepW = Math.max(targetW, Math.round(cw / 2));
+          const stepH = Math.max(targetH, Math.round(ch / 2));
+          const tc = document.createElement('canvas');
+          tc.width = stepW;
+          tc.height = stepH;
+          const tctx = tc.getContext('2d');
+          tctx.imageSmoothingEnabled = true;
+          tctx.imageSmoothingQuality = 'high';
+          tctx.drawImage(curSrc, csx, csy, cw, ch, 0, 0, stepW, stepH);
+          temps.push(tc);
+          curSrc = tc;
+          csx = 0; csy = 0; cw = stepW; ch = stepH;
+        }
+
+        const out = document.createElement('canvas');
+        out.width = targetW;
+        out.height = targetH;
+        const ctx = out.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        if (fillWhite) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, targetW, targetH);
+        } else {
+          ctx.clearRect(0, 0, targetW, targetH);
+        }
+        ctx.drawImage(curSrc, csx, csy, cw, ch, 0, 0, targetW, targetH);
+        for (const tc of temps) { tc.width = 0; tc.height = 0; }
+        return out;
+      }
+
+      // Fast 1-pass 3x3 weighted unsharp mask for razor-sharp small Chinese text on JPEG base/patches
+      function applyUnsharpMask(imgData, amount = 0.35, threshold = 3) {
+        const { width: w, height: h, data } = imgData;
+        if (w < 4 || h < 4 || amount <= 0) return imgData;
+        const copy = new Uint8ClampedArray(data);
+        const w4 = w * 4;
+        for (let y = 1; y < h - 1; y++) {
+          let row = y * w4 + 4;
+          for (let x = 1; x < w - 1; x++, row += 4) {
+            for (let c = 0; c < 3; c++) {
+              const i = row + c;
+              const center = copy[i];
+              const blur = (copy[i - 4] + copy[i + 4] + copy[i - w4] + copy[i + w4] + center * 4) >> 3;
+              const diff = center - blur;
+              if (Math.abs(diff) >= threshold) {
+                const v = center + diff * amount;
+                data[i] = v < 0 ? 0 : (v > 255 ? 255 : v);
+              }
+            }
+          }
+        }
+        return imgData;
+      }
+
+      function computeComplexityInfo(decoded) {
+        const W = 320;
+        const H = Math.max(18, Math.round(W * decoded.h / Math.max(1, decoded.w)));
+        const c = drawScaledCanvas(decoded.src, W, H, 0, 0, decoded.w, decoded.h, true);
+        const data = c.getContext('2d').getImageData(0, 0, W, H).data;
+        c.width = 0; c.height = 0;
+
+        const lum = new Float32Array(W * H);
+        const isPaper = new Uint8Array(W * H);
+        const isGold = new Uint8Array(W * H);
+        let paperTotal = 0;
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          lum[p] = 0.299 * r + 0.587 * g + 0.114 * b;
+          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          if (r > 188 && g > 178 && b > 152 && (mx - mn) < 58) {
+            isPaper[p] = 1;
+            paperTotal++;
+          } else if (r > 170 && g > 125 && b < 130 && (r - b) > 75) {
+            isGold[p] = 1;
+          }
+        }
+
+        const isEdge = new Uint8Array(W * H);
+        let edgeTotal = 0;
+        for (let y = 1; y < H - 1; y++) {
+          for (let x = 1; x < W - 1; x++) {
+            const p = y * W + x;
+            const e = Math.abs(
+              8 * lum[p] - lum[p - 1] - lum[p + 1] - lum[p - W] - lum[p + W] -
+              lum[p - W - 1] - lum[p - W + 1] - lum[p + W - 1] - lum[p + W + 1]
+            );
+            if (e > 120) { isEdge[p] = 1; edgeTotal++; }
+          }
+        }
+
+        const GW = 16, GH = 9;
+        const cw = Math.max(1, Math.floor(W / GW));
+        const ch = Math.max(1, Math.floor(H / GH));
+        let docCells = 0;
+        for (let gy = 0; gy < GH; gy++) {
+          for (let gx = 0; gx < GW; gx++) {
+            let pc = 0, gc = 0, ec = 0, cnt = 0;
+            const yEnd = Math.min(H, (gy + 1) * ch);
+            const xEnd = Math.min(W, (gx + 1) * cw);
+            for (let y = gy * ch; y < yEnd; y++) {
+              for (let x = gx * cw; x < xEnd; x++) {
+                const p = y * W + x;
+                pc += isPaper[p];
+                gc += isGold[p];
+                ec += isEdge[p];
+                cnt++;
+              }
+            }
+            if (cnt > 0 && (pc / cnt >= 0.40 || gc / cnt >= 0.42) && ec / cnt >= 0.18) docCells++;
+          }
+        }
+
+        const edgeRatio = edgeTotal / Math.max(1, (W - 2) * (H - 2));
+        const paperRatio = paperTotal / (W * H);
+        // Calibrated on real 111.pptx slides:
+        // T1 docs/certs/plaques: docCells >= 30 (S04=35, S26=75, S46=31, S47=53)
+        // T3 simple/cover: low edge density (edgeRatio < 0.22) and few doc cells
+        let tier = 2; // technical/diagram
+        if (docCells >= 30 || (paperRatio >= 0.30 && edgeRatio >= 0.22)) {
+          tier = 1;
+        } else if (edgeRatio < 0.22 && docCells <= 22) {
+          tier = 3;
+        }
+        return { tier, edgeRatio, paperRatio, docCells };
+      }
+
+      // Port of build_champ_a.py detect_rois(): 40x22 grid white/cream paper docs + gold plaques
+      function detectRois(decoded) {
+        const GW = 40, GH = 22;
+        const SW = 960, SH = 528;
+        const cw = SW / GW, ch = SH / GH;
+        const c = drawScaledCanvas(decoded.src, SW, SH, 0, 0, decoded.w, decoded.h, true);
+        const data = c.getContext('2d').getImageData(0, 0, SW, SH).data;
+        c.width = 0; c.height = 0;
+
+        const lum = new Float32Array(SW * SH);
+        const paper = new Uint8Array(SW * SH);
+        const gold = new Uint8Array(SW * SH);
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          lum[p] = 0.299 * r + 0.587 * g + 0.114 * b;
+          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          if (r > 188 && g > 178 && b > 152 && (mx - mn) < 58) paper[p] = 1;
+          else if (r > 170 && g > 125 && b < 130 && (r - b) > 75) gold[p] = 1;
+        }
+
+        // Signed positive Laplacian matches PIL ImageFilter.FIND_EDGES (clipped uint8 [0..255]) exactly!
+        const isEdge = new Uint8Array(SW * SH);
+        for (let y = 1; y < SH - 1; y++) {
+          for (let x = 1; x < SW - 1; x++) {
+            const p = y * SW + x;
+            const e = 8 * lum[p] - lum[p - 1] - lum[p + 1] - lum[p - SW] - lum[p + SW] -
+              lum[p - SW - 1] - lum[p - SW + 1] - lum[p + SW - 1] - lum[p + SW + 1];
+            if (e > 32) isEdge[p] = 1;
+          }
+        }
+
+        const gridPaper = new Uint8Array(GW * GH);
+        const gridGold = new Uint8Array(GW * GH);
+        const cellArea = cw * ch;
+        for (let gy = 0; gy < GH; gy++) {
+          for (let gx = 0; gx < GW; gx++) {
+            let pr = 0, gr = 0, er = 0;
+            for (let y = gy * ch; y < (gy + 1) * ch; y++) {
+              const row = y * SW;
+              for (let x = gx * cw; x < (gx + 1) * cw; x++) {
+                const p = row + x;
+                pr += paper[p];
+                gr += gold[p];
+                er += isEdge[p];
+              }
+            }
+            if (pr / cellArea >= 0.34 && er / cellArea >= 0.14) gridPaper[gy * GW + gx] = 1;
+            else if (gr / cellArea >= 0.42 && er / cellArea >= 0.16) gridGold[gy * GW + gx] = 1;
+          }
+        }
+
+        function extractBoxes(gridMask, kind, maxMergeWaste) {
+          const visited = new Uint8Array(GW * GH);
+          let boxes = [];
+          for (let gy = 0; gy < GH; gy++) {
+            for (let gx = 0; gx < GW; gx++) {
+              const idx = gy * GW + gx;
+              if (!gridMask[idx] || visited[idx]) continue;
+              const stack = [[gx, gy]];
+              visited[idx] = 1;
+              let x0 = gx, x1 = gx, y0 = gy, y1 = gy, cnt = 0;
+              while (stack.length > 0) {
+                const [cx, cy] = stack.pop();
+                cnt++;
+                if (cx < x0) x0 = cx; if (cx > x1) x1 = cx;
+                if (cy < y0) y0 = cy; if (cy > y1) y1 = cy;
+                const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+                for (const [dx, dy] of dirs) {
+                  const nx = cx + dx, ny = cy + dy;
+                  if (nx >= 0 && nx < GW && ny >= 0 && ny < GH) {
+                    const ni = ny * GW + nx;
+                    if (gridMask[ni] && !visited[ni]) { visited[ni] = 1; stack.push([nx, ny]); }
+                  }
+                }
+              }
+              if (cnt >= 2) boxes.push([x0, y0, x1 + 1, y1 + 1]);
+            }
+          }
+
+          let merged = true;
+          while (merged) {
+            merged = false;
+            const nextBoxes = [];
+            const used = new Uint8Array(boxes.length);
+            for (let i = 0; i < boxes.length; i++) {
+              if (used[i]) continue;
+              let [ax0, ay0, ax1, ay1] = boxes[i];
+              for (let j = i + 1; j < boxes.length; j++) {
+                if (used[j]) continue;
+                const [bx0, by0, bx1, by1] = boxes[j];
+                if (ax0 <= bx1 && bx0 <= ax1 && ay0 <= by1 && by0 <= ay1) {
+                  const nx0 = Math.min(ax0, bx0), ny0 = Math.min(ay0, by0);
+                  const nx1 = Math.max(ax1, bx1), ny1 = Math.max(ay1, by1);
+                  const aa = (ax1 - ax0) * (ay1 - ay0);
+                  const ba = (bx1 - bx0) * (by1 - by0);
+                  const ma = (nx1 - nx0) * (ny1 - ny0);
+                  if (ma <= (aa + ba) * maxMergeWaste) {
+                    ax0 = nx0; ay0 = ny0; ax1 = nx1; ay1 = ny1;
+                    used[j] = 1;
+                    merged = true;
+                  }
+                }
+              }
+              nextBoxes.push([ax0, ay0, ax1, ay1]);
+            }
+            boxes = nextBoxes;
+          }
+
+          const out = [];
+          const pad = Math.max(2, Math.round(decoded.w * 6 / 5760));
+          for (const [gx0, gy0, gx1, gy1] of boxes) {
+            const x0Frac = Math.max(0, (gx0 / GW) - pad / decoded.w);
+            const y0Frac = Math.max(0, (gy0 / GH) - pad / decoded.h);
+            const x1Frac = Math.min(1, (gx1 / GW) + pad / decoded.w);
+            const y1Frac = Math.min(1, (gy1 / GH) + pad / decoded.h);
+            const wFrac = x1Frac - x0Frac;
+            const hFrac = y1Frac - y0Frac;
+            const frac = wFrac * hFrac;
+            if (frac >= 0.012) {
+              out.push({ x0Frac, y0Frac, wFrac, hFrac, frac, kind });
+            }
+          }
+          return out;
+        }
+
+        const rois = extractBoxes(gridPaper, 'paper', 1.16);
+        const goldRois = extractBoxes(gridGold, 'gold', 1.12);
+        for (const g of goldRois) {
+          let overlap = 0;
+          for (const p of rois) {
+            const ix0 = Math.max(g.x0Frac, p.x0Frac), iy0 = Math.max(g.y0Frac, p.y0Frac);
+            const ix1 = Math.min(g.x0Frac + g.wFrac, p.x0Frac + p.wFrac);
+            const iy1 = Math.min(g.y0Frac + g.hFrac, p.y0Frac + p.hFrac);
+            if (ix1 > ix0 && iy1 > iy0) overlap += (ix1 - ix0) * (iy1 - iy0);
+          }
+          if (overlap / Math.max(1e-6, g.frac) < 0.35) rois.push(g);
+        }
+        return rois;
+      }
+
+      function makePngChunk(typeStr, payloadU8) {
+        const chunk = new Uint8Array(12 + payloadU8.byteLength);
+        const dv = new DataView(chunk.buffer);
+        dv.setUint32(0, payloadU8.byteLength, false);
+        for (let i = 0; i < 4; i++) chunk[4 + i] = typeStr.charCodeAt(i);
+        chunk.set(payloadU8, 8);
+        dv.setUint32(8 + payloadU8.byteLength, crc32(chunk, 4, 8 + payloadU8.byteLength), false);
+        return chunk;
+      }
+
+      async function zlibDeflate(rawU8) {
+        if (typeof CompressionStream !== 'function') return null;
+        const cs = new CompressionStream('deflate');
+        const writer = cs.writable.getWriter();
+        writer.write(rawU8);
+        writer.close();
+        const reader = cs.readable.getReader();
+        const parts = [];
+        let total = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          parts.push(value);
+          total += value.byteLength;
+        }
+        const out = new Uint8Array(total);
+        let off = 0;
+        for (const p of parts) { out.set(p, off); off += p.byteLength; }
+        return out;
+      }
+
+      // Gentle 8-level neutral gray + up to 8 chromatic colors MRC PNG-16 (4-bit indexed PNG!)
+      async function tryMrcPng16(imgData) {
+        if (typeof CompressionStream !== 'function') return null;
+        const { width: w, height: h, data } = imgData;
+        const total = w * h;
+        if (total < 16) return null;
+
+        let whiteCnt = 0, colorCnt = 0;
+        const binsR = new Float64Array(4096);
+        const binsG = new Float64Array(4096);
+        const binsB = new Float64Array(4096);
+        const binsN = new Uint32Array(4096);
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          const chroma = mx - mn;
+          if (chroma <= 26) {
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (lum > 224) whiteCnt++;
+          } else {
+            colorCnt++;
+            const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+            binsR[key] += r;
+            binsG[key] += g;
+            binsB[key] += b;
+            binsN[key]++;
+          }
+        }
+
+        if (whiteCnt / total < 0.45 || colorCnt / total > 0.14) return null;
+
+        // Palette indices 0..7: exact 8 neutral grays matching build_champ_a.py
+        const GRAYS = [0, 36, 72, 110, 148, 186, 220, 255];
+        const pal = GRAYS.map((v) => [v, v, v]);
+
+        // Select up to 8 distinct dominant chromatic colors
+        const activeBins = [];
+        for (let k = 0; k < 4096; k++) {
+          if (binsN[k] > 0) {
+            const n = binsN[k];
+            activeBins.push({ n, r: Math.round(binsR[k] / n), g: Math.round(binsG[k] / n), b: Math.round(binsB[k] / n) });
+          }
+        }
+        activeBins.sort((a, b) => b.n - a.n);
+
+        for (const minDistSq of [36 * 36, 18 * 18, 0]) {
+          for (const bin of activeBins) {
+            if (pal.length >= 16) break;
+            let tooClose = false;
+            for (let p = 8; p < pal.length; p++) {
+              const dr = bin.r - pal[p][0], dg = bin.g - pal[p][1], db = bin.b - pal[p][2];
+              if (dr * dr + dg * dg + db * db < minDistSq) { tooClose = true; break; }
+            }
+            if (!tooClose) pal.push([bin.r, bin.g, bin.b]);
+          }
+          if (pal.length >= 16) break;
+        }
+        while (pal.length < 16) pal.push([255, 255, 255]);
+
+        // Map pixels to 4-bit palette index & compute RMSE
+        const indices = new Uint8Array(total);
+        let errSum = 0;
+        const palLen = pal.length;
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          let bestIdx = 7;
+          if (mx - mn <= 26) {
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (lum > 224) bestIdx = 7;
+            else if (lum < 18) bestIdx = 0;
+            else if (lum < 54) bestIdx = 1;
+            else if (lum < 91) bestIdx = 2;
+            else if (lum < 129) bestIdx = 3;
+            else if (lum < 167) bestIdx = 4;
+            else if (lum < 203) bestIdx = 5;
+            else bestIdx = 6;
+          } else {
+            let bestD = 1e9;
+            for (let k = 0; k < palLen; k++) {
+              const dr = r - pal[k][0], dg = g - pal[k][1], db = b - pal[k][2];
+              const d = dr * dr + dg * dg + db * db;
+              if (d < bestD) { bestD = d; bestIdx = k; }
+            }
+          }
+          indices[p] = bestIdx;
+          const pr = pal[bestIdx][0], pg = pal[bestIdx][1], pb = pal[bestIdx][2];
+          const dr = r - pr, dg = g - pg, db = b - pb;
+          errSum += dr * dr + dg * dg + db * db;
+        }
+        const rmse = Math.sqrt(errSum / (total * 3));
+        if (rmse > 16.0) return null;
+
+        // Pack 4-bit scanlines with adaptive None (0) vs Up (2) row filter
+        const rowBytes = (w + 1) >> 1;
+        const stride = rowBytes + 1;
+        const rawScan = new Uint8Array(stride * h);
+        const prevRow = new Uint8Array(rowBytes);
+        const curRow = new Uint8Array(rowBytes);
+
+        for (let y = 0; y < h; y++) {
+          const rowOff = y * w;
+          for (let bx = 0; bx < rowBytes; bx++) {
+            const x0 = bx * 2;
+            const p0 = indices[rowOff + x0];
+            const p1 = (x0 + 1 < w) ? indices[rowOff + x0 + 1] : 0;
+            curRow[bx] = (p0 << 4) | p1;
+          }
+          const outOff = y * stride;
+          if (y === 0) {
+            rawScan[outOff] = 0;
+            rawScan.set(curRow, outOff + 1);
+          } else {
+            let zeroNone = 0, zeroUp = 0;
+            for (let bx = 0; bx < rowBytes; bx++) {
+              if (curRow[bx] === 0) zeroNone++;
+              if (((curRow[bx] - prevRow[bx]) & 0xff) === 0) zeroUp++;
+            }
+            if (zeroUp > zeroNone) {
+              rawScan[outOff] = 2;
+              for (let bx = 0; bx < rowBytes; bx++) rawScan[outOff + 1 + bx] = (curRow[bx] - prevRow[bx]) & 0xff;
+            } else {
+              rawScan[outOff] = 0;
+              rawScan.set(curRow, outOff + 1);
+            }
+          }
+          prevRow.set(curRow);
+        }
+
+        const deflated = await zlibDeflate(rawScan);
+        if (!deflated) return null;
+
+        const ihdr = new Uint8Array(13);
+        const idv = new DataView(ihdr.buffer);
+        idv.setUint32(0, w, false);
+        idv.setUint32(4, h, false);
+        ihdr[8] = 4; // 4-bit depth (16 colors)
+        ihdr[9] = 3; // indexed color (PLTE)
+        ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+
+        const plte = new Uint8Array(48);
+        for (let k = 0; k < 16; k++) {
+          plte[k * 3] = pal[k][0];
+          plte[k * 3 + 1] = pal[k][1];
+          plte[k * 3 + 2] = pal[k][2];
+        }
+
+        const sig = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+        const cIhdr = makePngChunk('IHDR', ihdr);
+        const cPlte = makePngChunk('PLTE', plte);
+        const cIdat = makePngChunk('IDAT', deflated);
+        const cIend = makePngChunk('IEND', new Uint8Array(0));
+        const png = new Uint8Array(sig.length + cIhdr.length + cPlte.length + cIdat.length + cIend.length);
+        let pos = 0;
+        for (const seg of [sig, cIhdr, cPlte, cIdat, cIend]) { png.set(seg, pos); pos += seg.length; }
+        return { buffer: png.buffer, rmse, palette: pal, indices };
+      }
+
+      // =====================================================
+      // Image Compression Engine (Single-Layer & Multi-Codec)
       // =====================================================
       function detectRealTransparency(imgData) {
-        // High-density scan (every 2 pixels = 8 bytes) — < 3ms for 1080p, never misses rounded corners
         const data = imgData.data;
         for (let i = 3; i < data.length; i += 8) {
           if (data[i] < 250) return true;
@@ -2204,84 +3380,29 @@
       }
 
       async function encodeOneImage(origArrayBuffer, ext, opts) {
-        const { maxDim, quality, preserveAlpha, useMoz444, mozEncode } = opts;
+        const { maxDim, quality, preserveAlpha, useMoz444, pool, targetExt = 'jpeg', avifSpeed = 8, webpMethod = 6 } = opts;
         const origSize = origArrayBuffer.byteLength;
-        const mime = ext === 'png' ? 'image/png' : (ext === 'webp' ? 'image/webp' : (ext === 'bmp' ? 'image/bmp' : (ext === 'gif' ? 'image/gif' : 'image/jpeg')));
-        const origBlob = new Blob([origArrayBuffer], { type: mime });
-
-        // Decode image
-        let bitmap = null;
-        let htmlImg = null;
-        let objUrl = null;
-        let srcW = 0, srcH = 0;
-
+        let decoded = null;
         try {
-          if (typeof createImageBitmap === 'function') {
-            bitmap = await createImageBitmap(origBlob);
-            srcW = bitmap.width;
-            srcH = bitmap.height;
-          } else {
-            objUrl = URL.createObjectURL(origBlob);
-            htmlImg = await new Promise((res, rej) => {
-              const im = new Image();
-              im.onload = () => res(im);
-              im.onerror = rej;
-              im.src = objUrl;
-            });
-            srcW = htmlImg.naturalWidth;
-            srcH = htmlImg.naturalHeight;
-          }
-        } catch (err) {
-          if (objUrl) URL.revokeObjectURL(objUrl);
-          return { buffer: origArrayBuffer, changed: false, newExt: ext, isRealAlpha: false, w: 0, h: 0, origW: 0, origH: 0 };
+          decoded = await decodeImageSource(origArrayBuffer, ext);
+        } catch {
+          return { buffer: origArrayBuffer, changed: false, newExt: ext, isRealAlpha: false, w: 0, h: 0, origW: 0, origH: 0, actualEncoder: 'orig' };
         }
 
-        let targetW = srcW;
-        let targetH = srcH;
+        const srcW = decoded.w, srcH = decoded.h;
+        let targetW = srcW, targetH = srcH;
         if (maxDim > 0 && (srcW > maxDim || srcH > maxDim)) {
           const scale = Math.min(maxDim / srcW, maxDim / srcH);
           targetW = Math.max(1, Math.round(srcW * scale));
           targetH = Math.max(1, Math.round(srcH * scale));
         }
 
-        // Progressive multi-step downscale when shrinking > 2x (e.g. 12K/4K -> 2K/1080p):
-        // Prevents Chrome single-pass drawImage softening & aliasing on tiny text!
-        let drawSource = bitmap || htmlImg;
-        let curW = srcW;
-        let curH = srcH;
-        const tempCanvases = [];
-        while (curW > targetW * 2 && curH > targetH * 2) {
-          const stepW = Math.max(targetW, Math.round(curW / 2));
-          const stepH = Math.max(targetH, Math.round(curH / 2));
-          const stepCanvas = document.createElement('canvas');
-          stepCanvas.width = stepW;
-          stepCanvas.height = stepH;
-          const sCtx = stepCanvas.getContext('2d');
-          sCtx.imageSmoothingEnabled = true;
-          sCtx.imageSmoothingQuality = 'high';
-          sCtx.drawImage(drawSource, 0, 0, stepW, stepH);
-          tempCanvases.push(stepCanvas);
-          drawSource = stepCanvas;
-          curW = stepW;
-          curH = stepH;
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = targetW;
-        canvas.height = targetH;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.clearRect(0, 0, targetW, targetH);
-        ctx.drawImage(drawSource, 0, 0, targetW, targetH);
-
-        for (const tc of tempCanvases) { tc.width = 0; tc.height = 0; }
-        if (bitmap) bitmap.close();
-        if (objUrl) URL.revokeObjectURL(objUrl);
+        const canvas = drawScaledCanvas(decoded.src, targetW, targetH, 0, 0, srcW, srcH, false);
+        decoded.close();
 
         let isRealAlpha = false;
-        if (preserveAlpha && (ext === 'png' || ext === 'webp')) {
-          const checkData = ctx.getImageData(0, 0, targetW, targetH);
+        if (preserveAlpha && (ext === 'png' || ext === 'webp' || ext === 'avif')) {
+          const checkData = canvas.getContext('2d').getImageData(0, 0, targetW, targetH);
           isRealAlpha = detectRealTransparency(checkData);
         }
 
@@ -2290,7 +3411,6 @@
         let actualEncoder = 'orig';
 
         if (isRealAlpha) {
-          // True transparency: keep PNG (only replace if actually smaller)
           const pngBlob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
           canvas.width = 0; canvas.height = 0;
           if (pngBlob && pngBlob.size < origSize) {
@@ -2299,7 +3419,6 @@
             actualEncoder = 'png';
           }
         } else {
-          // Composite over white to eliminate alpha=253/254 noise cleanly
           const bgCanvas = document.createElement('canvas');
           bgCanvas.width = targetW;
           bgCanvas.height = targetH;
@@ -2309,37 +3428,60 @@
           bgCtx.drawImage(canvas, 0, 0);
           canvas.width = 0; canvas.height = 0;
 
-          if (mozEncode) {
-            const imgData = bgCtx.getImageData(0, 0, targetW, targetH);
-            try {
-              const encoded = await mozEncode(imgData, {
-                quality: Math.round(quality * 100),
-                auto_subsample: false,
-                chroma_subsample: useMoz444 ? 1 : 2, // 1 = 4:4:4 sharp chroma, 2 = 4:2:0 (lets 2K fit tighter caps)
-                optimize_coding: true,
-                progressive: true,
-                trellis_opt_zero: true,
-              });
+          if (targetExt === 'webp') {
+            if (pool && pool.kind === 'webp') {
+              const imgData = bgCtx.getImageData(0, 0, targetW, targetH);
+              const enc = await pool.encode(imgData.data, targetW, targetH, { quality: Math.round(quality * 100), method: webpMethod, use_sharp_yuv: 1 }, true);
               bgCanvas.width = 0; bgCanvas.height = 0;
-              if (encoded && encoded.byteLength < origSize) {
-                outBuffer = encoded;
-                outExt = 'jpeg';
-                actualEncoder = useMoz444 ? 'mozjpeg-444' : 'mozjpeg-420';
+              if (enc && enc.byteLength < origSize) { outBuffer = enc; outExt = 'webp'; actualEncoder = 'webp-wasm'; }
+            } else {
+              const blob = await new Promise((res) => bgCanvas.toBlob(res, 'image/webp', quality));
+              bgCanvas.width = 0; bgCanvas.height = 0;
+              if (blob && blob.type === 'image/webp' && blob.size < origSize) {
+                outBuffer = await blob.arrayBuffer(); outExt = 'webp'; actualEncoder = 'webp-canvas';
               }
-            } catch (e) {
-              console.warn('MozJPEG encode failed for one image, falling back to Canvas:', e);
-              // Keep bgCanvas intact so native Canvas fallback below can run
             }
-          }
-
-          if (!outBuffer && bgCanvas.width > 0) {
-            // Native Canvas JPEG fallback (or user unchecked 4:4:4)
-            const jpgBlob = await new Promise((res) => bgCanvas.toBlob(res, 'image/jpeg', quality));
-            bgCanvas.width = 0; bgCanvas.height = 0;
-            if (jpgBlob && jpgBlob.size < origSize) {
-              outBuffer = await jpgBlob.arrayBuffer();
-              outExt = 'jpeg';
-              actualEncoder = 'canvas-420';
+          } else if (targetExt === 'avif') {
+            if (pool && pool.kind === 'avif') {
+              const imgData = bgCtx.getImageData(0, 0, targetW, targetH);
+              const enc = await pool.encode(imgData.data, targetW, targetH, {
+                quality: Math.round(quality * 100),
+                speed: avifSpeed,
+                subsample: 3, // YUV 4:4:4!
+                tileColsLog2: targetW >= 2560 ? 1 : 0,
+              }, true);
+              bgCanvas.width = 0; bgCanvas.height = 0;
+              if (enc && enc.byteLength < origSize) { outBuffer = enc; outExt = 'avif'; actualEncoder = 'avif-444'; }
+            }
+          } else {
+            if (pool && pool.kind === 'mozjpeg') {
+              const imgData = bgCtx.getImageData(0, 0, targetW, targetH);
+              try {
+                const encoded = await pool.encode(imgData.data, targetW, targetH, {
+                  quality: Math.round(quality * 100),
+                  auto_subsample: false,
+                  chroma_subsample: useMoz444 ? 1 : 2,
+                  optimize_coding: true,
+                  progressive: true,
+                  trellis_multipass: !useMoz444,
+                  trellis_opt_zero: true,
+                }, true);
+                bgCanvas.width = 0; bgCanvas.height = 0;
+                if (encoded && encoded.byteLength < origSize) {
+                  outBuffer = encoded; outExt = 'jpeg';
+                  actualEncoder = useMoz444 ? 'mozjpeg-444' : 'mozjpeg-420';
+                }
+              } catch (e) {
+                console.warn('MozJPEG encode failed for one image, falling back to Canvas:', e);
+              }
+            }
+            if (!outBuffer && bgCanvas.width > 0) {
+              const jpgBlob = await new Promise((res) => bgCanvas.toBlob(res, 'image/jpeg', quality));
+              bgCanvas.width = 0; bgCanvas.height = 0;
+              if (jpgBlob && jpgBlob.size < origSize) {
+                outBuffer = await jpgBlob.arrayBuffer(); outExt = 'jpeg';
+                actualEncoder = 'canvas-420';
+              }
             }
           }
         }
@@ -2348,6 +3490,170 @@
           return { buffer: outBuffer, changed: true, newExt: outExt, isRealAlpha, actualEncoder, w: targetW, h: targetH, origW: srcW, origH: srcH };
         }
         return { buffer: origArrayBuffer, changed: false, newExt: ext, isRealAlpha, actualEncoder: 'orig', w: srcW, h: srcH, origW: srcW, origH: srcH };
+      }
+
+      // =====================================================
+      // Safe OOXML Placement Analysis & Rewriting Helpers
+      // =====================================================
+      function directChildByLocal(parent, localName) {
+        if (!parent) return null;
+        for (let n = parent.firstElementChild; n; n = n.nextElementSibling) {
+          if (n.localName === localName) return n;
+        }
+        return null;
+      }
+
+      async function analyzeSlidePlacements(zip) {
+        const placementsByMedia = new Map();
+        const slidePaths = Object.keys(zip.files).filter((p) => !zip.files[p].dir && /^ppt\/slides\/slide\d+\.xml$/i.test(p));
+        const parser = new DOMParser();
+        const canvasArea = Math.max(1, deckInfo.cx * deckInfo.cy);
+
+        for (const sp of slidePaths) {
+          const base = sp.slice('ppt/slides/'.length);
+          const rp = `ppt/slides/_rels/${base}.rels`;
+          const relsEntry = zip.file(rp);
+          if (!relsEntry) continue;
+
+          const relsDoc = parser.parseFromString(await relsEntry.async('string'), 'application/xml');
+          if (relsDoc.querySelector('parsererror')) continue;
+          const ridToMedia = new Map();
+          for (const rel of relsDoc.getElementsByTagNameNS('*', 'Relationship')) {
+            if (rel.getAttribute('TargetMode') === 'External') continue;
+            const tgt = rel.getAttribute('Target') || '';
+            const m = tgt.match(/media\/([^/]+)$/i);
+            if (m) ridToMedia.set(rel.getAttribute('Id'), 'ppt/media/' + m[1]);
+          }
+
+          const sDoc = parser.parseFromString(await zip.file(sp).async('string'), 'application/xml');
+          if (sDoc.querySelector('parsererror')) continue;
+          const spTree = sDoc.getElementsByTagNameNS('*', 'spTree')[0];
+          if (!spTree) continue;
+
+          let picIdx = 0;
+          for (let node = spTree.firstElementChild; node; node = node.nextElementSibling) {
+            if (node.localName !== 'pic') continue;
+            const blipFill = directChildByLocal(node, 'blipFill');
+            const blip = blipFill ? directChildByLocal(blipFill, 'blip') : null;
+            const srcRect = blipFill ? directChildByLocal(blipFill, 'srcRect') : null;
+            const hasSrcRect = !!(srcRect && ['l','t','r','b'].some((k) => parseInt(srcRect.getAttribute(k) || '0', 10) !== 0));
+            const rid = blip ? (blip.getAttributeNS(R_NS, 'embed') || blip.getAttribute('r:embed') || blip.getAttribute('embed')) : null;
+            const mediaPath = rid ? ridToMedia.get(rid) : null;
+            if (mediaPath) {
+              const spPr = directChildByLocal(node, 'spPr');
+              const xfrm = spPr ? directChildByLocal(spPr, 'xfrm') : null;
+              const off = xfrm ? directChildByLocal(xfrm, 'off') : null;
+              const ext = xfrm ? directChildByLocal(xfrm, 'ext') : null;
+              const x = off ? parseInt(off.getAttribute('x') || '0', 10) : 0;
+              const y = off ? parseInt(off.getAttribute('y') || '0', 10) : 0;
+              const cx = ext ? parseInt(ext.getAttribute('cx') || '0', 10) : 0;
+              const cy = ext ? parseInt(ext.getAttribute('cy') || '0', 10) : 0;
+              const areaFrac = (cx * cy) / canvasArea;
+              if (!placementsByMedia.has(mediaPath)) placementsByMedia.set(mediaPath, []);
+              placementsByMedia.get(mediaPath).push({
+                slidePath: sp,
+                relsPath: rp,
+                rId: rid,
+                picIdx,
+                x, y, cx, cy,
+                areaFrac,
+                hasSrcRect,
+              });
+            }
+            picIdx++;
+          }
+        }
+        return placementsByMedia;
+      }
+
+      async function injectRoiPatchesIntoSlide(zip, slidePath, relsPath, sourceRid, patches) {
+        if (!patches || patches.length === 0) return;
+        const parser = new DOMParser();
+        const serializer = new XMLSerializer();
+
+        const relsDoc = parser.parseFromString(await zip.file(relsPath).async('string'), 'application/xml');
+        const usedRids = new Set();
+        for (const r of relsDoc.getElementsByTagNameNS('*', 'Relationship')) usedRids.add(r.getAttribute('Id'));
+
+        const sDoc = parser.parseFromString(await zip.file(slidePath).async('string'), 'application/xml');
+        let maxId = 9000;
+        for (const el of sDoc.getElementsByTagNameNS('*', 'cNvPr')) {
+          const n = parseInt(el.getAttribute('id') || '0', 10);
+          if (n > maxId) maxId = n;
+        }
+
+        // Locate exact source <p:pic> inside <p:spTree> so patches insert strictly right after it (below editable text!)
+        const spTree = sDoc.getElementsByTagNameNS('*', 'spTree')[0];
+        if (!spTree) return;
+        let refPic = null;
+        for (let node = spTree.firstElementChild; node; node = node.nextElementSibling) {
+          if (node.localName !== 'pic') continue;
+          const bf = directChildByLocal(node, 'blipFill');
+          const bl = bf ? directChildByLocal(bf, 'blip') : null;
+          const rid = bl ? (bl.getAttributeNS(R_NS, 'embed') || bl.getAttribute('r:embed') || bl.getAttribute('embed')) : null;
+          if (rid === sourceRid) { refPic = node; break; }
+        }
+        const insertBeforeNode = refPic ? refPic.nextSibling : null;
+
+        let ridCounter = 0;
+        const relNs = relsDoc.documentElement.namespaceURI;
+        for (const p of patches) {
+          let newRid = `rIdRoi${ridCounter++}`;
+          while (usedRids.has(newRid)) newRid = `rIdRoi${ridCounter++}`;
+          usedRids.add(newRid);
+
+          const relEl = relsDoc.createElementNS(relNs, 'Relationship');
+          relEl.setAttribute('Id', newRid);
+          relEl.setAttribute('Type', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image');
+          relEl.setAttribute('Target', `../media/${p.mediaName}`);
+          relsDoc.documentElement.appendChild(relEl);
+
+          const pic = sDoc.createElementNS(P_NS, 'p:pic');
+          const nvPicPr = sDoc.createElementNS(P_NS, 'p:nvPicPr');
+          const cNvPr = sDoc.createElementNS(P_NS, 'p:cNvPr');
+          cNvPr.setAttribute('id', String(++maxId));
+          cNvPr.setAttribute('name', `ROI_${p.kind}_${p.patchIdx}`);
+          const cNvPicPr = sDoc.createElementNS(P_NS, 'p:cNvPicPr');
+          const locks = sDoc.createElementNS(A_NS, 'a:picLocks');
+          locks.setAttribute('noChangeAspect', '1');
+          cNvPicPr.appendChild(locks);
+          nvPicPr.appendChild(cNvPr);
+          nvPicPr.appendChild(cNvPicPr);
+          nvPicPr.appendChild(sDoc.createElementNS(P_NS, 'p:nvPr'));
+          pic.appendChild(nvPicPr);
+
+          const blipFill = sDoc.createElementNS(P_NS, 'p:blipFill');
+          const blip = sDoc.createElementNS(A_NS, 'a:blip');
+          blip.setAttributeNS(R_NS, 'r:embed', newRid);
+          const stretch = sDoc.createElementNS(A_NS, 'a:stretch');
+          stretch.appendChild(sDoc.createElementNS(A_NS, 'a:fillRect'));
+          blipFill.appendChild(blip);
+          blipFill.appendChild(stretch);
+          pic.appendChild(blipFill);
+
+          const spPr = sDoc.createElementNS(P_NS, 'p:spPr');
+          const xfrm = sDoc.createElementNS(A_NS, 'a:xfrm');
+          const off = sDoc.createElementNS(A_NS, 'a:off');
+          off.setAttribute('x', String(p.emuX));
+          off.setAttribute('y', String(p.emuY));
+          const ext = sDoc.createElementNS(A_NS, 'a:ext');
+          ext.setAttribute('cx', String(Math.max(1, p.emuCx)));
+          ext.setAttribute('cy', String(Math.max(1, p.emuCy)));
+          xfrm.appendChild(off);
+          xfrm.appendChild(ext);
+          const geom = sDoc.createElementNS(A_NS, 'a:prstGeom');
+          geom.setAttribute('prst', 'rect');
+          geom.appendChild(sDoc.createElementNS(A_NS, 'a:avLst'));
+          spPr.appendChild(xfrm);
+          spPr.appendChild(geom);
+          pic.appendChild(spPr);
+
+          if (insertBeforeNode) spTree.insertBefore(pic, insertBeforeNode);
+          else spTree.appendChild(pic);
+        }
+
+        zip.file(relsPath, serializer.serializeToString(relsDoc), { compression: 'DEFLATE' });
+        zip.file(slidePath, serializer.serializeToString(sDoc), { compression: 'DEFLATE' });
       }
 
       // =====================================================
@@ -2369,60 +3675,72 @@
         return candidate;
       }
 
-      async function rewriteRelsAndContentTypes(zip, renameMap) {
-        if (renameMap.size === 0) return;
-
-        // 1. Update ALL .rels files in the entire package (slides, layouts, masters, notes, charts...)
-        const relsPaths = Object.keys(zip.files).filter((p) => !zip.files[p].dir && p.endsWith('.rels'));
+      async function rewriteRelsAndContentTypes(zip, renameMap, neededExts = new Set()) {
         const parser = new DOMParser();
         const serializer = new XMLSerializer();
 
-        for (const rp of relsPaths) {
-          const text = await zip.file(rp).async('string');
-          let modified = false;
-          const doc = parser.parseFromString(text, 'application/xml');
-          if (doc.querySelector('parsererror')) {
-            // Safe string fallback if XML parser complains
-            let updated = text;
-            for (const [oldBase, newBase] of renameMap.entries()) {
-              const escaped = oldBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-              const re = new RegExp(`(media/)${escaped}(?=["'])`, 'g');
-              const next = updated.replace(re, `$1${newBase}`);
-              if (next !== updated) { updated = next; modified = true; }
+        if (renameMap.size > 0) {
+          const relsPaths = Object.keys(zip.files).filter((p) => !zip.files[p].dir && p.endsWith('.rels'));
+          for (const rp of relsPaths) {
+            const text = await zip.file(rp).async('string');
+            let modified = false;
+            const doc = parser.parseFromString(text, 'application/xml');
+            if (doc.querySelector('parsererror')) {
+              let updated = text;
+              for (const [oldBase, newBase] of renameMap.entries()) {
+                const escaped = oldBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const re = new RegExp(`(media/)${escaped}(?=["'])`, 'g');
+                const next = updated.replace(re, `$1${newBase}`);
+                if (next !== updated) { updated = next; modified = true; }
+              }
+              if (modified) zip.file(rp, updated, { compression: 'DEFLATE' });
+              continue;
             }
-            if (modified) zip.file(rp, updated, { compression: 'DEFLATE' });
-            continue;
-          }
-
-          const rels = doc.getElementsByTagNameNS('*', 'Relationship');
-          for (const rel of rels) {
-            const target = rel.getAttribute('Target');
-            if (!target || rel.getAttribute('TargetMode') === 'External') continue;
-            const m = target.match(/^(.*media\/)([^/]+)$/);
-            if (m && renameMap.has(m[2])) {
-              rel.setAttribute('Target', m[1] + renameMap.get(m[2]));
-              modified = true;
+            const rels = doc.getElementsByTagNameNS('*', 'Relationship');
+            for (const rel of rels) {
+              const target = rel.getAttribute('Target');
+              if (!target || rel.getAttribute('TargetMode') === 'External') continue;
+              const m = target.match(/^(.*media\/)([^/]+)$/);
+              if (m && renameMap.has(m[2])) {
+                rel.setAttribute('Target', m[1] + renameMap.get(m[2]));
+                modified = true;
+              }
             }
-          }
-          if (modified) {
-            zip.file(rp, serializer.serializeToString(doc), { compression: 'DEFLATE' });
+            if (modified) zip.file(rp, serializer.serializeToString(doc), { compression: 'DEFLATE' });
           }
         }
 
-        // 2. Ensure [Content_Types].xml declares jpeg without removing png
-        const ctEntry = zip.file('[Content_Types].xml');
-        if (ctEntry) {
-          const ctText = await ctEntry.async('string');
-          const doc = parser.parseFromString(ctText, 'application/xml');
-          if (!doc.querySelector('parsererror')) {
-            const defaults = Array.from(doc.getElementsByTagNameNS('*', 'Default'));
-            const hasJpeg = defaults.some((d) => (d.getAttribute('Extension') || '').toLowerCase() === 'jpeg');
-            if (!hasJpeg) {
-              const el = doc.createElementNS(doc.documentElement.namespaceURI, 'Default');
-              el.setAttribute('Extension', 'jpeg');
-              el.setAttribute('ContentType', 'image/jpeg');
-              doc.documentElement.appendChild(el);
-              zip.file('[Content_Types].xml', serializer.serializeToString(doc), { compression: 'DEFLATE' });
+        // Ensure [Content_Types].xml declares all produced media extensions without deleting existing ones
+        const extList = new Set(neededExts);
+        if (renameMap.size > 0) {
+          for (const nb of renameMap.values()) {
+            const dot = nb.lastIndexOf('.');
+            if (dot >= 0) extList.add(nb.slice(dot + 1).toLowerCase());
+          }
+        }
+        if (extList.size > 0) {
+          const ctEntry = zip.file('[Content_Types].xml');
+          if (ctEntry) {
+            const doc = parser.parseFromString(await ctEntry.async('string'), 'application/xml');
+            if (!doc.querySelector('parsererror')) {
+              const defaults = Array.from(doc.getElementsByTagNameNS('*', 'Default'));
+              const have = new Set(defaults.map((d) => (d.getAttribute('Extension') || '').toLowerCase()));
+              let changed = false;
+              for (const ext of extList) {
+                const norm = ext === 'jpg' ? 'jpeg' : ext;
+                const mime = MIME_BY_EXT[norm];
+                if (mime && !have.has(ext.toLowerCase()) && !have.has(norm)) {
+                  const el = doc.createElementNS(doc.documentElement.namespaceURI, 'Default');
+                  el.setAttribute('Extension', ext);
+                  el.setAttribute('ContentType', mime);
+                  doc.documentElement.appendChild(el);
+                  have.add(ext.toLowerCase());
+                  changed = true;
+                }
+              }
+              if (changed) {
+                zip.file('[Content_Types].xml', serializer.serializeToString(doc), { compression: 'DEFLATE' });
+              }
             }
           }
         }
@@ -2487,242 +3805,855 @@
         );
       }
 
+      function clearResultsHistory() {
+        for (const r of resultsHistory.values()) {
+          try { URL.revokeObjectURL(r.url); } catch {}
+        }
+        resultsHistory.clear();
+        $('resultsList').innerHTML = '';
+        $('btnClearResults').style.display = 'none';
+      }
+
+      function renderResultsList() {
+        const list = $('resultsList');
+        const entries = Array.from(resultsHistory.values());
+        if (entries.length === 0) {
+          list.innerHTML = '';
+          $('btnClearResults').style.display = 'none';
+          return;
+        }
+        $('btnClearResults').style.display = 'inline-flex';
+        list.innerHTML = entries.map((r) => {
+          const diff = r.origSize - r.size;
+          const pct = r.origSize > 0 ? ((diff / r.origSize) * 100).toFixed(1) : '0.0';
+          const meta = SCHEME_META[r.scheme] || { label: r.scheme, pill: '' };
+          return `
+            <div class="result-row">
+              <div class="result-row-info">
+                <div class="result-row-title">
+                  <span class="r-pill ${meta.pill}">${escapeHtml(meta.label)}</span>
+                  <span style="word-break:break-all;">${escapeHtml(r.fileName)}</span>
+                </div>
+                <div class="result-row-meta">
+                  <strong>${formatDualMb(r.size)}</strong> · 省 <strong>${pct}%</strong> · ${escapeHtml(r.spec)}
+                </div>
+                ${r.warning ? `<div class="result-row-warn">⚠️ ${escapeHtml(r.warning)}</div>` : ''}
+              </div>
+              <button type="button" class="btn btn-success" style="padding:7px 14px;font-size:0.82rem;" data-dl-scheme="${escapeHtml(r.scheme)}">
+                📥 下载
+              </button>
+            </div>
+          `;
+        }).join('');
+        list.querySelectorAll('[data-dl-scheme]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const rec = resultsHistory.get(btn.dataset.dlScheme);
+            if (!rec) return;
+            const a = document.createElement('a');
+            a.href = rec.url;
+            a.download = rec.fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          });
+        });
+      }
+
+      function publishSchemeResult(scheme, blob, fileName, spec, warning = '') {
+        const prev = resultsHistory.get(scheme);
+        if (prev) { try { URL.revokeObjectURL(prev.url); } catch {} }
+        const url = URL.createObjectURL(blob);
+        resultsHistory.set(scheme, { scheme, fileName, blob, url, size: blob.size, origSize: currentFile.size, spec, warning });
+        processedBlob = blob;
+        processedBlobUrl = url;
+        processedFileName = fileName;
+        renderResultsList();
+      }
+
       function publishResultBlob(blob, fileName) {
-        if (processedBlobUrl) URL.revokeObjectURL(processedBlobUrl);
+        if (processedBlobUrl && !Array.from(resultsHistory.values()).some((r) => r.url === processedBlobUrl)) {
+          URL.revokeObjectURL(processedBlobUrl);
+        }
         processedBlob = blob;
         processedBlobUrl = URL.createObjectURL(blob);
         processedFileName = fileName;
       }
 
       // =====================================================
-      // Feature 1: Compress (Preset Mode & Adaptive Cap Mode)
+      // Shared Helpers: Complexity Scan & Representative Sampling
       // =====================================================
-      async function calibrateTargetSettings(zip, targetBytes, preserveAlpha, useMoz444, mozEncode, stripFonts) {
-        const fixedBytes =
-          ($('preserveGif').checked ? deckInfo.gifBytes : 0) +
-          deckInfo.avBytes +
-          (stripFonts ? 0 : deckInfo.fontBytes) +
-          deckInfo.otherBytes;
-
-        const imgBudget = Math.max(256 * 1024, (targetBytes - fixedBytes) * 0.96);
-
-        // Pick up to 5 representative static images (spread across sorted sizes)
-        const list = deckInfo.staticImages;
-        const sampleIndices = new Set([0, Math.floor(list.length * 0.25), Math.floor(list.length * 0.5), Math.floor(list.length * 0.75), list.length - 1]);
-        const samples = [];
-        let sampleOrigTotal = 0;
-        const allStaticOrigTotal = list.reduce((acc, x) => acc + x.size, 0);
-
-        for (const idx of sampleIndices) {
-          if (idx >= 0 && idx < list.length) {
-            const item = list[idx];
-            const buf = await zip.file(item.path).async('arraybuffer');
-            samples.push({ ...item, buf });
-            sampleOrigTotal += item.size;
-          }
+      function pickSampleIndices(list, tierMap, maxCount = 6) {
+        if (list.length <= maxCount) return list.map((_, i) => i);
+        const byTier = { 1: [], 2: [], 3: [] };
+        list.forEach((it, i) => {
+          const t = tierMap.get(it.path) || 2;
+          byTier[t].push(i);
+        });
+        const picked = new Set();
+        for (const t of [1, 2, 3]) {
+          const arr = byTier[t];
+          if (arr.length === 0) continue;
+          arr.sort((a, b) => list[b].size - list[a].size);
+          picked.add(arr[0]);
+          if (arr.length >= 3) picked.add(arr[Math.floor(arr.length / 2)]);
+          if (picked.size >= maxCount) break;
         }
-
-        // Candidate ladder: ALWAYS prefer higher resolution (orig -> 2K -> 2240 -> 1080p) so zoomed small text stays sharp!
-        // Note: At tight caps (e.g. 60 slides <= 20MB), 2K (2560px) MozJPEG 4:2:0 keeps sharper tiny text than 1080p 4:4:4.
-        const ladder = [
-          { maxDim: 0,    quality: 0.85, moz444: useMoz444 },
-          { maxDim: 0,    quality: 0.80, moz444: useMoz444 },
-          { maxDim: 0,    quality: 0.74, moz444: useMoz444 },
-          { maxDim: 2560, quality: 0.82, moz444: useMoz444 },
-          { maxDim: 2560, quality: 0.76, moz444: useMoz444 },
-          { maxDim: 2560, quality: 0.76, moz444: false },
-          { maxDim: 2560, quality: 0.72, moz444: false },
-          { maxDim: 2240, quality: 0.72, moz444: useMoz444 },
-          { maxDim: 2240, quality: 0.74, moz444: false },
-          { maxDim: 1920, quality: 0.80, moz444: useMoz444 },
-          { maxDim: 1920, quality: 0.74, moz444: false },
-          { maxDim: 1440, quality: 0.72, moz444: false },
-          { maxDim: 1280, quality: 0.65, moz444: false },
-        ];
-
-        for (const cand of ladder) {
-          let sampleOutTotal = 0;
-          for (const s of samples) {
-            const r = await encodeOneImage(s.buf, s.ext, {
-              maxDim: cand.maxDim,
-              quality: cand.quality,
-              preserveAlpha,
-              useMoz444: cand.moz444,
-              mozEncode,
-            });
-            sampleOutTotal += r.buffer.byteLength;
-          }
-          const predictedStatic = sampleOrigTotal > 0 ? allStaticOrigTotal * (sampleOutTotal / sampleOrigTotal) : 0;
-          const dimLabel = cand.maxDim === 0 ? '原分辨率' : cand.maxDim + 'px';
-          log(`试算档位 [${dimLabel} · q=${Math.round(cand.quality * 100)}% · ${cand.moz444 ? '4:4:4' : '4:2:0'}] ➔ 预计总大小 ≈ ${formatBytes(predictedStatic + fixedBytes)}`, 'normal');
-          if (predictedStatic <= imgBudget) {
-            return cand;
-          }
+        // Fill remaining spread by size
+        for (let k = 0; k < maxCount && picked.size < maxCount; k++) {
+          picked.add(Math.min(list.length - 1, Math.floor((k / maxCount) * list.length)));
         }
-        return ladder[ladder.length - 1];
+        return Array.from(picked).sort((a, b) => a - b);
       }
 
-      $('btnStartCompress').addEventListener('click', async () => {
-        if (!currentFile || isBusy) return;
-        setBusy(true);
-        resultBanner.style.display = 'none';
-        logTerminal.innerHTML = '';
+      async function classifyDeckImages(workZip, imgs, onProgress) {
+        const tierMap = new Map();
+        const counts = { 1: 0, 2: 0, 3: 0 };
+        for (let i = 0; i < imgs.length; i++) {
+          const item = imgs[i];
+          const entry = workZip.file(item.path);
+          if (!entry) continue;
+          if (onProgress) onProgress(i, imgs.length);
+          const buf = await entry.async('arraybuffer');
+          try {
+            const dec = await decodeImageSource(buf, item.ext);
+            const info = computeComplexityInfo(dec);
+            dec.close();
+            tierMap.set(item.path, info.tier);
+            counts[info.tier]++;
+          } catch {
+            tierMap.set(item.path, 2);
+            counts[2]++;
+          }
+          if (i % 4 === 0) await new Promise((r) => setTimeout(r, 0));
+        }
+        return { tierMap, counts };
+      }
 
-        const preserveAlpha = $('preservePngAlpha').checked;
-        const preserveGif = $('preserveGif').checked;
-        const stripFonts = $('stripFonts').checked;
-        let useMoz444 = $('useMozJpeg444').checked;
+      function computeTierTargetSize(srcW, srcH, maxW) {
+        if (!maxW || srcW <= maxW) return { w: srcW, h: srcH };
+        const scale = maxW / srcW;
+        return { w: Math.max(1, Math.round(srcW * scale)), h: Math.max(1, Math.round(srcH * scale)) };
+      }
+
+      function makeOutputName(baseName, scheme, isTarget, targetMb, blobSize) {
+        const meta = SCHEME_META[scheme];
+        const actualMb = (blobSize / 1e6).toFixed(1).replace(/\.0$/, '') + 'MB';
+        if (isTarget) {
+          return `${baseName}_${meta.tag}_小于${targetMb}M_实测${actualMb}.pptx`;
+        }
+        return `${baseName}_${meta.tag}_${currentPresetKey}_${actualMb}.pptx`;
+      }
+
+      // =====================================================
+      // Runner 1: Scheme A (Universal JPEG + 6K ROI PNG-16/MozJPEG)
+      // =====================================================
+      async function runSchemeA(opts, progressBase, progressSpan) {
+        const { isTarget, targetMb, targetBytes, preserveAlpha, preserveGif, stripFonts, enableMrcPng16, placementsByMedia } = opts;
+        const setP = (frac, msg) => setProgress(progressBase + frac * progressSpan, msg);
+        setP(0.02, '方案 A：正在初始化 MozJPEG WASM 多核编码池...');
+        const pool = await createEncoderPool('mozjpeg');
+        if (!pool) {
+          log('⚠️ [方案 A] 无法加载 MozJPEG WASM，将降级为原生 Canvas JPEG 编码', 'warn');
+        } else {
+          log(`[方案 A] MozJPEG WASM 就绪（${pool.workerCount} 线程并行，Trellis + 4:4:4 奖牌模式）`, 'info');
+        }
 
         try {
-          setProgress(5, '正在准备编码引擎与文件解包...');
-          let mozEncode = null;
-          if (useMoz444) {
-            log('正在初始化 MozJPEG WASM 4:4:4 编码器...', 'info');
-            mozEncode = await getMozJpegEncoder();
-            if (mozEncode) {
-              log('MozJPEG WASM 就绪（已启用 chroma 4:4:4 + 霍夫曼优化）', 'success');
-            } else {
-              log('无法加载 MozJPEG WASM（可能离线），已自动降级为原生 Canvas 编码', 'warn');
-              useMoz444 = false;
-            }
-          }
-
           const workZip = await JSZip.loadAsync(currentFile);
-
           let removedFonts = 0;
-          if (stripFonts) {
-            removedFonts = await stripEmbeddedFontsFromZip(workZip);
-            if (removedFonts > 0) {
-              log(`已移除 ${removedFonts} 个嵌入字体并清理 presentation.xml 引用`, 'success');
-            }
-          }
-
-          let maxDim = parseInt($('maxDimSelect').value, 10);
-          let quality = parseInt($('qualityRange').value, 10) / 100;
-          let targetMb = 0;
-          let targetBytes = 0;
-
-          if (currentCompressMode === 'target') {
-            targetMb = parseFloat($('compressTargetMbInput').value) || 25;
-            targetBytes = Math.round(targetMb * 1024 * 1024);
-            log(`🎯 开启【目标上限模式】：≤ ${targetMb} MB，正在抽样试算最高可用画质...`, 'info');
-            setProgress(12, '正在抽样试算最佳画质档位...');
-            const best = await calibrateTargetSettings(workZip, targetBytes, preserveAlpha, useMoz444, mozEncode, stripFonts);
-            maxDim = best.maxDim;
-            quality = best.quality;
-            useMoz444 = best.moz444;
-            log(`✅ 选定最佳档位：${maxDim > 0 ? '长边 ≤ ' + maxDim + 'px' : '原分辨率不缩放'} · 画质 ${Math.round(quality * 100)}% · ${useMoz444 ? '4:4:4' : '4:2:0'}`, 'success');
-          } else {
-            log(`🎚️ 开启【画质档位模式】：长边 ${maxDim > 0 ? '≤ ' + maxDim + 'px' : '不缩放'} · 画质 ${Math.round(quality * 100)}% · ${useMoz444 ? 'MozJPEG 4:4:4' : 'Canvas 4:2:0'}`, 'info');
-          }
-
-          const existingNames = new Set(Object.keys(workZip.files).map((p) => p.toLowerCase()));
-          const renameMap = new Map(); // oldBase -> newBase
+          if (stripFonts) removedFonts = await stripEmbeddedFontsFromZip(workZip);
           const imgs = preserveGif
             ? deckInfo.staticImages
             : [...deckInfo.staticImages, ...deckInfo.gifFiles.map((g) => ({ ...g, ext: 'gif' }))];
-          let convertedCount = 0;
-          let protectedAlphaCount = 0;
-          let totalImgSaved = 0;
+          const fixedBytes =
+            (preserveGif ? deckInfo.gifBytes : 0) +
+            deckInfo.avBytes +
+            (stripFonts ? 0 : deckInfo.fontBytes) +
+            (deckInfo.otherZipBytes || Math.round(deckInfo.otherBytes * 0.28)) +
+            35 * 1024;
+          const mediaBudget = Math.max(512 * 1024, targetBytes - fixedBytes);
+
+          setP(0.06, '方案 A：正在分析每页复杂度与白底文档/奖牌区域...');
+          const { tierMap, counts } = await classifyDeckImages(workZip, imgs, (i, n) => {
+            setP(0.06 + (i / Math.max(1, n)) * 0.08, `方案 A：自动分级页面 (${i + 1}/${n})...`);
+          });
+          log(`[方案 A] 自动分级：T1 密集文档 ${counts[1]} 张 · T2 图文 ${counts[2]} 张 · T3 封面简约 ${counts[3]} 张`, 'info');
+
+          const pCfg = COMPRESS_PRESETS.A[currentPresetKey] || COMPRESS_PRESETS.A.sharp;
+          const customQ = parseInt($('qualityRange').value, 10);
+          const customMaxDim = parseInt($('maxDimSelect').value, 10);
+
+          let baseNormal = currentPresetKey === 'custom' && !isTarget ? (customMaxDim || 2048) : (isTarget ? 2048 : pCfg.baseNormal);
+          let baseSimple = currentPresetKey === 'custom' && !isTarget ? Math.min(1440, customMaxDim || 1440) : (isTarget ? 1440 : pCfg.baseSimple);
+          let qb = 0, qp = -2;
+
+          // Calibrate (qb, qp) on representative samples in Target Cap mode!
+          if (isTarget && imgs.length > 0 && pool) {
+            const ladder = [
+              { qb: 8, qp: 4 },
+              { qb: 4, qp: 0 },
+              { qb: 0, qp: -2 },
+              { qb: -4, qp: -4 },
+              { qb: -8, qp: -8 },
+              { qb: -12, qp: -10 },
+              { qb: -16, qp: -14 },
+              { qb: -20, qp: -18 },
+            ];
+            const sampleIdx = pickSampleIndices(imgs, tierMap, 6);
+            const totalOrigSample = sampleIdx.reduce((a, i) => a + imgs[i].size, 0);
+            const totalOrigAll = imgs.reduce((a, x) => a + x.size, 0);
+
+            // Decode & prepare sample base + ROI patches ONCE
+            const samples = [];
+            for (const idx of sampleIdx) {
+              const item = imgs[idx];
+              const buf = await workZip.file(item.path).async('arraybuffer');
+              try {
+                const dec = await decodeImageSource(buf, item.ext);
+                const tier = tierMap.get(item.path) || 2;
+                const bSize = computeTierTargetSize(dec.w, dec.h, tier === 3 ? baseSimple : baseNormal);
+                const bCan = drawScaledCanvas(dec.src, bSize.w, bSize.h, 0, 0, dec.w, dec.h, true);
+                const bData = applyUnsharpMask(bCan.getContext('2d').getImageData(0, 0, bSize.w, bSize.h), 0.35, 3);
+                bCan.width = 0; bCan.height = 0;
+
+                const plcList = placementsByMedia.get(item.path) || [];
+                const canPatch = tier !== 3 && plcList.length === 1 && plcList[0].areaFrac >= 0.80 && !plcList[0].hasSrcRect && dec.w >= 1600;
+                const patches = [];
+                if (canPatch) {
+                  const rois = detectRois(dec);
+                  for (const roi of rois) {
+                    const scale6k = roi.frac < 0.18 ? 1.0 : (roi.frac < 0.40 ? 0.85 : 0.72);
+                    const refW = Math.min(dec.w, Math.round(5760 * scale6k));
+                    const sx = Math.max(0, Math.round(roi.x0Frac * dec.w));
+                    const sy = Math.max(0, Math.round(roi.y0Frac * dec.h));
+                    const sw = Math.max(1, Math.min(dec.w - sx, Math.round(roi.wFrac * dec.w)));
+                    const sh = Math.max(1, Math.min(dec.h - sy, Math.round(roi.hFrac * dec.h)));
+                    const tw = Math.max(1, Math.min(sw, Math.round(roi.wFrac * refW)));
+                    const th = Math.max(1, Math.round(sh * tw / sw));
+                    const pCan = drawScaledCanvas(dec.src, tw, th, sx, sy, sw, sh, true);
+                    const pRaw = pCan.getContext('2d').getImageData(0, 0, tw, th);
+                    pCan.width = 0; pCan.height = 0;
+                    let pngSz = 0;
+                    if (enableMrcPng16 && roi.kind === 'paper') {
+                      const pngRes = await tryMrcPng16(pRaw);
+                      if (pngRes) pngSz = pngRes.buffer.byteLength;
+                    }
+                    const pSharp = applyUnsharpMask(new ImageData(new Uint8ClampedArray(pRaw.data), tw, th), 0.42, 2);
+                    patches.push({ kind: roi.kind, data: pSharp.data, w: tw, h: th, pngSz });
+                  }
+                }
+                dec.close();
+                samples.push({ bData, bW: bSize.w, bH: bSize.h, patches });
+              } catch {}
+            }
+
+            setP(0.18, '方案 A：正在二分试算最优画质参数 (qb / qp)...');
+            // Evaluate ladder with binary search (pick highest-quality rung whose predicted size <= mediaBudget * 0.94)
+            const evalRung = async (r) => {
+              let sampBytes = 0;
+              for (const s of samples) {
+                const qB = Math.max(40, Math.min(86, 70 + r.qb));
+                const bBuf = await pool.encode(s.bData.data, s.bW, s.bH, {
+                  quality: qB, auto_subsample: false, chroma_subsample: 2, optimize_coding: true, progressive: true, trellis_multipass: true, trellis_opt_zero: true,
+                });
+                sampBytes += bBuf.byteLength;
+                const qP = Math.max(42, Math.min(86, 68 + r.qp));
+                for (const p of s.patches) {
+                  const jBuf = await pool.encode(p.data, p.w, p.h, {
+                    quality: qP, auto_subsample: false, chroma_subsample: p.kind === 'gold' ? 1 : 2, optimize_coding: true, progressive: true, trellis_multipass: true, trellis_opt_zero: true,
+                  });
+                  sampBytes += (p.pngSz > 0 && p.pngSz <= jBuf.byteLength * 0.94) ? p.pngSz : jBuf.byteLength;
+                }
+              }
+              return totalOrigSample > 0 ? totalOrigAll * (sampBytes / totalOrigSample) : 0;
+            };
+
+            let lo = 0, hi = ladder.length - 1, picked = ladder[ladder.length - 1];
+            while (lo <= hi) {
+              const mid = (lo + hi) >> 1;
+              const pred = await evalRung(ladder[mid]);
+              log(`[方案 A 试算] qb=${ladder[mid].qb >= 0 ? '+' : ''}${ladder[mid].qb}, qp=${ladder[mid].qp >= 0 ? '+' : ''}${ladder[mid].qp} ➔ 预计媒体 ≈ ${formatBytes(pred)}`, 'normal');
+              if (pred <= mediaBudget * 0.94) {
+                picked = ladder[mid];
+                hi = mid - 1;
+              } else {
+                lo = mid + 1;
+              }
+            }
+            qb = picked.qb;
+            qp = picked.qp;
+            if (picked === ladder[ladder.length - 1]) {
+              baseNormal = 1600; baseSimple = 1280;
+            }
+            log(`[方案 A] 选定档位：底图 q=${Math.max(40, Math.min(86, 70 + qb))} (${baseNormal}px/${baseSimple}px) · 补丁 q=${Math.max(42, Math.min(86, 68 + qp))}`, 'success');
+          } else if (!isTarget) {
+            if (currentPresetKey === 'custom') {
+              qb = customQ - 70;
+              qp = customQ - 68;
+            } else {
+              qb = pCfg.qb;
+              qp = pCfg.qp;
+            }
+          }
+
+          // Main processing pass across all static images (bounded concurrency keeps RAM low!)
+          const qBase = Math.max(40, Math.min(86, 70 + qb));
+          const qPatch = Math.max(42, Math.min(86, 68 + qp));
+          const existingNames = new Set(Object.keys(workZip.files).map((p) => p.toLowerCase()));
+          const renameMap = new Map();
+          const neededExts = new Set();
+          let totalPatches = 0, png16Count = 0, jpgPatchCount = 0, goldCount = 0, protectedAlpha = 0;
+
+          const pendingJobs = [];
+          const flushSome = async (maxInFlight) => {
+            while (pendingJobs.length >= maxInFlight) {
+              await pendingJobs.shift();
+            }
+          };
 
           for (let i = 0; i < imgs.length; i++) {
             const item = imgs[i];
             const entry = workZip.file(item.path);
             if (!entry) continue;
-
-            setProgress(18 + (i / Math.max(1, imgs.length)) * 66, `正在处理图片 (${i + 1}/${imgs.length})：${item.path.replace('ppt/media/', '')}`);
+            setP(0.24 + (i / Math.max(1, imgs.length)) * 0.62, `方案 A：编码 (${i + 1}/${imgs.length}) ${item.path.replace('ppt/media/', '')}`);
 
             const origBuf = await entry.async('arraybuffer');
-            const res = await encodeOneImage(origBuf, item.ext, {
-              maxDim,
-              quality,
-              preserveAlpha,
-              useMoz444,
-              mozEncode,
-            });
+            let dec = null;
+            try { dec = await decodeImageSource(origBuf, item.ext); } catch { continue; }
+            const tier = tierMap.get(item.path) || 2;
+            const plcList = placementsByMedia.get(item.path) || [];
+            const canPatch = tier !== 3 && plcList.length === 1 && plcList[0].areaFrac >= 0.80 && !plcList[0].hasSrcRect && dec.w >= 1600;
 
-            if (res.isRealAlpha) protectedAlphaCount++;
+            const bSize = computeTierTargetSize(dec.w, dec.h, tier === 3 ? baseSimple : baseNormal);
+            const bCanvas = drawScaledCanvas(dec.src, bSize.w, bSize.h, 0, 0, dec.w, dec.h, false);
 
-            if (res.changed) {
-              const saved = origBuf.byteLength - res.buffer.byteLength;
-              totalImgSaved += saved;
-              convertedCount++;
-
-              const newPath = allocateUniqueMediaName(existingNames, item.path, res.newExt);
-              if (newPath !== item.path) {
-                workZip.remove(item.path);
-                renameMap.set(item.path.replace('ppt/media/', ''), newPath.replace('ppt/media/', ''));
-              }
-              workZip.file(newPath, res.buffer, { compression: 'STORE' });
-
-              const encTag = res.actualEncoder === 'mozjpeg-444'
-                ? ' [MozJPEG 4:4:4]'
-                : (res.actualEncoder === 'mozjpeg-420'
-                  ? ' [MozJPEG 4:2:0]'
-                  : (res.actualEncoder === 'canvas-420' ? ' [Canvas 4:2:0]' : ''));
-              const tag = res.isRealAlpha ? ' [🛡️真透明保留PNG]' : (newPath !== item.path ? ` [PNG➔JPEG]${encTag}` : encTag);
-              log(`${item.path.replace('ppt/media/', '')}: ${formatBytes(origBuf.byteLength)} ➔ ${formatBytes(res.buffer.byteLength)} (-${Math.round(saved / origBuf.byteLength * 100)}%)${tag}`, 'success');
-            } else {
-              const tag = res.isRealAlpha ? ' [🛡️真透明原样保留]' : ' [已最优跳过]';
-              log(`${item.path.replace('ppt/media/', '')}: ${formatBytes(origBuf.byteLength)}${tag}`, 'normal');
+            // Check real alpha (never patch true-transparent PNGs)
+            let isRealAlpha = false;
+            if (preserveAlpha && (item.ext === 'png' || item.ext === 'webp' || item.ext === 'avif')) {
+              isRealAlpha = detectRealTransparency(bCanvas.getContext('2d').getImageData(0, 0, bSize.w, bSize.h));
             }
 
-            // Yield on every image so progress bar updates smoothly even for 3K MozJPEG encoding
+            if (isRealAlpha) {
+              protectedAlpha++;
+              const pngBlob = await new Promise((res) => bCanvas.toBlob(res, 'image/png'));
+              bCanvas.width = 0; bCanvas.height = 0;
+              dec.close();
+              if (pngBlob && pngBlob.size < origBuf.byteLength) {
+                const newPath = allocateUniqueMediaName(existingNames, item.path, 'png');
+                if (newPath !== item.path) {
+                  workZip.remove(item.path);
+                  renameMap.set(item.path.replace('ppt/media/', ''), newPath.replace('ppt/media/', ''));
+                }
+                workZip.file(newPath, await pngBlob.arrayBuffer(), { compression: 'STORE' });
+                neededExts.add('png');
+              }
+              continue;
+            }
+
+            // Prepare white-composited sharpened base
+            const bWhite = document.createElement('canvas');
+            bWhite.width = bSize.w; bWhite.height = bSize.h;
+            const bwCtx = bWhite.getContext('2d', { willReadFrequently: true });
+            bwCtx.fillStyle = '#FFFFFF';
+            bwCtx.fillRect(0, 0, bSize.w, bSize.h);
+            bwCtx.drawImage(bCanvas, 0, 0);
+            bCanvas.width = 0; bCanvas.height = 0;
+            const bData = applyUnsharpMask(bwCtx.getImageData(0, 0, bSize.w, bSize.h), 0.35, 3);
+            bWhite.width = 0; bWhite.height = 0;
+
+            const rois = canPatch ? detectRois(dec) : [];
+            const patchTasks = [];
+            for (let pi = 0; pi < rois.length; pi++) {
+              const roi = rois[pi];
+              const scale6k = roi.frac < 0.18 ? 1.0 : (roi.frac < 0.40 ? 0.85 : 0.72);
+              const refW = Math.min(dec.w, Math.round(5760 * scale6k));
+              const sx = Math.max(0, Math.round(roi.x0Frac * dec.w));
+              const sy = Math.max(0, Math.round(roi.y0Frac * dec.h));
+              const sw = Math.max(1, Math.min(dec.w - sx, Math.round(roi.wFrac * dec.w)));
+              const sh = Math.max(1, Math.min(dec.h - sy, Math.round(roi.hFrac * dec.h)));
+              const tw = Math.max(1, Math.min(sw, Math.round(roi.wFrac * refW)));
+              const th = Math.max(1, Math.round(sh * tw / sw));
+              const pCan = drawScaledCanvas(dec.src, tw, th, sx, sy, sw, sh, true);
+              const pRaw = pCan.getContext('2d').getImageData(0, 0, tw, th);
+              pCan.width = 0; pCan.height = 0;
+              patchTasks.push({ pi, roi, tw, th, pRaw });
+            }
+            dec.close();
+
+            // Queue base encode + patch competition in worker pool
+            const slideJob = (async () => {
+              let baseBuf = null;
+              if (pool) {
+                baseBuf = await pool.encode(bData.data, bSize.w, bSize.h, {
+                  quality: qBase, auto_subsample: false, chroma_subsample: 2, optimize_coding: true, progressive: true, trellis_multipass: true, trellis_opt_zero: true,
+                }, true);
+              } else {
+                const c = document.createElement('canvas');
+                c.width = bSize.w; c.height = bSize.h;
+                c.getContext('2d').putImageData(bData, 0, 0);
+                const bl = await new Promise((res) => c.toBlob(res, 'image/jpeg', qBase / 100));
+                c.width = 0; c.height = 0;
+                baseBuf = await bl.arrayBuffer();
+              }
+
+              const newBasePath = allocateUniqueMediaName(existingNames, item.path, 'jpeg');
+              if (baseBuf.byteLength < origBuf.byteLength || patchTasks.length > 0) {
+                if (newBasePath !== item.path) {
+                  workZip.remove(item.path);
+                  renameMap.set(item.path.replace('ppt/media/', ''), newBasePath.replace('ppt/media/', ''));
+                }
+                workZip.file(newBasePath, baseBuf, { compression: 'STORE' });
+                neededExts.add('jpeg');
+              }
+
+              if (patchTasks.length > 0) {
+                const plc = plcList[0];
+                const stem = item.path.replace('ppt/media/', '').replace(/\.[^.]+$/, '');
+                const slidePatches = [];
+                for (const pt of patchTasks) {
+                  let pngBuf = null;
+                  if (enableMrcPng16 && pt.roi.kind === 'paper') {
+                    const pr = await tryMrcPng16(pt.pRaw);
+                    if (pr) pngBuf = pr.buffer;
+                  }
+                  const pSharp = applyUnsharpMask(pt.pRaw, 0.42, 2);
+                  let jpgBuf = null;
+                  if (pool) {
+                    jpgBuf = await pool.encode(pSharp.data, pt.tw, pt.th, {
+                      quality: qPatch,
+                      auto_subsample: false,
+                      chroma_subsample: pt.roi.kind === 'gold' ? 1 : 2,
+                      optimize_coding: true,
+                      progressive: true,
+                      trellis_multipass: true,
+                      trellis_opt_zero: true,
+                    }, true);
+                  } else {
+                    const c = document.createElement('canvas');
+                    c.width = pt.tw; c.height = pt.th;
+                    c.getContext('2d').putImageData(pSharp, 0, 0);
+                    const bl = await new Promise((res) => c.toBlob(res, 'image/jpeg', qPatch / 100));
+                    c.width = 0; c.height = 0;
+                    jpgBuf = await bl.arrayBuffer();
+                  }
+
+                  const usePng = pngBuf && pngBuf.byteLength <= jpgBuf.byteLength * 0.94;
+                  const pExt = usePng ? 'png' : 'jpeg';
+                  const pPath = allocateUniqueMediaName(existingNames, `ppt/media/roi_${stem}_p${pt.pi}.${pExt}`, pExt);
+                  const pName = pPath.replace('ppt/media/', '');
+                  workZip.file(pPath, usePng ? pngBuf : jpgBuf, { compression: 'STORE' });
+                  neededExts.add(pExt);
+
+                  totalPatches++;
+                  if (pt.roi.kind === 'gold') goldCount++;
+                  if (usePng) png16Count++; else jpgPatchCount++;
+
+                  slidePatches.push({
+                    patchIdx: pt.pi,
+                    kind: pt.roi.kind,
+                    mediaName: pName,
+                    emuX: Math.round(plc.x + plc.cx * pt.roi.x0Frac),
+                    emuY: Math.round(plc.y + plc.cy * pt.roi.y0Frac),
+                    emuCx: Math.round(plc.cx * pt.roi.wFrac),
+                    emuCy: Math.round(plc.cy * pt.roi.hFrac),
+                  });
+                }
+                await injectRoiPatchesIntoSlide(workZip, plc.slidePath, plc.relsPath, plc.rId, slidePatches);
+              }
+            })();
+            pendingJobs.push(slideJob);
+            await flushSome(pool ? pool.workerCount * 2 : 1);
             await new Promise((r) => setTimeout(r, 0));
           }
+          await Promise.all(pendingJobs);
 
-          if (preserveGif && deckInfo.gifFiles.length > 0) {
-            log(`🎞️ 已原样保护 ${deckInfo.gifFiles.length} 个动图 GIF（共 ${formatBytes(deckInfo.gifBytes)}），动画完好无损`, 'info');
-          }
-
-          if (renameMap.size > 0) {
-            setProgress(86, `正在同步更新 ${renameMap.size} 处 XML 关系引用与 Content_Types...`);
-            await rewriteRelsAndContentTypes(workZip, renameMap);
-            log(`已同步更新全部 .rels 关系表及 [Content_Types].xml（共改名 ${renameMap.size} 处 PNG➔JPEG）`, 'info');
-          }
-
-          setProgress(90, '正在快速打包 PPTX（媒体直出 STORE，XML 压缩）...');
-          const outBlob = await packPptxFast(workZip, (p) => {
-            setProgress(90 + p * 0.1, `正在封装 PPTX (${Math.round(p)}%)...`);
-          });
-
+          setP(0.88, '方案 A：正在同步更新 XML 关系表并封装 PPTX...');
+          await rewriteRelsAndContentTypes(workZip, renameMap, neededExts);
+          const outBlob = await packPptxFast(workZip, (p) => setP(0.90 + p * 0.001, `方案 A：封装 PPTX (${Math.round(p)}%)...`));
           const baseName = currentFile.name.replace(/\.pptx$/i, '');
-          const mbTag = Math.round(outBlob.size / (1024 * 1024)) + 'mb';
-          const outName = currentCompressMode === 'target'
-            ? `${baseName}_cap${targetMb}mb_actual_${mbTag}.pptx`
-            : `${baseName}_${maxDim > 0 ? maxDim + 'px' : 'orig'}_q${Math.round(quality * 100)}_${mbTag}.pptx`;
+          const outName = makeOutputName(baseName, 'A', isTarget, targetMb, outBlob.size);
+          const warn = (isTarget && outBlob.size > targetMb * 1e6) ? `略超 ${targetMb} MB（可适当调低目标或检查 GIF/嵌入字体）` : '';
+          const spec = `底图 ${baseNormal}px q${qBase} · 补丁 ${totalPatches} 处（PNG-16 ×${png16Count}，MozJPG ×${jpgPatchCount}${goldCount ? `，奖牌4:4:4 ×${goldCount}` : ''}）${protectedAlpha ? ` · 保护透明PNG ×${protectedAlpha}` : ''}${removedFonts ? ` · 移除字体 ×${removedFonts}` : ''}`;
+          publishSchemeResult('A', outBlob, outName, spec, warn);
+          log(`✅ [方案 A] 完成：${formatDualMb(outBlob.size)} | ${spec}`, 'success');
+          return outBlob;
+        } finally {
+          if (pool) pool.terminate();
+        }
+      }
 
-          publishResultBlob(outBlob, outName);
-          setProgress(100, '处理完成');
+      // =====================================================
+      // Runner 2 & 3: Scheme B (WebP) & Scheme C (AVIF 4:4:4)
+      // =====================================================
+      async function runTieredCodecScheme(scheme, opts, progressBase, progressSpan) {
+        const isWebp = scheme === 'B';
+        const targetExt = isWebp ? 'webp' : 'avif';
+        const { isTarget, targetMb, targetBytes, preserveAlpha, preserveGif, stripFonts } = opts;
+        const tierMode = isWebp ? $('tierModeB').value : $('tierModeC').value;
+        const avifSpeed = parseInt($('avifSpeedSelect').value, 10) || 8;
+        const setP = (frac, msg) => setProgress(progressBase + frac * progressSpan, msg);
 
-          const diff = currentFile.size - outBlob.size;
-          const pct = ((diff / currentFile.size) * 100).toFixed(1);
-          const extras = [];
-          if (protectedAlphaCount > 0) extras.push(`保护 ${protectedAlphaCount} 张真透明 PNG`);
-          if (preserveGif && deckInfo.gifFiles.length > 0) extras.push(`保留 ${deckInfo.gifFiles.length} 张动图 GIF`);
-          if (removedFonts > 0) extras.push(`移除 ${removedFonts} 个嵌入字体`);
+        setP(0.02, `${SCHEME_META[scheme].label}：正在初始化 ${isWebp ? 'WebP SIMD' : 'AVIF 4:4:4'} WASM 多核编码池...`);
+        const pool = await createEncoderPool(targetExt);
+        if (!pool && !isWebp) {
+          throw new Error('无法加载 AVIF WASM 编码器（可能离线或 CDN 受阻），请检查网络后重试，或切换方案 A / B。');
+        }
+        if (pool) {
+          log(`[${SCHEME_META[scheme].label}] ${CODEC_SOURCES[targetExt].label} 就绪（${pool.workerCount} 线程并行${isWebp ? ' · Sharp YUV' : ` · 4:4:4 speed=${avifSpeed}`}）`, 'info');
+        } else {
+          log(`⚠️ [${SCHEME_META[scheme].label}] WebP WASM 加载失败，已降级为浏览器原生 Canvas WebP 编码`, 'warn');
+        }
 
-          $('resultTitle').textContent = (currentCompressMode === 'target' && outBlob.size > targetBytes)
-            ? '⚠️ 压缩完成（受不可压缩资源限制略高于目标）'
-            : '🎉 PPT 智能压缩完成！';
+        try {
+          const workZip = await JSZip.loadAsync(currentFile);
+          let removedFonts = 0;
+          if (stripFonts) removedFonts = await stripEmbeddedFontsFromZip(workZip);
+          const imgs = preserveGif
+            ? deckInfo.staticImages
+            : [...deckInfo.staticImages, ...deckInfo.gifFiles.map((g) => ({ ...g, ext: 'gif' }))];
+          const fixedBytes =
+            (preserveGif ? deckInfo.gifBytes : 0) +
+            deckInfo.avBytes +
+            (stripFonts ? 0 : deckInfo.fontBytes) +
+            (deckInfo.otherZipBytes || Math.round(deckInfo.otherBytes * 0.28)) +
+            35 * 1024;
+          const mediaBudget = Math.max(512 * 1024, targetBytes - fixedBytes);
 
-          $('resultDesc').innerHTML = diff > 0
-            ? `原始：<strong>${formatBytes(currentFile.size)}</strong> ➔ 压缩后：<strong>${formatBytes(outBlob.size)}</strong>（减重 <strong>${pct}%</strong>，节省 ${formatBytes(diff)}${extras.length ? ' · ' + extras.join(' · ') : ''}）`
-            : `原始：<strong>${formatBytes(currentFile.size)}</strong> ➔ 输出：<strong>${formatBytes(outBlob.size)}</strong>（文件本身已高度压缩，与原体积基本持平）`;
+          let tierMap = new Map();
+          let counts = { 1: 0, 2: imgs.length, 3: 0 };
+          if (tierMode === 'auto') {
+            setP(0.06, `${SCHEME_META[scheme].label}：正在分析每页复杂度并自动三级分配...`);
+            const cl = await classifyDeckImages(workZip, imgs, (i, n) => {
+              setP(0.06 + (i / Math.max(1, n)) * 0.08, `${SCHEME_META[scheme].label}：自动分级 (${i + 1}/${n})...`);
+            });
+            tierMap = cl.tierMap;
+            counts = cl.counts;
+            log(`[${SCHEME_META[scheme].label}] 自动分级：T1 密集文档 ${counts[1]} 张 · T2 图文 ${counts[2]} 张 · T3 封面简约 ${counts[3]} 张`, 'info');
+          } else {
+            imgs.forEach((it) => tierMap.set(it.path, 2));
+          }
 
-          resultBanner.style.display = 'block';
-          log(`✅ 完成！输出文件：${outName}（${formatBytes(outBlob.size)}，优化 ${convertedCount}/${imgs.length} 张静态图）`, 'success');
+          let chosen = null;
+          if (isTarget && imgs.length > 0) {
+            const ladder = isWebp
+              ? [
+                  { t1w: 4480, t1q: 78, t2w: 4480, t2q: 72, t3w: 3840, t3q: 72 },
+                  { t1w: 4480, t1q: 68, t2w: 3840, t2q: 62, t3w: 2560, t3q: 66 },
+                  { t1w: 4480, t1q: 56, t2w: 3840, t2q: 48, t3w: 2560, t3q: 58 },
+                  { t1w: 4480, t1q: 50, t2w: 3840, t2q: 44, t3w: 2560, t3q: 54 },
+                  { t1w: 4224, t1q: 52, t2w: 3840, t2q: 44, t3w: 2560, t3q: 52 },
+                  { t1w: 3840, t1q: 62, t2w: 3840, t2q: 46, t3w: 2560, t3q: 54 },
+                  { t1w: 3840, t1q: 56, t2w: 3840, t2q: 42, t3w: 2560, t3q: 50 },
+                  { t1w: 3840, t1q: 50, t2w: 3840, t2q: 38, t3w: 2560, t3q: 46 },
+                  { t1w: 3200, t1q: 48, t2w: 2880, t2q: 40, t3w: 2048, t3q: 46 },
+                  { t1w: 2560, t1q: 50, t2w: 2560, t2q: 40, t3w: 1920, t3q: 44 },
+                  { t1w: 1920, t1q: 46, t2w: 1920, t2q: 38, t3w: 1440, t3q: 40 },
+                  { t1w: 1600, t1q: 40, t2w: 1440, t2q: 32, t3w: 1280, t3q: 35 },
+                ]
+              : [
+                  { t1w: 5760, t1q: 62, t2w: 5760, t2q: 56, t3w: 3840, t3q: 64 },
+                  { t1w: 5760, t1q: 54, t2w: 5760, t2q: 48, t3w: 3840, t3q: 58 },
+                  { t1w: 5760, t1q: 48, t2w: 5760, t2q: 42, t3w: 3840, t3q: 52 },
+                  { t1w: 5760, t1q: 46, t2w: 5760, t2q: 40, t3w: 3840, t3q: 50 },
+                  { t1w: 5760, t1q: 44, t2w: 5760, t2q: 38, t3w: 3840, t3q: 48 },
+                  { t1w: 4800, t1q: 44, t2w: 4800, t2q: 38, t3w: 3200, t3q: 46 },
+                  { t1w: 3840, t1q: 52, t2w: 3840, t2q: 46, t3w: 2560, t3q: 50 },
+                  { t1w: 3840, t1q: 44, t2w: 3840, t2q: 38, t3w: 2560, t3q: 44 },
+                  { t1w: 2560, t1q: 46, t2w: 2560, t2q: 40, t3w: 1920, t3q: 42 },
+                  { t1w: 1920, t1q: 42, t2w: 1920, t2q: 34, t3w: 1440, t3q: 36 },
+                ];
+
+            const sampleIdx = pickSampleIndices(imgs, tierMap, isWebp ? 6 : 4);
+            const sampleBufs = [];
+            let totalOrigSample = 0;
+            const totalOrigAll = imgs.reduce((a, x) => a + x.size, 0);
+            for (const idx of sampleIdx) {
+              const item = imgs[idx];
+              sampleBufs.push({ item, buf: await workZip.file(item.path).async('arraybuffer'), tier: tierMap.get(item.path) || 2 });
+              totalOrigSample += item.size;
+            }
+
+            setP(0.16, `${SCHEME_META[scheme].label}：正在二分试算最优分辨率与画质...`);
+            const evalRung = async (r) => {
+              let sampBytes = 0;
+              const encs = await Promise.all(sampleBufs.map(async (s) => {
+                const effTier = tierMode === 'auto' ? s.tier : 2;
+                const mw = effTier === 1 ? r.t1w : (effTier === 3 ? r.t3w : r.t2w);
+                const q = effTier === 1 ? r.t1q : (effTier === 3 ? r.t3q : r.t2q);
+                const res = await encodeOneImage(s.buf, s.item.ext, {
+                  maxDim: mw, quality: q / 100, preserveAlpha, pool, targetExt, avifSpeed: Math.max(8, avifSpeed), webpMethod: 4,
+                });
+                return res.buffer.byteLength;
+              }));
+              sampBytes = encs.reduce((a, b) => a + b, 0);
+              // WebP m=4 -> m=6 is ~4% smaller; keep safety margin 0.94 so final lands strictly under target
+              return totalOrigSample > 0 ? totalOrigAll * (sampBytes / totalOrigSample) : 0;
+            };
+
+            let lo = 0, hi = ladder.length - 1;
+            chosen = ladder[ladder.length - 1];
+            while (lo <= hi) {
+              const mid = (lo + hi) >> 1;
+              const pred = await evalRung(ladder[mid]);
+              log(`[${SCHEME_META[scheme].label} 试算] T1=${ladder[mid].t1w}px q${ladder[mid].t1q} / T2=${ladder[mid].t2w}px q${ladder[mid].t2q} / T3=${ladder[mid].t3w}px q${ladder[mid].t3q} ➔ 预计媒体 ≈ ${formatBytes(pred)}`, 'normal');
+              if (pred <= mediaBudget * 0.95) {
+                chosen = ladder[mid];
+                hi = mid - 1;
+              } else {
+                lo = mid + 1;
+              }
+            }
+            log(`[${SCHEME_META[scheme].label}] 选定档位：T1=${chosen.t1w}px(q${chosen.t1q}) · T2=${chosen.t2w}px(q${chosen.t2q}) · T3=${chosen.t3w}px(q${chosen.t3q})`, 'success');
+          } else if (currentPresetKey === 'custom') {
+            const q = parseInt($('qualityRange').value, 10);
+            const mw = parseInt($('maxDimSelect').value, 10);
+            chosen = { t1w: mw, t1q: q, t2w: mw, t2q: q, t3w: mw, t3q: q };
+          } else {
+            chosen = { ...(COMPRESS_PRESETS[scheme][currentPresetKey] || COMPRESS_PRESETS[scheme].sharp) };
+          }
+
+          // Encode all slides concurrently via Worker Pool (bounded queue)
+          const existingNames = new Set(Object.keys(workZip.files).map((p) => p.toLowerCase()));
+          const renameMap = new Map();
+          const neededExts = new Set();
+          let protectedAlpha = 0, convertedCount = 0;
+          const pendingJobs = [];
+          const maxQueue = pool ? pool.workerCount * 2 : 1;
+
+          for (let i = 0; i < imgs.length; i++) {
+            const item = imgs[i];
+            const entry = workZip.file(item.path);
+            if (!entry) continue;
+            setP(0.24 + (i / Math.max(1, imgs.length)) * 0.62, `${SCHEME_META[scheme].label}：编码 (${i + 1}/${imgs.length}) ${item.path.replace('ppt/media/', '')}`);
+
+            const origBuf = await entry.async('arraybuffer');
+            const effTier = tierMode === 'auto' ? (tierMap.get(item.path) || 2) : 2;
+            const mw = effTier === 1 ? chosen.t1w : (effTier === 3 ? chosen.t3w : chosen.t2w);
+            const q = effTier === 1 ? chosen.t1q : (effTier === 3 ? chosen.t3q : chosen.t2q);
+
+            const job = (async () => {
+              const res = await encodeOneImage(origBuf, item.ext, {
+                maxDim: mw, quality: q / 100, preserveAlpha, pool, targetExt, avifSpeed, webpMethod: 6,
+              });
+              if (res.isRealAlpha) protectedAlpha++;
+              if (res.changed) {
+                convertedCount++;
+                const newPath = allocateUniqueMediaName(existingNames, item.path, res.newExt);
+                if (newPath !== item.path) {
+                  workZip.remove(item.path);
+                  renameMap.set(item.path.replace('ppt/media/', ''), newPath.replace('ppt/media/', ''));
+                }
+                workZip.file(newPath, res.buffer, { compression: 'STORE' });
+                neededExts.add(res.newExt);
+              }
+            })();
+            pendingJobs.push(job);
+            if (pendingJobs.length >= maxQueue) await pendingJobs.shift();
+            await new Promise((r) => setTimeout(r, 0));
+          }
+          await Promise.all(pendingJobs);
+
+          setP(0.88, `${SCHEME_META[scheme].label}：正在更新 .rels 与 [Content_Types].xml...`);
+          await rewriteRelsAndContentTypes(workZip, renameMap, neededExts);
+          const outBlob = await packPptxFast(workZip, (p) => setP(0.90 + p * 0.001, `${SCHEME_META[scheme].label}：封装 PPTX (${Math.round(p)}%)...`));
+          const baseName = currentFile.name.replace(/\.pptx$/i, '');
+          const outName = makeOutputName(baseName, scheme, isTarget, targetMb, outBlob.size);
+          const warn = (isTarget && outBlob.size > targetMb * 1e6) ? `略超 ${targetMb} MB（可适当调低目标或检查 GIF/嵌入字体）` : '';
+          const tierStr = tierMode === 'auto'
+            ? `T1=${chosen.t1w}px q${chosen.t1q} / T2=${chosen.t2w}px q${chosen.t2q} / T3=${chosen.t3w}px q${chosen.t3q}`
+            : `统一 ${chosen.t2w || '原分辨率'}px q${chosen.t2q}`;
+          const spec = `${isWebp ? 'WebP SharpYUV' : `AVIF 4:4:4 sp=${avifSpeed}`} · ${tierStr} · 转码 ${convertedCount}/${imgs.length}${protectedAlpha ? ` · 保护透明PNG ×${protectedAlpha}` : ''}${removedFonts ? ` · 移除字体 ×${removedFonts}` : ''}`;
+          publishSchemeResult(scheme, outBlob, outName, spec, warn);
+          log(`✅ [${SCHEME_META[scheme].label}] 完成：${formatDualMb(outBlob.size)} | ${spec}`, 'success');
+          return outBlob;
+        } finally {
+          if (pool) pool.terminate();
+        }
+      }
+
+      // =====================================================
+      // Runner 4: Classic Single-Layer MozJPEG 4:4:4
+      // =====================================================
+      async function runClassicScheme(opts, progressBase, progressSpan) {
+        const { isTarget, targetMb, targetBytes, preserveAlpha, preserveGif, stripFonts } = opts;
+        let useMoz444 = $('useMozJpeg444').checked;
+        const setP = (frac, msg) => setProgress(progressBase + frac * progressSpan, msg);
+        setP(0.02, '常规模式：正在准备 MozJPEG 4:4:4 编码引擎...');
+        const pool = useMoz444 ? await createEncoderPool('mozjpeg') : null;
+        if (useMoz444 && !pool) {
+          log('无法加载 MozJPEG WASM（可能离线），已自动降级为原生 Canvas 编码', 'warn');
+          useMoz444 = false;
+        } else if (pool) {
+          log(`MozJPEG WASM 就绪（${pool.workerCount} 线程并行，chroma 4:4:4）`, 'success');
+        }
+
+        try {
+          const workZip = await JSZip.loadAsync(currentFile);
+          let removedFonts = 0;
+          if (stripFonts) removedFonts = await stripEmbeddedFontsFromZip(workZip);
+          const imgs = preserveGif
+            ? deckInfo.staticImages
+            : [...deckInfo.staticImages, ...deckInfo.gifFiles.map((g) => ({ ...g, ext: 'gif' }))];
+          let maxDim = parseInt($('maxDimSelect').value, 10);
+          let quality = parseInt($('qualityRange').value, 10) / 100;
+
+          if (isTarget && imgs.length > 0) {
+            const fixedBytes =
+              (preserveGif ? deckInfo.gifBytes : 0) +
+              deckInfo.avBytes +
+              (stripFonts ? 0 : deckInfo.fontBytes) +
+              (deckInfo.otherZipBytes || Math.round(deckInfo.otherBytes * 0.28));
+            const imgBudget = Math.max(256 * 1024, (targetBytes - fixedBytes) * 0.96);
+            const sampleIndices = Array.from(new Set([0, Math.floor(imgs.length * 0.25), Math.floor(imgs.length * 0.5), Math.floor(imgs.length * 0.75), imgs.length - 1]));
+            const samples = [];
+            let sampleOrigTotal = 0;
+            const allOrigTotal = imgs.reduce((a, x) => a + x.size, 0);
+            for (const idx of sampleIndices) {
+              if (idx >= 0 && idx < imgs.length) {
+                samples.push({ ...imgs[idx], buf: await workZip.file(imgs[idx].path).async('arraybuffer') });
+                sampleOrigTotal += imgs[idx].size;
+              }
+            }
+            const ladder = [
+              { maxDim: 0,    quality: 0.85, moz444: useMoz444 },
+              { maxDim: 0,    quality: 0.80, moz444: useMoz444 },
+              { maxDim: 0,    quality: 0.74, moz444: useMoz444 },
+              { maxDim: 2560, quality: 0.82, moz444: useMoz444 },
+              { maxDim: 2560, quality: 0.76, moz444: useMoz444 },
+              { maxDim: 2560, quality: 0.76, moz444: false },
+              { maxDim: 2560, quality: 0.72, moz444: false },
+              { maxDim: 2240, quality: 0.72, moz444: useMoz444 },
+              { maxDim: 2240, quality: 0.74, moz444: false },
+              { maxDim: 1920, quality: 0.80, moz444: useMoz444 },
+              { maxDim: 1920, quality: 0.74, moz444: false },
+              { maxDim: 1440, quality: 0.72, moz444: false },
+              { maxDim: 1280, quality: 0.65, moz444: false },
+            ];
+            let picked = ladder[ladder.length - 1];
+            for (const cand of ladder) {
+              let sampOut = 0;
+              for (const s of samples) {
+                const r = await encodeOneImage(s.buf, s.ext, { maxDim: cand.maxDim, quality: cand.quality, preserveAlpha, useMoz444: cand.moz444, pool });
+                sampOut += r.buffer.byteLength;
+              }
+              const pred = sampleOrigTotal > 0 ? allOrigTotal * (sampOut / sampleOrigTotal) : 0;
+              log(`[常规试算] ${cand.maxDim ? cand.maxDim + 'px' : '原分辨率'} q=${Math.round(cand.quality * 100)}% ${cand.moz444 ? '4:4:4' : '4:2:0'} ➔ 预计 ≈ ${formatBytes(pred + fixedBytes)}`, 'normal');
+              if (pred <= imgBudget) { picked = cand; break; }
+            }
+            maxDim = picked.maxDim;
+            quality = picked.quality;
+            useMoz444 = picked.moz444;
+          }
+
+          const existingNames = new Set(Object.keys(workZip.files).map((p) => p.toLowerCase()));
+          const renameMap = new Map();
+          const neededExts = new Set();
+          let convertedCount = 0, protectedAlphaCount = 0;
+          const pendingJobs = [];
+          const maxQueue = pool ? pool.workerCount * 2 : 1;
+
+          for (let i = 0; i < imgs.length; i++) {
+            const item = imgs[i];
+            const entry = workZip.file(item.path);
+            if (!entry) continue;
+            setP(0.18 + (i / Math.max(1, imgs.length)) * 0.68, `常规模式：处理 (${i + 1}/${imgs.length}) ${item.path.replace('ppt/media/', '')}`);
+            const origBuf = await entry.async('arraybuffer');
+            const job = (async () => {
+              const res = await encodeOneImage(origBuf, item.ext, { maxDim, quality, preserveAlpha, useMoz444, pool });
+              if (res.isRealAlpha) protectedAlphaCount++;
+              if (res.changed) {
+                convertedCount++;
+                const newPath = allocateUniqueMediaName(existingNames, item.path, res.newExt);
+                if (newPath !== item.path) {
+                  workZip.remove(item.path);
+                  renameMap.set(item.path.replace('ppt/media/', ''), newPath.replace('ppt/media/', ''));
+                }
+                workZip.file(newPath, res.buffer, { compression: 'STORE' });
+                neededExts.add(res.newExt);
+              }
+            })();
+            pendingJobs.push(job);
+            if (pendingJobs.length >= maxQueue) await pendingJobs.shift();
+            await new Promise((r) => setTimeout(r, 0));
+          }
+          await Promise.all(pendingJobs);
+
+          await rewriteRelsAndContentTypes(workZip, renameMap, neededExts);
+          const outBlob = await packPptxFast(workZip, (p) => setP(0.88 + p * 0.0012, `常规模式：封装 PPTX (${Math.round(p)}%)...`));
+          const baseName = currentFile.name.replace(/\.pptx$/i, '');
+          const outName = makeOutputName(baseName, 'classic', isTarget, targetMb, outBlob.size);
+          const spec = `${maxDim ? maxDim + 'px' : '原分辨率'} q${Math.round(quality * 100)}% ${useMoz444 ? '4:4:4' : '4:2:0'} · 转码 ${convertedCount}/${imgs.length}${protectedAlphaCount ? ` · 保护透明PNG ×${protectedAlphaCount}` : ''}${removedFonts ? ` · 移除字体 ×${removedFonts}` : ''}`;
+          publishSchemeResult('classic', outBlob, outName, spec);
+          log(`✅ [常规模式] 完成：${formatDualMb(outBlob.size)} | ${spec}`, 'success');
+          return outBlob;
+        } finally {
+          if (pool) pool.terminate();
+        }
+      }
+
+      async function executeSchemes(schemeList) {
+        if (!currentFile || isBusy) return;
+        setBusy(true);
+        resultBanner.style.display = 'none';
+        logTerminal.innerHTML = '';
+
+        const isTarget = currentCompressMode === 'target';
+        const targetMb = parseFloat($('compressTargetMbInput').value) || 20;
+        const targetBytes = strictTargetBytes(targetMb);
+        const preserveAlpha = $('preservePngAlpha').checked;
+        const preserveGif = $('preserveGif').checked;
+        const stripFonts = $('stripFonts').checked;
+
+        try {
+          const workZipProbe = await JSZip.loadAsync(currentFile);
+          const placementsByMedia = schemeList.includes('A') ? await analyzeSlidePlacements(workZipProbe) : new Map();
+          const opts = { isTarget, targetMb, targetBytes, preserveAlpha, preserveGif, stripFonts, enableMrcPng16: $('enableMrcPng16').checked, placementsByMedia };
+
+          const span = 100 / schemeList.length;
+          let successCount = 0;
+          for (let idx = 0; idx < schemeList.length; idx++) {
+            const sc = schemeList[idx];
+            const base = idx * span;
+            log(`▶ 开始执行 ${SCHEME_META[sc].label}（${isTarget ? `目标 ≤ ${targetMb} MB` : `固定档位 ${currentPresetKey}`}）`, 'info');
+            try {
+              if (sc === 'A') await runSchemeA(opts, base, span);
+              else if (sc === 'B' || sc === 'C') await runTieredCodecScheme(sc, opts, base, span);
+              else await runClassicScheme(opts, base, span);
+              successCount++;
+            } catch (err) {
+              console.error(`Scheme ${sc} failed:`, err);
+              log(`❌ [${SCHEME_META[sc].label}] 执行失败：${err.message}`, 'error');
+              if (schemeList.length === 1) alert(`压缩异常：${err.message}`);
+            }
+          }
+
+          if (successCount > 0) {
+            setProgress(100, schemeList.length > 1 ? `已完成 ${successCount}/${schemeList.length} 套方案！` : '处理完成');
+            const latest = resultsHistory.get(schemeList[schemeList.length - 1]) || Array.from(resultsHistory.values()).pop();
+            if (latest) {
+              const diff = currentFile.size - latest.size;
+              const pct = ((diff / currentFile.size) * 100).toFixed(1);
+              $('resultTitle').textContent = schemeList.length > 1
+                ? `🎉 已批量生成 ${successCount} 套对比成品（可分别下载）`
+                : `🎉 ${SCHEME_META[latest.scheme].label} 处理完成！`;
+              $('resultDesc').innerHTML = `原始：<strong>${formatDualMb(currentFile.size)}</strong> ➔ 最新：<strong>${formatDualMb(latest.size)}</strong>（减重 <strong>${pct}%</strong>）`;
+              resultBanner.style.display = 'block';
+            }
+          }
         } catch (err) {
           console.error(err);
-          log(`压缩异常：${err.message}`, 'error');
+          log(`处理异常：${err.message}`, 'error');
           alert('压缩过程中发生异常：' + err.message);
         } finally {
           setBusy(false);
         }
-      });
+      }
+
+      $('btnStartCompress').addEventListener('click', () => executeSchemes([currentScheme]));
+      $('btnBatchABC').addEventListener('click', () => executeSchemes(['A', 'B', 'C']));
 
       // =====================================================
-      // 1:1 Visual Comparison Dialog
+      // 1:1 Visual Comparison Dialog (Supports A/B/C/Classic!)
       // =====================================================
       function clearCompareUrls() {
         for (const u of compareUrls) URL.revokeObjectURL(u);
@@ -2731,7 +4662,8 @@
 
       async function renderComparisonFor(imgPath) {
         if (!currentFile || !imgPath) return;
-        $('compareStatsLine').textContent = '正在按当前压缩参数实时编码预览...';
+        $('compareStatsLine').textContent = `正在按【${SCHEME_META[currentScheme].label}】实时编码对比预览...`;
+        $('compareRoiToggleWrap').style.display = currentScheme === 'A' ? 'inline-flex' : 'none';
         clearCompareUrls();
 
         const zip = await JSZip.loadAsync(currentFile);
@@ -2740,43 +4672,138 @@
 
         const origBuf = await entry.async('arraybuffer');
         const ext = imgPath.split('.').pop().toLowerCase();
-        const maxDim = parseInt($('maxDimSelect').value, 10);
-        const quality = parseInt($('qualityRange').value, 10) / 100;
         const preserveAlpha = $('preservePngAlpha').checked;
-        let useMoz444 = $('useMozJpeg444').checked;
-        let mozEncode = null;
-        if (useMoz444) {
-          mozEncode = await getMozJpegEncoder();
-          if (!mozEncode) useMoz444 = false;
-        }
-
-        const res = await encodeOneImage(origBuf, ext, { maxDim, quality, preserveAlpha, useMoz444, mozEncode });
-
-        const origMime = ext === 'png' ? 'image/png' : (ext === 'webp' ? 'image/webp' : 'image/jpeg');
-        const outMime = res.newExt === 'png' ? 'image/png' : 'image/jpeg';
-
+        const origMime = MIME_BY_EXT[ext] || 'image/jpeg';
         const urlBefore = URL.createObjectURL(new Blob([origBuf], { type: origMime }));
-        const urlAfter = URL.createObjectURL(new Blob([res.buffer], { type: outMime }));
-        compareUrls.push(urlBefore, urlAfter);
-
+        compareUrls.push(urlBefore);
         $('compareImgBefore').src = urlBefore;
-        $('compareImgAfter').src = urlAfter;
 
-        const savedPct = ((1 - res.buffer.byteLength / origBuf.byteLength) * 100).toFixed(1);
-        const modeText = res.isRealAlpha
-          ? '🛡️ 真透明保留 PNG'
-          : (res.actualEncoder === 'mozjpeg-444'
-            ? `✅ MozJPEG 4:4:4 真无色度子采样 · q=${Math.round(quality * 100)}%`
-            : (res.actualEncoder === 'mozjpeg-420'
-              ? `✅ MozJPEG Trellis 4:2:0 · q=${Math.round(quality * 100)}%`
-              : (res.actualEncoder === 'canvas-420'
-                ? `⚠️ 原生 Canvas 4:2:0（降级）· q=${Math.round(quality * 100)}%`
-                : '原图未改动')));
+        const decoded = await decodeImageSource(origBuf, ext);
+        const srcW = decoded.w, srcH = decoded.h;
+        let outUrl = null;
+        let outBytes = 0;
+        let modeText = '';
+        let outW = srcW, outH = srcH;
 
-        $('compareBadgeLeft').textContent = `原图 (${res.origW}×${res.origH}) · ${formatBytes(origBuf.byteLength)}`;
-        $('compareBadgeRight').textContent = `压缩后 (${res.w}×${res.h}) · ${formatBytes(res.buffer.byteLength)}`;
-        $('compareStatsLine').innerHTML = `<strong>${escapeHtml(imgPath.replace('ppt/media/', ''))}</strong>：${formatBytes(origBuf.byteLength)} ➔ <strong>${formatBytes(res.buffer.byteLength)}</strong>（节省 ${savedPct}% · ${modeText}）`;
+        if (currentScheme === 'A') {
+          const pool = await createEncoderPool('mozjpeg');
+          try {
+            const pCfg = COMPRESS_PRESETS.A[currentPresetKey] || COMPRESS_PRESETS.A.sharp;
+            const bSize = computeTierTargetSize(srcW, srcH, currentCompressMode === 'target' ? 2048 : pCfg.baseNormal);
+            const bWhite = drawScaledCanvas(decoded.src, bSize.w, bSize.h, 0, 0, srcW, srcH, true);
+            const bData = applyUnsharpMask(bWhite.getContext('2d').getImageData(0, 0, bSize.w, bSize.h), 0.35, 3);
+            bWhite.width = 0; bWhite.height = 0;
+
+            const qBase = 68, qPatch = 64;
+            const baseBuf = pool
+              ? await pool.encode(bData.data, bSize.w, bSize.h, { quality: qBase, auto_subsample: false, chroma_subsample: 2, optimize_coding: true, progressive: true, trellis_multipass: true, trellis_opt_zero: true })
+              : await new Promise((res) => { const c = document.createElement('canvas'); c.width = bSize.w; c.height = bSize.h; c.getContext('2d').putImageData(bData, 0, 0); c.toBlob((bl) => { c.width = 0; bl.arrayBuffer().then(res); }, 'image/jpeg', qBase / 100); });
+            outBytes = baseBuf.byteLength;
+
+            // Composite preview at up to 3840px so micro-text & patches are crystal clear
+            const prevW = Math.min(srcW, 3840);
+            const prevH = Math.round(srcH * prevW / srcW);
+            const comp = document.createElement('canvas');
+            comp.width = prevW; comp.height = prevH;
+            const ctx = comp.getContext('2d');
+            const baseDec = await decodeImageSource(baseBuf, 'jpeg');
+            ctx.drawImage(baseDec.src, 0, 0, prevW, prevH);
+            baseDec.close();
+
+            const rois = srcW >= 1600 ? detectRois(decoded) : [];
+            const showBoxes = $('compareShowRoiBoxes').checked;
+            let nPng = 0, nJpg = 0;
+            for (const roi of rois) {
+              const scale6k = roi.frac < 0.18 ? 1.0 : (roi.frac < 0.40 ? 0.85 : 0.72);
+              const refW = Math.min(srcW, Math.round(5760 * scale6k));
+              const sx = Math.max(0, Math.round(roi.x0Frac * srcW));
+              const sy = Math.max(0, Math.round(roi.y0Frac * srcH));
+              const sw = Math.max(1, Math.min(srcW - sx, Math.round(roi.wFrac * srcW)));
+              const sh = Math.max(1, Math.min(srcH - sy, Math.round(roi.hFrac * srcH)));
+              const tw = Math.max(1, Math.min(sw, Math.round(roi.wFrac * refW)));
+              const th = Math.max(1, Math.round(sh * tw / sw));
+              const pCan = drawScaledCanvas(decoded.src, tw, th, sx, sy, sw, sh, true);
+              const pRaw = pCan.getContext('2d').getImageData(0, 0, tw, th);
+              pCan.width = 0; pCan.height = 0;
+
+              let pngBuf = null;
+              if ($('enableMrcPng16').checked && roi.kind === 'paper') {
+                const pr = await tryMrcPng16(pRaw);
+                if (pr) pngBuf = pr.buffer;
+              }
+              const pSharp = applyUnsharpMask(pRaw, 0.42, 2);
+              const jpgBuf = pool
+                ? await pool.encode(pSharp.data, tw, th, { quality: qPatch, auto_subsample: false, chroma_subsample: roi.kind === 'gold' ? 1 : 2, optimize_coding: true, progressive: true, trellis_multipass: true, trellis_opt_zero: true })
+                : await new Promise((res) => { const c = document.createElement('canvas'); c.width = tw; c.height = th; c.getContext('2d').putImageData(pSharp, 0, 0); c.toBlob((bl) => { c.width = 0; bl.arrayBuffer().then(res); }, 'image/jpeg', qPatch / 100); });
+              const usePng = pngBuf && pngBuf.byteLength <= jpgBuf.byteLength * 0.94;
+              const winBuf = usePng ? pngBuf : jpgBuf;
+              outBytes += winBuf.byteLength;
+              if (usePng) nPng++; else nJpg++;
+
+              const pDec = await decodeImageSource(winBuf, usePng ? 'png' : 'jpeg');
+              const dx = roi.x0Frac * prevW, dy = roi.y0Frac * prevH, dw = roi.wFrac * prevW, dh = roi.hFrac * prevH;
+              ctx.drawImage(pDec.src, dx, dy, dw, dh);
+              pDec.close();
+              if (showBoxes) {
+                ctx.strokeStyle = usePng ? '#06b6d4' : '#f59e0b';
+                ctx.lineWidth = Math.max(3, Math.round(prevW / 500));
+                ctx.strokeRect(dx, dy, dw, dh);
+              }
+            }
+            const compBlob = await new Promise((res) => comp.toBlob(res, 'image/png'));
+            comp.width = 0; comp.height = 0;
+            outUrl = URL.createObjectURL(compBlob);
+            outW = prevW; outH = prevH;
+            modeText = `方案 A：底图 ${bSize.w}px + 补丁 ${rois.length} 处（PNG-16 ×${nPng}，MozJPG ×${nJpg}）`;
+          } finally { if (pool) pool.terminate(); }
+        } else if (currentScheme === 'B' || currentScheme === 'C') {
+          const isWebp = currentScheme === 'B';
+          const pool = await createEncoderPool(isWebp ? 'webp' : 'avif', 1);
+          try {
+            const info = computeComplexityInfo(decoded);
+            const cfg = COMPRESS_PRESETS[currentScheme][currentPresetKey === 'custom' ? 'sharp' : currentPresetKey];
+            const mw = currentPresetKey === 'custom'
+              ? parseInt($('maxDimSelect').value, 10)
+              : (info.tier === 1 ? cfg.t1w : (info.tier === 3 ? cfg.t3w : cfg.t2w));
+            const q = currentPresetKey === 'custom'
+              ? parseInt($('qualityRange').value, 10)
+              : (info.tier === 1 ? cfg.t1q : (info.tier === 3 ? cfg.t3q : cfg.t2q));
+            const res = await encodeOneImage(origBuf, ext, {
+              maxDim: mw, quality: q / 100, preserveAlpha, pool, targetExt: isWebp ? 'webp' : 'avif',
+              avifSpeed: parseInt($('avifSpeedSelect').value, 10) || 8, webpMethod: 6,
+            });
+            outBytes = res.buffer.byteLength;
+            outW = res.w; outH = res.h;
+            outUrl = URL.createObjectURL(new Blob([res.buffer], { type: MIME_BY_EXT[res.newExt] || 'image/webp' }));
+            modeText = `${SCHEME_META[currentScheme].label} · T${info.tier} (${outW}×${outH} q=${q}${isWebp ? ' SharpYUV' : ' 4:4:4'})`;
+          } finally { if (pool) pool.terminate(); }
+        } else {
+          const maxDim = parseInt($('maxDimSelect').value, 10);
+          const quality = parseInt($('qualityRange').value, 10) / 100;
+          let useMoz444 = $('useMozJpeg444').checked;
+          const pool = useMoz444 ? await createEncoderPool('mozjpeg', 1) : null;
+          if (!pool) useMoz444 = false;
+          try {
+            const res = await encodeOneImage(origBuf, ext, { maxDim, quality, preserveAlpha, useMoz444, pool });
+            outBytes = res.buffer.byteLength;
+            outW = res.w; outH = res.h;
+            outUrl = URL.createObjectURL(new Blob([res.buffer], { type: MIME_BY_EXT[res.newExt] || 'image/jpeg' }));
+            modeText = res.isRealAlpha ? '🛡️ 真透明保留 PNG' : (useMoz444 ? `MozJPEG 4:4:4 q=${Math.round(quality * 100)}%` : `Canvas 4:2:0 q=${Math.round(quality * 100)}%`);
+          } finally { if (pool) pool.terminate(); }
+        }
+        decoded.close();
+
+        compareUrls.push(outUrl);
+        $('compareImgAfter').src = outUrl;
+        const savedPct = ((1 - outBytes / origBuf.byteLength) * 100).toFixed(1);
+        $('compareBadgeLeft').textContent = `原图 (${srcW}×${srcH}) · ${formatBytes(origBuf.byteLength)}`;
+        $('compareBadgeRight').textContent = `压缩后 (${outW}×${outH}) · ${formatBytes(outBytes)}`;
+        $('compareStatsLine').innerHTML = `<strong>${escapeHtml(imgPath.replace('ppt/media/', ''))}</strong>：${formatBytes(origBuf.byteLength)} ➔ <strong>${formatBytes(outBytes)}</strong>（节省 ${savedPct}% · ${escapeHtml(modeText)}）`;
       }
+
+      $('compareShowRoiBoxes').addEventListener('change', () => {
+        if (compareDialog.open && currentScheme === 'A') renderComparisonFor($('compareImgSelect').value);
+      });
 
       let compareZoomState = 0; // 0: fit, 1: 1:1, 2: 200%
       function applyCompareZoom() {
@@ -2793,7 +4820,7 @@
 
       $('btnPreviewCompare').addEventListener('click', async () => {
         if (!currentFile || deckInfo.staticImages.length === 0 || isBusy) return;
-        compareZoomState = 1; // Default to 1:1 original pixels so small text clarity is immediately obvious!
+        compareZoomState = 0; // Default to Fit-to-window so full slide, split divider & ROI boxes are visible immediately!
         applyCompareZoom();
         compareDialog.showModal();
         await renderComparisonFor($('compareImgSelect').value);
