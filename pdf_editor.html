@@ -328,6 +328,30 @@
       border-color: transparent;
     }
 
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.24);
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: transparent;
+    }
+
+    .btn-amber-soft {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: color-mix(in srgb, var(--amber) 30%, transparent);
+    }
+
+    .btn-amber-soft:hover:not(:disabled) {
+      background: var(--amber);
+      color: #fff;
+      border-color: transparent;
+    }
+
     .btn-danger-soft {
       background: var(--danger-soft);
       color: var(--danger);
@@ -385,7 +409,7 @@
 
     /* Empty / Dropzone Hero */
     .hero-empty {
-      max-width: 820px;
+      max-width: 980px;
       margin: 34px auto 0;
     }
 
@@ -1312,6 +1336,205 @@
       flex-wrap: wrap;
     }
 
+    /* Compress Dialog Specific */
+    dialog.compress-dialog {
+      width: min(620px, calc(100vw - 28px));
+    }
+
+    .comp-summary-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-2);
+    }
+
+    .comp-summary-box strong {
+      color: var(--text);
+    }
+
+    .comp-mode-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .comp-pill {
+      min-height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text-2);
+      font-size: 0.78rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .comp-pill:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .comp-pill.active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .comp-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comp-slider-row input[type="range"] {
+      flex: 1;
+      cursor: pointer;
+      accent-color: var(--amber);
+    }
+
+    .comp-slider-val {
+      min-width: 68px;
+      text-align: right;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .comp-warn-note {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .comp-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .comp-progress-wrap[hidden] { display: none; }
+
+    .comp-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      overflow: hidden;
+    }
+
+    .comp-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #f59e0b, #e11d48);
+      transition: width 0.18s ease-out;
+    }
+
+    .comp-progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comp-result-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--emerald-soft);
+      border: 1px solid color-mix(in srgb, var(--emerald) 30%, transparent);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comp-result-card[hidden] { display: none; }
+
+    .comp-result-card.no-gain {
+      background: var(--surface-muted);
+      border-color: var(--border-strong);
+    }
+
+    .comp-result-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .comp-size-flow {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comp-size-old {
+      font-size: 0.9rem;
+      color: var(--text-3);
+      text-decoration: line-through;
+    }
+
+    .comp-size-new {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    .comp-result-card.no-gain .comp-size-new {
+      color: var(--text);
+    }
+
+    .comp-ratio-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 750;
+      background: var(--emerald);
+      color: #fff;
+    }
+
+    .comp-result-detail {
+      font-size: 0.78rem;
+      color: var(--text-2);
+      line-height: 1.45;
+    }
+
+    .export-compress-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      font-size: 0.79rem;
+      color: var(--text-2);
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1458,7 +1681,7 @@
             <span>PDF 页面工坊</span>
             <span class="badge-pill">纯本地无损处理</span>
           </h1>
-          <p class="brand-sub">快速提取 · 删除 · 替换 · 添加 · 拖拽重排 — 文件永不上传服务器</p>
+          <p class="brand-sub">快速提取 · 删除 · 替换 · 添加 · 压缩 · 拖拽重排 — 文件永不上传服务器</p>
         </div>
       </div>
 
@@ -1483,6 +1706,7 @@
   <main id="main-content" tabindex="-1">
     <!-- Hidden file inputs -->
     <input type="file" id="main-file-input" accept="application/pdf,.pdf" multiple hidden>
+    <input type="file" id="compress-direct-input" accept="application/pdf,.pdf" hidden>
 
     <!-- Empty Landing State -->
     <section id="empty-hero" class="hero-empty" aria-label="上传 PDF 文档">
@@ -1505,6 +1729,10 @@
           <button type="button" class="btn" id="btn-start-blank">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
             <span>从空白页 / 图片新建</span>
+          </button>
+          <button type="button" class="btn btn-amber-soft" id="btn-hero-compress">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span>直接压缩 PDF</span>
           </button>
         </div>
       </div>
@@ -1546,6 +1774,15 @@
             <p>在页间、开头或末尾插入其他 PDF 页面、图片或空白页，支持拖拽重排</p>
           </div>
         </div>
+        <div class="feature-item">
+          <div class="feature-dot" style="background: var(--amber-soft); color: var(--amber);" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </div>
+          <div>
+            <h3>智能压缩体积</h3>
+            <p>指定目标 MB 或画质档位，保留矢量文字仅压缩内嵌大图，大文件直达秒压</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1577,6 +1814,10 @@
             <button type="button" class="btn btn-emerald btn-sm" id="btn-extract-selected" disabled>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>提取所选</span>
+            </button>
+            <button type="button" class="btn btn-amber-soft btn-sm" id="btn-compress-pdf" title="智能压缩 PDF 体积（保留文字清晰度或指定目标 MB）">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>压缩体积</span>
             </button>
             <button type="button" class="btn btn-primary btn-sm" id="btn-export-all">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -1813,10 +2054,122 @@
         <input type="text" id="export-filename-input" class="input-field" autocomplete="off">
         <span class="form-hint">自动补全 .pdf 后缀，纯浏览器本地无损重构导出</span>
       </div>
+      <div class="export-compress-hint" id="export-compress-hint">
+        <span>导出后体积太大？支持保留文字并压到指定 MB 以下</span>
+        <button type="button" class="btn btn-amber-soft btn-sm" id="btn-export-switch-compress">改用智能压缩</button>
+      </div>
     </div>
     <div class="dlg-footer">
       <button type="button" class="btn" data-close-dialog>取消</button>
       <button type="button" class="btn btn-primary" id="btn-confirm-export">立即下载</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog 3b: Smart PDF Compression -->
+  <dialog id="compress-dialog" class="compress-dialog" closedby="any" aria-labelledby="compress-dialog-title">
+    <div class="dlg-header">
+      <div>
+        <h1 class="dlg-title" id="compress-dialog-title">智能压缩 PDF</h1>
+        <span style="font-size: 0.76rem; color: var(--text-3);">纯本地运行 · 默认 100% 保留矢量文字与排版</span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-dialog aria-label="关闭窗口">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dlg-body">
+      <div class="comp-summary-box" id="comp-summary-box">
+        <span id="comp-file-info">正在分析文档信息...</span>
+        <span class="stat-chip" id="comp-img-stats">待分析</span>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="压缩引擎模式">
+        <button type="button" class="tab-btn" role="tab" id="tab-comp-smart" aria-selected="true" aria-controls="panel-comp-smart">保留文字 · 压大图（推荐）</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-comp-raster" aria-selected="false" aria-controls="panel-comp-raster">强力光栅化（整页压平）</button>
+      </div>
+
+      <div id="panel-comp-smart" class="tab-panel" role="tabpanel" aria-labelledby="tab-comp-smart">
+        <p class="form-hint">仅重编码内嵌大图（跳过透明遮罩与小图标），矢量文字、书签、可复制文本完整保留，适合商业计划书、论文与扫描件。</p>
+      </div>
+      <div id="panel-comp-raster" class="tab-panel" role="tabpanel" aria-labelledby="tab-comp-raster" hidden>
+        <div class="comp-warn-note">注意：光栅化会把每一页渲染为图片，<strong>压缩后文字不可选中复制</strong>。仅在“保留文字”压不动超复杂矢量/特殊编码文档时使用。</div>
+      </div>
+
+      <div class="form-group">
+        <label>压缩策略</label>
+        <div class="comp-mode-pills" id="comp-strategy-pills">
+          <button type="button" class="comp-pill active" data-strategy="target">按目标体积（自动调至最高画质）</button>
+          <button type="button" class="comp-pill" data-strategy="preset">按画质档位 / 自定义</button>
+        </div>
+      </div>
+
+      <!-- Strategy: Target Size -->
+      <div id="comp-target-panel" class="form-group">
+        <label for="comp-target-mb">目标体积上限（MB）</label>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <input type="number" id="comp-target-mb" class="input-field" style="width: 112px;" min="0.5" max="500" step="0.5" value="20">
+          <button type="button" class="chip-btn comp-quick-mb" data-mb="2">2 MB</button>
+          <button type="button" class="chip-btn comp-quick-mb" data-mb="5">5 MB</button>
+          <button type="button" class="chip-btn comp-quick-mb" data-mb="10">10 MB</button>
+          <button type="button" class="chip-btn comp-quick-mb" data-mb="20">20 MB</button>
+          <button type="button" class="chip-btn comp-quick-mb" data-mb="50">50 MB</button>
+        </div>
+        <span class="form-hint">按十进制 1 MB = 1,000,000 字节严格封顶（同时满足 MiB 与 MB 上传限制），自动抽样探测最优 DPI + 质量。</span>
+      </div>
+
+      <!-- Strategy: Quality Preset / Custom -->
+      <div id="comp-preset-panel" class="form-group" hidden>
+        <div class="comp-mode-pills" id="comp-preset-pills" style="margin-bottom: 8px;">
+          <button type="button" class="comp-pill" data-dpi="200" data-q="78">高清打印</button>
+          <button type="button" class="comp-pill active" data-dpi="150" data-q="68">均衡推荐</button>
+          <button type="button" class="comp-pill" data-dpi="135" data-q="56">紧凑清晰</button>
+          <button type="button" class="comp-pill" data-dpi="100" data-q="45">极限瘦身</button>
+        </div>
+        <label for="comp-dpi-slider">图片最大分辨率（DPI）</label>
+        <div class="comp-slider-row">
+          <input type="range" id="comp-dpi-slider" min="72" max="300" step="5" value="150">
+          <span class="comp-slider-val" id="comp-dpi-val">150 DPI</span>
+        </div>
+        <label for="comp-q-slider" style="margin-top: 6px;">JPEG 画质（越高越清晰、体积越大）</label>
+        <div class="comp-slider-row">
+          <input type="range" id="comp-q-slider" min="25" max="95" step="1" value="68">
+          <span class="comp-slider-val" id="comp-q-val">Q 68</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="comp-filename-input">输出文件名</label>
+        <input type="text" id="comp-filename-input" class="input-field" autocomplete="off">
+      </div>
+
+      <div class="comp-progress-wrap" id="comp-progress-wrap" hidden>
+        <div class="comp-progress-track">
+          <div class="comp-progress-fill" id="comp-progress-fill"></div>
+        </div>
+        <div class="comp-progress-meta">
+          <span id="comp-progress-text">准备中...</span>
+          <span id="comp-progress-pct">0%</span>
+        </div>
+      </div>
+
+      <div class="comp-result-card" id="comp-result-card" hidden>
+        <div class="comp-result-stats">
+          <div class="comp-size-flow">
+            <span class="comp-size-old" id="comp-res-old">0 MB</span>
+            <span aria-hidden="true">→</span>
+            <span class="comp-size-new" id="comp-res-new">0 MB</span>
+          </div>
+          <span class="comp-ratio-badge" id="comp-res-ratio">节省 0%</span>
+        </div>
+        <div class="comp-result-detail" id="comp-res-detail"></div>
+      </div>
+    </div>
+    <div class="dlg-footer" style="justify-content: space-between;">
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-comp-cancel-run" hidden>停止</button>
+      <div style="display: flex; gap: 8px; margin-left: auto;">
+        <button type="button" class="btn" data-close-dialog>关闭</button>
+        <button type="button" class="btn btn-amber" id="btn-start-compress">开始压缩</button>
+        <button type="button" class="btn btn-emerald" id="btn-download-compressed" hidden>下载压缩版 PDF</button>
+      </div>
     </div>
   </dialog>
 
@@ -1958,6 +2311,8 @@
         mainFileInput: $('main-file-input'),
         btnChoosePdf: $('btn-choose-pdf'),
         btnStartBlank: $('btn-start-blank'),
+        btnHeroCompress: $('btn-hero-compress'),
+        compressDirectInput: $('compress-direct-input'),
         btnOpenNew: $('btn-open-new'),
         btnTheme: $('btn-theme'),
         iconSun: $('icon-sun'),
@@ -1970,6 +2325,7 @@
         btnRedo: $('btn-redo'),
         btnAddPages: $('btn-add-pages'),
         btnExtractSelected: $('btn-extract-selected'),
+        btnCompressPdf: $('btn-compress-pdf'),
         btnExportAll: $('btn-export-all'),
         rangeInput: $('page-range-input'),
         rangeFeedback: $('range-feedback'),
@@ -2035,6 +2391,34 @@
         exportSummaryText: $('export-summary-text'),
         exportFilenameInput: $('export-filename-input'),
         btnConfirmExport: $('btn-confirm-export'),
+        btnExportSwitchCompress: $('btn-export-switch-compress'),
+
+        // Compress dialog
+        compressDialog: $('compress-dialog'),
+        compFileInfo: $('comp-file-info'),
+        compImgStats: $('comp-img-stats'),
+        compStrategyPills: $('comp-strategy-pills'),
+        compTargetPanel: $('comp-target-panel'),
+        compTargetMb: $('comp-target-mb'),
+        compPresetPanel: $('comp-preset-panel'),
+        compPresetPills: $('comp-preset-pills'),
+        compDpiSlider: $('comp-dpi-slider'),
+        compDpiVal: $('comp-dpi-val'),
+        compQSlider: $('comp-q-slider'),
+        compQVal: $('comp-q-val'),
+        compFilenameInput: $('comp-filename-input'),
+        compProgressWrap: $('comp-progress-wrap'),
+        compProgressFill: $('comp-progress-fill'),
+        compProgressText: $('comp-progress-text'),
+        compProgressPct: $('comp-progress-pct'),
+        compResultCard: $('comp-result-card'),
+        compResOld: $('comp-res-old'),
+        compResNew: $('comp-res-new'),
+        compResRatio: $('comp-res-ratio'),
+        compResDetail: $('comp-res-detail'),
+        btnCompCancelRun: $('btn-comp-cancel-run'),
+        btnStartCompress: $('btn-start-compress'),
+        btnDownloadCompressed: $('btn-download-compressed'),
 
         // Preview dialog
         previewDialog: $('preview-dialog'),
@@ -2139,6 +2523,7 @@
       }
       initTabs(els.insertDialog);
       initTabs(els.replaceDialog);
+      initTabs(els.compressDialog);
 
       // ============================================================
       // 5. History (Undo / Redo)
@@ -3520,6 +3905,8 @@
           ? `将把选中的 ${indices.length} 页分别保存为独立 PDF 文件，并打包为 1 个 ZIP 压缩包。`
           : `即将无损导出 ${indices.length} 页为新的 PDF 文件。`;
         els.exportFilenameInput.value = mode === 'zip' ? `${cleanName}.zip` : `${cleanName}.pdf`;
+        const hint = $('export-compress-hint');
+        if (hint) hint.hidden = mode === 'zip';
         els.exportDialog.showModal();
         els.exportFilenameInput.select();
       }
@@ -3656,6 +4043,639 @@
       });
 
       // ============================================================
+      // 16b. Smart PDF Compression Engine (Vector-preserving + Raster fallback)
+      // ============================================================
+      const compState = {
+        rawBytes: null,       // Uint8Array source bytes to compress
+        baseName: 'document', // output base name without .pdf
+        strategy: 'target',   // 'target' | 'preset'
+        resultBytes: null,    // compressed Uint8Array
+        resultName: '',
+        running: false,
+        aborted: false,
+        info: null
+      };
+
+      const COMP_LADDER = [
+        { dpi: 220, q: 82 },
+        { dpi: 200, q: 75 },
+        { dpi: 180, q: 70 },
+        { dpi: 165, q: 66 },
+        { dpi: 150, q: 68 },
+        { dpi: 150, q: 58 },
+        { dpi: 135, q: 60 },
+        { dpi: 135, q: 52 },
+        { dpi: 120, q: 56 },
+        { dpi: 120, q: 48 },
+        { dpi: 110, q: 48 },
+        { dpi: 96,  q: 44 },
+        { dpi: 85,  q: 40 },
+        { dpi: 72,  q: 36 }
+      ];
+
+      function formatDecimalMB(bytes) {
+        return (bytes / 1_000_000).toFixed(2) + ' MB';
+      }
+
+      function nextFrameYield() {
+        return new Promise((r) => setTimeout(r, 0));
+      }
+
+      function setCompProgress(pct, text) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        els.compProgressFill.style.width = clamped + '%';
+        els.compProgressPct.textContent = clamped + '%';
+        if (text) els.compProgressText.textContent = text;
+      }
+
+      function getPdfFilterName(dict) {
+        const f = dict.get(PDFLib.PDFName.of('Filter'));
+        if (!f) return '';
+        if (f instanceof PDFLib.PDFName) return f.toString();
+        if (f instanceof PDFLib.PDFArray && f.size() === 1) {
+          const item = f.get(0);
+          return item ? item.toString() : '';
+        }
+        return f.toString();
+      }
+
+      function collectCompressibleImages(pdfDoc) {
+        const { PDFRawStream, PDFName, PDFNumber } = PDFLib;
+        const subtypeKey = PDFName.of('Subtype');
+        const imageVal = PDFName.of('Image');
+        const smaskKey = PDFName.of('SMask');
+        const maskKey = PDFName.of('Mask');
+        const imageMaskKey = PDFName.of('ImageMask');
+        const widthKey = PDFName.of('Width');
+        const heightKey = PDFName.of('Height');
+        const csKey = PDFName.of('ColorSpace');
+
+        const items = [];
+        let skipped = 0;
+        let totalImageBytes = 0;
+        let totalCompressibleBytes = 0;
+
+        for (const [ref, obj] of pdfDoc.context.enumerateIndirectObjects()) {
+          if (!(obj instanceof PDFRawStream)) continue;
+          const dict = obj.dict;
+          if (!dict) continue;
+          const subtype = dict.get(subtypeKey);
+          if (!subtype || subtype.toString() !== imageVal.toString()) continue;
+
+          const contents = obj.contents;
+          if (!contents || !contents.byteLength) continue;
+          totalImageBytes += contents.byteLength;
+
+          const filter = getPdfFilterName(dict);
+          const hasAlpha = dict.has(smaskKey) || dict.has(maskKey) || dict.get(imageMaskKey)?.toString() === 'true';
+          const wObj = dict.get(widthKey);
+          const hObj = dict.get(heightKey);
+          const w = wObj instanceof PDFNumber ? wObj.asNumber() : Number(wObj?.toString() || 0);
+          const h = hObj instanceof PDFNumber ? hObj.asNumber() : Number(hObj?.toString() || 0);
+
+          if (filter !== '/DCTDecode' || hasAlpha || contents.byteLength < 15000 || w < 64 || h < 64) {
+            skipped++;
+            continue;
+          }
+
+          const cs = dict.get(csKey)?.toString() || '';
+          const isGray = cs === '/DeviceGray';
+          items.push({ ref, obj, dict, contents, origLen: contents.byteLength, w, h, isGray });
+          totalCompressibleBytes += contents.byteLength;
+        }
+
+        // Reference page size (median/first page) in inches for DPI scaling
+        const pages = pdfDoc.getPages();
+        let refW = 595.28, refH = 841.89;
+        if (pages.length) {
+          const sz = pages[0].getSize();
+          if (sz.width > 50 && sz.height > 50) {
+            refW = sz.width;
+            refH = sz.height;
+          }
+        }
+        const shortIn = Math.min(refW, refH) / 72;
+        const longIn = Math.max(refW, refH) / 72;
+
+        return {
+          items,
+          skipped,
+          pageCount: pages.length,
+          totalImageBytes,
+          totalCompressibleBytes,
+          shortIn,
+          longIn
+        };
+      }
+
+      async function encodeJpegItem(item, maxDpi, quality, shortIn, longIn) {
+        const { w, h, contents, origLen } = item;
+        // Match image orientation to page long/short dimensions so landscape images aren't over-shrunk
+        const isImgLandscape = w > h;
+        const maxW = Math.max(64, Math.round((isImgLandscape ? longIn : shortIn) * maxDpi));
+        const maxH = Math.max(64, Math.round((isImgLandscape ? shortIn : longIn) * maxDpi));
+
+        let nw = w, nh = h;
+        if (w > maxW || h > maxH) {
+          const scale = Math.min(maxW / w, maxH / h);
+          nw = Math.max(1, Math.round(w * scale));
+          nh = Math.max(1, Math.round(h * scale));
+        }
+
+        const blob = new Blob([contents], { type: 'image/jpeg' });
+        let bitmap;
+        try {
+          bitmap = await createImageBitmap(blob);
+        } catch (_) {
+          return null;
+        }
+
+        try {
+          const useOffscreen = typeof OffscreenCanvas !== 'undefined';
+          const canvas = useOffscreen ? new OffscreenCanvas(nw, nh) : document.createElement('canvas');
+          if (!useOffscreen) {
+            canvas.width = nw;
+            canvas.height = nh;
+          }
+          const ctx = canvas.getContext('2d', { alpha: false });
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, nw, nh);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          // Multi-step 2x downsampling prevents aliasing shimmer on text scans
+          if (w > nw * 2.2 || h > nh * 2.2) {
+            let curW = Math.max(nw, Math.round(w * 0.5));
+            let curH = Math.max(nh, Math.round(h * 0.5));
+            const tmp = useOffscreen ? new OffscreenCanvas(curW, curH) : document.createElement('canvas');
+            if (!useOffscreen) { tmp.width = curW; tmp.height = curH; }
+            const tctx = tmp.getContext('2d', { alpha: false });
+            tctx.fillStyle = '#ffffff';
+            tctx.fillRect(0, 0, curW, curH);
+            tctx.imageSmoothingEnabled = true;
+            tctx.imageSmoothingQuality = 'high';
+            tctx.drawImage(bitmap, 0, 0, curW, curH);
+            ctx.drawImage(tmp, 0, 0, curW, curH, 0, 0, nw, nh);
+          } else {
+            ctx.drawImage(bitmap, 0, 0, nw, nh);
+          }
+
+          const outBlob = useOffscreen && typeof canvas.convertToBlob === 'function'
+            ? await canvas.convertToBlob({ type: 'image/jpeg', quality: quality / 100 })
+            : await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality / 100));
+
+          if (!outBlob || outBlob.size >= origLen) return null;
+          const outBytes = new Uint8Array(await outBlob.arrayBuffer());
+          return { ref: item.ref, bytes: outBytes, nw, nh, origLen };
+        } finally {
+          if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+        }
+      }
+
+      function pickSampleItems(items, maxSamples = 16) {
+        if (items.length <= maxSamples) return items.slice();
+        const step = items.length / maxSamples;
+        const sampled = [];
+        for (let i = 0; i < maxSamples; i++) {
+          sampled.push(items[Math.floor(i * step)]);
+        }
+        return sampled;
+      }
+
+      async function runSmartCompression() {
+        const origLen = compState.rawBytes.byteLength;
+        setCompProgress(4, '正在解析 PDF 结构与内嵌图片...');
+        await nextFrameYield();
+
+        const pdfDoc = await PDFLib.PDFDocument.load(compState.rawBytes, { ignoreEncryption: true });
+        const scan = collectCompressibleImages(pdfDoc);
+
+        if (scan.items.length === 0) {
+          throw new Error('未检测到可压缩的大尺寸 JPEG 内嵌图片。可切换至「强力光栅化」模式压缩。');
+        }
+
+        let chosenDpi = Number(els.compDpiSlider.value) || 150;
+        let chosenQ = Number(els.compQSlider.value) || 68;
+        let encodedResults = [];
+
+        if (compState.strategy === 'target') {
+          const targetMb = Math.max(0.5, Number(els.compTargetMb.value) || 20);
+          const targetBytes = Math.round(targetMb * 1_000_000); // strict decimal MB cap (also < MiB)
+          const fixedBytes = Math.max(0, origLen - scan.totalCompressibleBytes);
+          const margin = Math.min(350_000, Math.round(targetBytes * 0.03));
+          const imgBudget = targetBytes - fixedBytes - margin;
+
+          if (imgBudget <= 100_000) {
+            throw new Error(`文档非图片部分已占 ${formatDecimalMB(fixedBytes)}，目标体积 ${targetMb} MB 过小。请适当提高目标 MB 或改用光栅化。`);
+          }
+
+          const samples = pickSampleItems(scan.items, 14);
+          const sampleOrig = samples.reduce((acc, it) => acc + it.origLen, 0);
+          const scaleEst = scan.totalCompressibleBytes / Math.max(1, sampleOrig);
+
+          let picked = COMP_LADDER[COMP_LADDER.length - 1];
+          for (let li = 0; li < COMP_LADDER.length; li++) {
+            if (compState.aborted) throw new Error('已取消压缩');
+            const cand = COMP_LADDER[li];
+            setCompProgress(6 + (li / COMP_LADDER.length) * 18, `抽样探测最优画质：${cand.dpi} DPI / Q${cand.q}...`);
+            let sTotal = 0;
+            for (const it of samples) {
+              const r = await encodeJpegItem(it, cand.dpi, cand.q, scan.shortIn, scan.longIn);
+              sTotal += r ? r.bytes.byteLength : it.origLen;
+            }
+            const estTotal = sTotal * scaleEst;
+            await nextFrameYield();
+            if (estTotal <= imgBudget * 1.02) {
+              picked = cand;
+              break;
+            }
+          }
+
+          chosenDpi = picked.dpi;
+          chosenQ = picked.q;
+
+          // Full pass + up to 3 automatic step-down retries if slightly above targetBytes
+          for (let attempt = 0; attempt < 4; attempt++) {
+            encodedResults = [];
+            let runningBytes = 0;
+            for (let i = 0; i < scan.items.length; i++) {
+              if (compState.aborted) throw new Error('已取消压缩');
+              const it = scan.items[i];
+              const r = await encodeJpegItem(it, chosenDpi, chosenQ, scan.shortIn, scan.longIn);
+              encodedResults.push({ item: it, res: r });
+              runningBytes += r ? r.bytes.byteLength : it.origLen;
+              if (i % 4 === 0 || i === scan.items.length - 1) {
+                const p = 25 + (i / scan.items.length) * 63;
+                setCompProgress(p, `${attempt ? '微调重压 ' : ''}正在压缩图片 ${i + 1} / ${scan.items.length}（${chosenDpi} DPI / Q${chosenQ}）`);
+                await nextFrameYield();
+              }
+            }
+
+            if (runningBytes <= imgBudget || attempt === 3) break;
+            // Step down quality, then DPI
+            if (chosenQ > 42) {
+              chosenQ = Math.max(32, chosenQ - 7);
+            } else {
+              chosenDpi = Math.max(72, chosenDpi - 15);
+              chosenQ = Math.max(32, chosenQ - 4);
+            }
+          }
+        } else {
+          for (let i = 0; i < scan.items.length; i++) {
+            if (compState.aborted) throw new Error('已取消压缩');
+            const it = scan.items[i];
+            const r = await encodeJpegItem(it, chosenDpi, chosenQ, scan.shortIn, scan.longIn);
+            encodedResults.push({ item: it, res: r });
+            if (i % 4 === 0 || i === scan.items.length - 1) {
+              const p = 10 + (i / scan.items.length) * 78;
+              setCompProgress(p, `正在压缩图片 ${i + 1} / ${scan.items.length}（${chosenDpi} DPI / Q${chosenQ}）`);
+              await nextFrameYield();
+            }
+          }
+        }
+
+        setCompProgress(92, '正在写回 PDF 并优化对象流...');
+        await nextFrameYield();
+
+        const { PDFName, PDFNumber, PDFRawStream } = PDFLib;
+        let replacedCount = 0;
+        for (const { item, res } of encodedResults) {
+          if (!res) continue;
+          const dict = item.dict;
+          dict.set(PDFName.of('Filter'), PDFName.of('DCTDecode'));
+          dict.set(PDFName.of('ColorSpace'), PDFName.of('DeviceRGB'));
+          dict.set(PDFName.of('BitsPerComponent'), PDFNumber.of(8));
+          dict.set(PDFName.of('Width'), PDFNumber.of(res.nw));
+          dict.set(PDFName.of('Height'), PDFNumber.of(res.nh));
+          dict.delete(PDFName.of('DecodeParms'));
+          dict.delete(PDFName.of('Decode'));
+          dict.delete(PDFName.of('Length'));
+          pdfDoc.context.assign(item.ref, PDFRawStream.of(dict, res.bytes));
+          replacedCount++;
+        }
+
+        const outBytes = await pdfDoc.save({ useObjectStreams: true });
+        setCompProgress(100, '压缩完成');
+        return {
+          bytes: outBytes,
+          modeLabel: `保留文字 · 压大图（${chosenDpi} DPI / Q${chosenQ}）`,
+          detailExtra: `共重编码 ${replacedCount} / ${scan.items.length} 张内嵌大图，保留全部矢量文字与 ${scan.skipped} 张小图/透明遮罩。`
+        };
+      }
+
+      async function renderPdfPageToJpeg(pdfjsDoc, pageNum, dpi, quality) {
+        const page = await pdfjsDoc.getPage(pageNum);
+        const rawVp = page.getViewport({ scale: 1 });
+        const scale = dpi / 72;
+        const vp = page.getViewport({ scale });
+        const w = Math.max(1, Math.round(vp.width));
+        const h = Math.max(1, Math.round(vp.height));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { alpha: false });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality / 100));
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        canvas.width = 1;
+        canvas.height = 1;
+        return { bytes, ptW: rawVp.width, ptH: rawVp.height };
+      }
+
+      async function runRasterCompression() {
+        await ensurePdfWorker();
+        setCompProgress(5, '正在加载 PDF 页面...');
+        const loadingTask = pdfjsLib.getDocument({
+          data: compState.rawBytes.slice(),
+          cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
+          cMapPacked: true,
+          standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'
+        });
+        const pdfjsDoc = await loadingTask.promise;
+        const total = pdfjsDoc.numPages;
+
+        let chosenDpi = Number(els.compDpiSlider.value) || 150;
+        let chosenQ = Number(els.compQSlider.value) || 68;
+
+        if (compState.strategy === 'target') {
+          const targetMb = Math.max(0.5, Number(els.compTargetMb.value) || 20);
+          const targetBytes = Math.round(targetMb * 1_000_000);
+          const perPageBudget = (targetBytes * 0.94) / Math.max(1, total);
+          const sampleCount = Math.min(5, total);
+          const samplePages = [];
+          for (let i = 0; i < sampleCount; i++) {
+            samplePages.push(1 + Math.floor((i * (total - 1)) / Math.max(1, sampleCount - 1)));
+          }
+          const rasterLadder = [
+            { dpi: 180, q: 76 }, { dpi: 150, q: 70 }, { dpi: 150, q: 58 },
+            { dpi: 135, q: 56 }, { dpi: 120, q: 52 }, { dpi: 100, q: 48 },
+            { dpi: 85,  q: 42 }, { dpi: 72,  q: 36 }
+          ];
+          let picked = rasterLadder[rasterLadder.length - 1];
+          for (let li = 0; li < rasterLadder.length; li++) {
+            if (compState.aborted) throw new Error('已取消压缩');
+            const cand = rasterLadder[li];
+            setCompProgress(6 + (li / rasterLadder.length) * 16, `光栅化抽样：${cand.dpi} DPI / Q${cand.q}...`);
+            let sum = 0;
+            for (const pn of samplePages) {
+              const r = await renderPdfPageToJpeg(pdfjsDoc, pn, cand.dpi, cand.q);
+              sum += r.bytes.byteLength;
+            }
+            if ((sum / samplePages.length) <= perPageBudget) {
+              picked = cand;
+              break;
+            }
+            await nextFrameYield();
+          }
+          chosenDpi = picked.dpi;
+          chosenQ = picked.q;
+        }
+
+        const outPdf = await PDFLib.PDFDocument.create();
+        let outBytes;
+        try {
+          for (let pn = 1; pn <= total; pn++) {
+            if (compState.aborted) throw new Error('已取消压缩');
+            const { bytes, ptW, ptH } = await renderPdfPageToJpeg(pdfjsDoc, pn, chosenDpi, chosenQ);
+            const img = await outPdf.embedJpg(bytes);
+            const page = outPdf.addPage([ptW, ptH]);
+            page.drawImage(img, { x: 0, y: 0, width: ptW, height: ptH });
+            setCompProgress(22 + (pn / total) * 70, `正在光栅化第 ${pn} / ${total} 页（${chosenDpi} DPI / Q${chosenQ}）`);
+            await nextFrameYield();
+          }
+
+          setCompProgress(95, '正在封装输出 PDF...');
+          outBytes = await outPdf.save({ useObjectStreams: true });
+        } finally {
+          await pdfjsDoc.destroy();
+        }
+        setCompProgress(100, '压缩完成');
+        return {
+          bytes: outBytes,
+          modeLabel: `强力光栅化（${chosenDpi} DPI / Q${chosenQ}）`,
+          detailExtra: `已将全部 ${total} 页渲染压平（文字不可选中）。`
+        };
+      }
+
+      async function openCompressDialogWithBytes(bytes, baseName) {
+        compState.rawBytes = bytes;
+        compState.baseName = stripExt(baseName || 'document').replace(/[\\/:*?"<>|]+/g, '_');
+        compState.resultBytes = null;
+        compState.resultName = '';
+        compState.running = false;
+        compState.aborted = false;
+
+        els.compFilenameInput.value = `${compState.baseName}_压缩版.pdf`;
+        els.compProgressWrap.hidden = true;
+        els.compResultCard.hidden = true;
+        els.btnDownloadCompressed.hidden = true;
+        els.btnStartCompress.hidden = false;
+        els.btnStartCompress.disabled = false;
+        els.btnStartCompress.textContent = '开始压缩';
+        els.btnCompCancelRun.hidden = true;
+        els.compFileInfo.innerHTML = `源文件：<strong>${escapeHtml(compState.baseName)}.pdf</strong>（${formatDecimalMB(bytes.byteLength)}）`;
+        els.compImgStats.textContent = '分析中...';
+
+        // Suggest smart default target MB if current file is smaller than 20 MB
+        const curMb = bytes.byteLength / 1_000_000;
+        if (curMb <= 20 && curMb > 4) els.compTargetMb.value = '5';
+        else if (curMb <= 4) els.compTargetMb.value = Math.max(0.5, +(curMb * 0.5).toFixed(1));
+        else els.compTargetMb.value = '20';
+
+        if (!els.compressDialog.open) els.compressDialog.showModal();
+
+        try {
+          const pdfDoc = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+          const scan = collectCompressibleImages(pdfDoc);
+          compState.info = scan;
+          els.compFileInfo.innerHTML = `共 <strong>${scan.pageCount}</strong> 页 · 当前体积 <strong>${formatDecimalMB(bytes.byteLength)}</strong>`;
+          if (scan.items.length > 0) {
+            els.compImgStats.textContent = `可压大图 ${scan.items.length} 张 (${formatDecimalMB(scan.totalCompressibleBytes)})`;
+          } else {
+            els.compImgStats.textContent = `无大 JPEG 图片（可切换光栅化）`;
+          }
+        } catch (err) {
+          els.compImgStats.textContent = '分析失败';
+        }
+      }
+
+      async function openCompressDialogFromFile(file) {
+        if (!file) return;
+        setBusy(true, '正在读取 PDF 文件...', file.name);
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          if (bytes.length < 5) throw new Error('无效的 PDF 文件');
+          setBusy(false);
+          await openCompressDialogWithBytes(bytes, file.name);
+        } catch (err) {
+          setBusy(false);
+          showToast('读取失败：' + (err?.message || '未知错误'), true);
+        }
+      }
+
+      async function openCompressDialogFromWorkspace(indices = null, customBase = null) {
+        const targetIndices = indices && indices.length ? indices : state.pages.map((_, i) => i);
+        if (!targetIndices.length) return;
+
+        // Fast path: if workspace matches single unmodified PDF with original page order, use raw bytes directly!
+        let useDirect = false;
+        let firstSrc = null;
+        if (targetIndices.length === state.pages.length && state.pages.length > 0) {
+          const f = state.pages[0];
+          if (f.kind === 'pdf') {
+            firstSrc = state.sources.get(f.sourceId);
+            if (firstSrc && firstSrc.pageCount === state.pages.length) {
+              useDirect = state.pages.every((p, i) => p.kind === 'pdf' && p.sourceId === f.sourceId && p.sourcePageIndex === i && p.rotation % 360 === 0);
+            }
+          }
+        }
+
+        if (useDirect && firstSrc) {
+          await openCompressDialogWithBytes(firstSrc.bytes, customBase || firstSrc.name);
+          return;
+        }
+
+        setBusy(true, '正在准备待压缩页面...', `共 ${targetIndices.length} 页`);
+        try {
+          const descs = targetIndices.map((i) => state.pages[i]).filter(Boolean);
+          const bytes = await buildPdfBytes(descs, (done, total) => {
+            els.busyDetail.textContent = `正在合成第 ${done} / ${total} 页`;
+          });
+          setBusy(false);
+          await openCompressDialogWithBytes(bytes, customBase || `${state.primaryName}_已编辑`);
+        } catch (err) {
+          setBusy(false);
+          showToast('准备文档失败：' + (err?.message || '未知错误'), true);
+        }
+      }
+
+      // Wire Compress Dialog UI Controls
+      els.compStrategyPills.querySelectorAll('[data-strategy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          compState.strategy = btn.dataset.strategy;
+          els.compStrategyPills.querySelectorAll('[data-strategy]').forEach((b) => b.classList.toggle('active', b === btn));
+          els.compTargetPanel.hidden = compState.strategy !== 'target';
+          els.compPresetPanel.hidden = compState.strategy !== 'preset';
+        });
+      });
+
+      document.querySelectorAll('.comp-quick-mb').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.compTargetMb.value = btn.dataset.mb;
+        });
+      });
+
+      els.compPresetPills.querySelectorAll('[data-dpi]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.compPresetPills.querySelectorAll('[data-dpi]').forEach((b) => b.classList.toggle('active', b === btn));
+          els.compDpiSlider.value = btn.dataset.dpi;
+          els.compQSlider.value = btn.dataset.q;
+          els.compDpiVal.textContent = btn.dataset.dpi + ' DPI';
+          els.compQVal.textContent = 'Q ' + btn.dataset.q;
+        });
+      });
+
+      els.compDpiSlider.addEventListener('input', () => {
+        els.compDpiVal.textContent = els.compDpiSlider.value + ' DPI';
+        els.compPresetPills.querySelectorAll('[data-dpi]').forEach((b) => b.classList.remove('active'));
+      });
+      els.compQSlider.addEventListener('input', () => {
+        els.compQVal.textContent = 'Q ' + els.compQSlider.value;
+        els.compPresetPills.querySelectorAll('[data-dpi]').forEach((b) => b.classList.remove('active'));
+      });
+
+      els.btnCompCancelRun.addEventListener('click', () => {
+        compState.aborted = true;
+        els.compProgressText.textContent = '正在停止...';
+      });
+
+      els.compressDialog.addEventListener('close', () => {
+        if (compState.running) compState.aborted = true;
+      });
+
+      els.btnStartCompress.addEventListener('click', async () => {
+        if (!compState.rawBytes || compState.running) return;
+        const activeTab = els.compressDialog.querySelector('[role="tab"][aria-selected="true"]')?.id;
+        compState.running = true;
+        compState.aborted = false;
+        compState.resultBytes = null;
+
+        els.compResultCard.hidden = true;
+        els.btnDownloadCompressed.hidden = true;
+        els.compProgressWrap.hidden = false;
+        els.btnCompCancelRun.hidden = false;
+        els.btnStartCompress.disabled = true;
+        setCompProgress(2, '正在启动压缩引擎...');
+
+        const t0 = performance.now();
+        try {
+          const out = activeTab === 'tab-comp-raster'
+            ? await runRasterCompression()
+            : await runSmartCompression();
+
+          const origLen = compState.rawBytes.byteLength;
+          const newLen = out.bytes.byteLength;
+          const ms = ((performance.now() - t0) / 1000).toFixed(1);
+          const improved = newLen < origLen;
+          const ratio = improved ? ((1 - newLen / origLen) * 100).toFixed(1) : '0.0';
+
+          compState.resultBytes = improved ? out.bytes : compState.rawBytes;
+          let fname = els.compFilenameInput.value.trim() || `${compState.baseName}_压缩版.pdf`;
+          if (!fname.toLowerCase().endsWith('.pdf')) fname += '.pdf';
+          compState.resultName = fname;
+
+          els.compResOld.textContent = formatDecimalMB(origLen);
+          els.compResNew.textContent = formatDecimalMB(compState.resultBytes.byteLength);
+          els.compResRatio.textContent = improved ? `节省 ${ratio}%` : '已是最紧凑';
+          els.compResultCard.classList.toggle('no-gain', !improved);
+          els.compResDetail.textContent = improved
+            ? `${out.modeLabel} · 耗时 ${ms}s · ${out.detailExtra}`
+            : `当前参数生成文件未比原文件更小，已保留原体积。可调低目标 MB / DPI 后重试。`;
+
+          els.compResultCard.hidden = false;
+          els.btnDownloadCompressed.hidden = false;
+          els.btnStartCompress.textContent = '重新压缩';
+          els.btnStartCompress.disabled = false;
+          showToast(improved ? `压缩完成：${formatDecimalMB(newLen)}（节省 ${ratio}%）` : '当前文件已足够紧凑');
+        } catch (err) {
+          if (compState.aborted) {
+            showToast('已取消压缩');
+          } else {
+            showToast(err?.message || '压缩失败', true);
+          }
+          els.compProgressWrap.hidden = true;
+          els.btnStartCompress.disabled = false;
+        } finally {
+          compState.running = false;
+          els.btnCompCancelRun.hidden = true;
+        }
+      });
+
+      els.btnDownloadCompressed.addEventListener('click', () => {
+        if (!compState.resultBytes) return;
+        const blob = new Blob([compState.resultBytes], { type: 'application/pdf' });
+        let fname = els.compFilenameInput.value.trim() || compState.resultName || `${compState.baseName}_压缩版.pdf`;
+        if (!fname.toLowerCase().endsWith('.pdf')) fname += '.pdf';
+        triggerDownload(blob, fname);
+        showToast(`已开始下载 ${fname}（${formatDecimalMB(blob.size)}）`);
+      });
+
+      els.btnExportSwitchCompress.addEventListener('click', () => {
+        const job = state.pendingExport;
+        els.exportDialog.close();
+        if (job && job.indices && job.indices.length) {
+          const base = stripExt(els.exportFilenameInput.value.trim() || state.primaryName);
+          openCompressDialogFromWorkspace(job.indices, base);
+        } else {
+          openCompressDialogFromWorkspace();
+        }
+      });
+
+      // ============================================================
       // 17. Wiring Toolbar, Dock, File Drop & Keyboard Shortcuts
       // ============================================================
       els.btnChoosePdf.addEventListener('click', (e) => {
@@ -3680,6 +4700,22 @@
       els.btnStartBlank.addEventListener('click', (e) => {
         e.stopPropagation();
         openInsertDialog('end', 0, 'tab-ins-blank');
+      });
+
+      els.btnHeroCompress.addEventListener('click', (e) => {
+        e.stopPropagation();
+        els.compressDirectInput.value = '';
+        els.compressDirectInput.click();
+      });
+
+      els.compressDirectInput.addEventListener('change', () => {
+        if (els.compressDirectInput.files?.length) {
+          openCompressDialogFromFile(els.compressDirectInput.files[0]);
+        }
+      });
+
+      els.btnCompressPdf.addEventListener('click', () => {
+        openCompressDialogFromWorkspace();
       });
 
       els.btnOpenNew.addEventListener('click', () => {
