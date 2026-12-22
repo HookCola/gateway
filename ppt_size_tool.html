@@ -6075,93 +6075,303 @@
                 const isWebp = sc === 'B';
                 const targetExt = isWebp ? 'webp' : 'avif';
                 const avifSp = parseInt($('avifSpeedSelect').value, 10) || 8;
+                const qMax = isWebp ? 92 : 76;
+                const qMin = isWebp ? 28 : 26;
+                const clampQ = (v) => Math.max(qMin, Math.min(qMax, Math.round(v)));
+
+                // Stratified sampling across ALL tiers so heavy T1 pages don't skew the prediction downward
+                const pickStratifiedPdfSamples = (maxPerTier) => {
+                  const picked = new Set();
+                  for (const t of [1, 2, 3]) {
+                    const cand = pages.filter((p) => (tierMap.get(p) || 2) === t);
+                    if (cand.length === 0) continue;
+                    const take = Math.min(maxPerTier, cand.length);
+                    if (take === cand.length) {
+                      cand.forEach((p) => picked.add(p));
+                    } else {
+                      for (let k = 0; k < take; k++) {
+                        const idx = take === 1 ? Math.floor(cand.length / 2) : Math.round((k * (cand.length - 1)) / (take - 1));
+                        picked.add(cand[idx]);
+                      }
+                    }
+                  }
+                  return Array.from(picked).sort((a, b) => a - b);
+                };
+
+                const estimateStratifiedBytes = (sampleResults) => {
+                  const byTier = { 1: [], 2: [], 3: [] };
+                  let allSum = 0;
+                  for (const r of sampleResults) {
+                    const t = r.tier || 2;
+                    byTier[t].push(r.bytes);
+                    allSum += r.bytes;
+                  }
+                  const allAvg = sampleResults.length > 0 ? allSum / sampleResults.length : 0;
+                  let total = 0;
+                  for (const t of [1, 2, 3]) {
+                    const n = tierCounts[t] || 0;
+                    if (n <= 0) continue;
+                    const arr = byTier[t];
+                    const avg = arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : allAvg;
+                    total += n * avg;
+                  }
+                  return total > 0 ? total : allAvg * pages.length;
+                };
+
                 let chosen = isWebp
-                  ? { t1w: Math.min(renderMaxDim, 4480), t1q: 68, t2w: Math.min(renderMaxDim, 3840), t2q: 60, t3w: Math.min(renderMaxDim, 2560), t3q: 64 }
+                  ? { t1w: Math.min(renderMaxDim, 4480), t1q: 72, t2w: Math.min(renderMaxDim, 3840), t2q: 66, t3w: Math.min(renderMaxDim, 2560), t3q: 68 }
                   : { t1w: Math.min(renderMaxDim, 5760), t1q: 54, t2w: Math.min(renderMaxDim, 5760), t2q: 48, t3w: Math.min(renderMaxDim, 3840), t3q: 56 };
 
-                if (isTarget) {
-                  const sCanvases = [];
-                  for (const pn of samplePages) {
-                    sCanvases.push({ pn, tier: tierMap.get(pn) || 2, canvas: await renderPdfPageToCanvas(currentPdfDoc, pn, renderMaxDim) });
+                const encodeSampleSet = async (sCanvases, cfg, webpMethod) => {
+                  const results = [];
+                  for (const s of sCanvases) {
+                    const mw = Math.min(renderMaxDim, s.tier === 1 ? cfg.t1w : (s.tier === 3 ? cfg.t3w : cfg.t2w));
+                    const q = s.tier === 1 ? cfg.t1q : (s.tier === 3 ? cfg.t3q : cfg.t2q);
+                    const sz = computeTierTargetSize(s.canvas.width, s.canvas.height, mw);
+                    const scCan = drawScaledCanvas(s.canvas, sz.w, sz.h, 0, 0, s.canvas.width, s.canvas.height, true);
+                    let bytes = 0;
+                    if (pool) {
+                      const imgD = scCan.getContext('2d').getImageData(0, 0, sz.w, sz.h);
+                      scCan.width = 0; scCan.height = 0;
+                      const buf = await pool.encode(
+                        imgD.data, sz.w, sz.h,
+                        isWebp ? { quality: q, method: webpMethod, use_sharp_yuv: 1 } : { quality: q, speed: 8, subsample: 3, tileColsLog2: sz.w >= 2560 ? 1 : 0 },
+                        true
+                      );
+                      bytes = buf.byteLength;
+                    } else {
+                      const bl = await new Promise((res) => scCan.toBlob(res, 'image/webp', q / 100));
+                      scCan.width = 0; scCan.height = 0;
+                      bytes = bl ? bl.size : 0;
+                    }
+                    results.push({ tier: s.tier, bytes });
                   }
-                  const ladder = isWebp
+                  return { pred: estimateStratifiedBytes(results), results };
+                };
+
+                if (isTarget) {
+                  const sPages = pages.length <= 8 ? pages.slice() : pickStratifiedPdfSamples(isWebp ? 3 : 2);
+                  const sTierCount = { 1: 0, 2: 0, 3: 0 };
+                  const sCanvases = [];
+                  for (const pn of sPages) {
+                    const t = tierMap.get(pn) || 2;
+                    sTierCount[t]++;
+                    sCanvases.push({ pn, tier: t, canvas: await renderPdfPageToCanvas(currentPdfDoc, pn, renderMaxDim) });
+                  }
+                  log(`[PDF → ${meta.label}] 分层抽样 ${sPages.length} 页（T1×${sTierCount[1]} · T2×${sTierCount[2]} · T3×${sTierCount[3]}），目标媒体预算 ≈ ${formatBytes(mediaBudget)}`, 'info');
+
+                  const rawLadder = isWebp
                     ? [
-                        { t1w: 4480, t1q: 76, t2w: 4480, t2q: 70, t3w: 3840, t3q: 70 },
-                        { t1w: 4480, t1q: 60, t2w: 3840, t2q: 52, t3w: 2560, t3q: 60 },
-                        { t1w: 4480, t1q: 50, t2w: 3840, t2q: 44, t3w: 2560, t3q: 54 },
-                        { t1w: 3840, t1q: 54, t2w: 3840, t2q: 42, t3w: 2560, t3q: 50 },
-                        { t1w: 3200, t1q: 48, t2w: 2880, t2q: 40, t3w: 2048, t3q: 46 },
-                        { t1w: 2560, t1q: 48, t2w: 2560, t2q: 38, t3w: 1920, t3q: 42 },
-                        { t1w: 1920, t1q: 44, t2w: 1920, t2q: 36, t3w: 1440, t3q: 38 },
+                        { t1w: 5760, t1q: 92, t2w: 5760, t2q: 88, t3w: 3840, t3q: 88 },
+                        { t1w: 4480, t1q: 90, t2w: 4480, t2q: 86, t3w: 3840, t3q: 86 },
+                        { t1w: 4480, t1q: 85, t2w: 4480, t2q: 80, t3w: 3840, t3q: 80 },
+                        { t1w: 4480, t1q: 80, t2w: 4480, t2q: 75, t3w: 3840, t3q: 75 },
+                        { t1w: 4480, t1q: 74, t2w: 4480, t2q: 70, t3w: 3840, t3q: 70 },
+                        { t1w: 4480, t1q: 69, t2w: 4480, t2q: 64, t3w: 3840, t3q: 66 },
+                        { t1w: 4480, t1q: 64, t2w: 4480, t2q: 59, t3w: 3200, t3q: 62 },
+                        { t1w: 4480, t1q: 59, t2w: 3840, t2q: 55, t3w: 2560, t3q: 58 },
+                        { t1w: 4480, t1q: 54, t2w: 3840, t2q: 50, t3w: 2560, t3q: 54 },
+                        { t1w: 4480, t1q: 49, t2w: 3840, t2q: 45, t3w: 2560, t3q: 50 },
+                        { t1w: 3840, t1q: 46, t2w: 3840, t2q: 42, t3w: 2560, t3q: 46 },
+                        { t1w: 3840, t1q: 42, t2w: 3200, t2q: 40, t3w: 2560, t3q: 42 },
+                        { t1w: 3200, t1q: 40, t2w: 2880, t2q: 38, t3w: 2048, t3q: 40 },
+                        { t1w: 2560, t1q: 42, t2w: 2560, t2q: 38, t3w: 1920, t3q: 40 },
+                        { t1w: 2560, t1q: 36, t2w: 2560, t2q: 34, t3w: 1920, t3q: 36 },
+                        { t1w: 1920, t1q: 40, t2w: 1920, t2q: 35, t3w: 1440, t3q: 36 },
+                        { t1w: 1920, t1q: 34, t2w: 1920, t2q: 30, t3w: 1440, t3q: 32 },
+                        { t1w: 1600, t1q: 32, t2w: 1440, t2q: 28, t3w: 1280, t3q: 30 },
                       ]
                     : [
+                        { t1w: 5760, t1q: 72, t2w: 5760, t2q: 66, t3w: 3840, t3q: 70 },
+                        { t1w: 5760, t1q: 64, t2w: 5760, t2q: 58, t3w: 3840, t3q: 64 },
                         { t1w: 5760, t1q: 58, t2w: 5760, t2q: 52, t3w: 3840, t3q: 60 },
-                        { t1w: 5760, t1q: 48, t2w: 5760, t2q: 42, t3w: 3840, t3q: 52 },
+                        { t1w: 5760, t1q: 52, t2w: 5760, t2q: 46, t3w: 3840, t3q: 54 },
+                        { t1w: 5760, t1q: 46, t2w: 5760, t2q: 40, t3w: 3840, t3q: 50 },
                         { t1w: 4800, t1q: 44, t2w: 4800, t2q: 38, t3w: 3200, t3q: 46 },
-                        { t1w: 3840, t1q: 50, t2w: 3840, t2q: 44, t3w: 2560, t3q: 48 },
+                        { t1w: 3840, t1q: 48, t2w: 3840, t2q: 42, t3w: 2560, t3q: 46 },
                         { t1w: 3840, t1q: 42, t2w: 3840, t2q: 36, t3w: 2560, t3q: 42 },
-                        { t1w: 2560, t1q: 44, t2w: 2560, t2q: 38, t3w: 1920, t3q: 40 },
-                        { t1w: 1920, t1q: 40, t2w: 1920, t2q: 34, t3w: 1440, t3q: 36 },
+                        { t1w: 3200, t1q: 40, t2w: 3200, t2q: 34, t3w: 2048, t3q: 40 },
+                        { t1w: 2560, t1q: 42, t2w: 2560, t2q: 36, t3w: 1920, t3q: 38 },
+                        { t1w: 1920, t1q: 38, t2w: 1920, t2q: 32, t3w: 1440, t3q: 34 },
                       ];
-                  let lo = 0, hi = ladder.length - 1, picked = ladder[ladder.length - 1];
+
+                  // Clamp widths to renderMaxDim and deduplicate identical effective rungs
+                  const ladder = [];
+                  const seenKey = new Set();
+                  for (const r of rawLadder) {
+                    const eff = {
+                      t1w: Math.min(renderMaxDim, r.t1w), t1q: r.t1q,
+                      t2w: Math.min(renderMaxDim, r.t2w), t2q: r.t2q,
+                      t3w: Math.min(renderMaxDim, r.t3w), t3q: r.t3q,
+                    };
+                    const key = `${eff.t1w}/${eff.t1q}|${eff.t2w}/${eff.t2q}|${eff.t3w}/${eff.t3q}`;
+                    if (!seenKey.has(key)) {
+                      seenKey.add(key);
+                      ladder.push(eff);
+                    }
+                  }
+
+                  // Fast coarse binary search (WebP uses method=4; AVIF uses speed=8)
+                  const searchCap = mediaBudget * (isWebp ? 0.99 : 0.96);
+                  let lo = 0, hi = ladder.length - 1, pickedIdx = ladder.length - 1, pickedPred = 0;
                   while (lo <= hi) {
                     const mid = (lo + hi) >> 1;
                     const r = ladder[mid];
-                    let tot = 0;
-                    for (const s of sCanvases) {
-                      const mw = Math.min(renderMaxDim, s.tier === 1 ? r.t1w : (s.tier === 3 ? r.t3w : r.t2w));
-                      const q = s.tier === 1 ? r.t1q : (s.tier === 3 ? r.t3q : r.t2q);
-                      const sz = computeTierTargetSize(s.canvas.width, s.canvas.height, mw);
-                      const scCan = drawScaledCanvas(s.canvas, sz.w, sz.h, 0, 0, s.canvas.width, s.canvas.height, true);
-                      if (pool) {
-                        const imgD = scCan.getContext('2d').getImageData(0, 0, sz.w, sz.h);
-                        scCan.width = 0; scCan.height = 0;
-                        const buf = await pool.encode(imgD.data, sz.w, sz.h, isWebp ? { quality: q, method: 4, use_sharp_yuv: 1 } : { quality: q, speed: 8, subsample: 3, tileColsLog2: sz.w >= 2560 ? 1 : 0 }, true);
-                        tot += buf.byteLength;
-                      } else {
-                        const bl = await new Promise((res) => scCan.toBlob(res, 'image/webp', q / 100));
-                        scCan.width = 0; scCan.height = 0;
-                        tot += bl ? bl.size : 0;
-                      }
-                    }
-                    const pred = tot * (pages.length / sCanvases.length);
-                    if (pred <= mediaBudget * 0.94) { picked = r; hi = mid - 1; }
+                    const { pred } = await encodeSampleSet(sCanvases, r, 4);
+                    log(`[${meta.label} 试算] T1=${r.t1w}px q${r.t1q} / T2=${r.t2w}px q${r.t2q} / T3=${r.t3w}px q${r.t3q} ➔ 加权预计 ≈ ${formatBytes(pred)}`, 'normal');
+                    if (pred <= searchCap) { pickedIdx = mid; pickedPred = pred; hi = mid - 1; }
                     else lo = mid + 1;
                   }
+                  chosen = { ...ladder[pickedIdx] };
+
+                  // WebP calibration: re-measure with final method=6 and fine-tune q to hug target budget
+                  if (isWebp && pool) {
+                    const aimBudget = mediaBudget * 0.965;
+                    let cal = (await encodeSampleSet(sCanvases, chosen, 6)).pred;
+                    log(`[${meta.label} m=6 校准] 预计媒体 ≈ ${formatBytes(cal)}（目标 ≈ ${formatBytes(aimBudget)}）`, 'info');
+                    if (cal > mediaBudget * 0.985 && pickedIdx < ladder.length - 1) {
+                      chosen = { ...ladder[pickedIdx + 1] };
+                      cal = (await encodeSampleSet(sCanvases, chosen, 6)).pred;
+                    } else if (cal > 0 && cal < aimBudget * 0.92 && (chosen.t1q < qMax || chosen.t2q < qMax || chosen.t3q < qMax)) {
+                      // Fine binary search on quality offset above chosen rung (up to +14)
+                      const baseCfg = { ...chosen };
+                      let dqLo = 0, dqHi = Math.min(14, Math.max(qMax - baseCfg.t1q, qMax - baseCfg.t2q, qMax - baseCfg.t3q));
+                      let bestCfg = baseCfg, bestPred = cal;
+                      while (dqLo <= dqHi) {
+                        const dqMid = (dqLo + dqHi) >> 1;
+                        if (dqMid === 0) { dqLo = 1; continue; }
+                        const candCfg = {
+                          t1w: baseCfg.t1w, t1q: clampQ(baseCfg.t1q + dqMid),
+                          t2w: baseCfg.t2w, t2q: clampQ(baseCfg.t2q + dqMid),
+                          t3w: baseCfg.t3w, t3q: clampQ(baseCfg.t3q + dqMid),
+                        };
+                        const p = (await encodeSampleSet(sCanvases, candCfg, 6)).pred;
+                        if (p <= aimBudget) { bestCfg = candCfg; bestPred = p; dqLo = dqMid + 1; }
+                        else dqHi = dqMid - 1;
+                      }
+                      if (bestCfg !== baseCfg) {
+                        chosen = bestCfg;
+                        log(`[${meta.label} 精调] 上调画质至 T1=q${chosen.t1q} / T2=q${chosen.t2q} / T3=q${chosen.t3q} ➔ 预计媒体 ≈ ${formatBytes(bestPred)}`, 'info');
+                      }
+                    } else {
+                      pickedPred = cal;
+                    }
+                  }
                   sCanvases.forEach((s) => { s.canvas.width = 0; s.canvas.height = 0; });
-                  chosen = {
-                    t1w: Math.min(renderMaxDim, picked.t1w), t1q: picked.t1q,
-                    t2w: Math.min(renderMaxDim, picked.t2w), t2q: picked.t2q,
-                    t3w: Math.min(renderMaxDim, picked.t3w), t3q: picked.t3q,
-                  };
+                  log(`[PDF → ${meta.label}] 选定档位：T1=${chosen.t1w}px(q${chosen.t1q}) · T2=${chosen.t2w}px(q${chosen.t2q}) · T3=${chosen.t3w}px(q${chosen.t3q})`, 'success');
                 }
 
-                for (let i = 0; i < pages.length; i++) {
-                  const pn = pages[i];
-                  setP(0.15 + (i / pages.length) * 0.72, `${meta.label}：渲染与编码第 ${pn} 页 (${i + 1}/${pages.length})...`);
-                  const tier = tierMap.get(pn) || 2;
-                  const mw = tier === 1 ? chosen.t1w : (tier === 3 ? chosen.t3w : chosen.t2w);
-                  const q = tier === 1 ? chosen.t1q : (tier === 3 ? chosen.t3q : chosen.t2q);
-                  const c = await renderPdfPageToCanvas(currentPdfDoc, pn, mw);
-                  const fit = computeFitPlacement(c.width, c.height, slideCx, slideCy);
-                  let baseBuf = null;
-                  if (pool) {
-                    const imgD = c.getContext('2d').getImageData(0, 0, c.width, c.height);
-                    const w = c.width, h = c.height;
-                    c.width = 0; c.height = 0;
-                    baseBuf = await pool.encode(imgD.data, w, h, isWebp ? { quality: q, method: 6, use_sharp_yuv: 1 } : { quality: q, speed: avifSp, subsample: 3, tileColsLog2: w >= 2560 ? 1 : 0 }, true);
-                  } else {
-                    const bl = await new Promise((res) => c.toBlob(res, 'image/webp', q / 100));
-                    c.width = 0; c.height = 0;
-                    baseBuf = await bl.arrayBuffer();
+                // Full render & encode with closed-loop correction for target mode
+                const runFullEncode = async (cfg, passLabel) => {
+                  const specs = [];
+                  let totalMediaBytes = 0;
+                  for (let i = 0; i < pages.length; i++) {
+                    const pn = pages[i];
+                    setP(0.15 + (i / pages.length) * 0.72, `${meta.label}${passLabel}：渲染与编码第 ${pn} 页 (${i + 1}/${pages.length})...`);
+                    const tier = tierMap.get(pn) || 2;
+                    const mw = tier === 1 ? cfg.t1w : (tier === 3 ? cfg.t3w : cfg.t2w);
+                    const q = tier === 1 ? cfg.t1q : (tier === 3 ? cfg.t3q : cfg.t2q);
+                    const c = await renderPdfPageToCanvas(currentPdfDoc, pn, mw);
+                    const fit = computeFitPlacement(c.width, c.height, slideCx, slideCy);
+                    let baseBuf = null;
+                    if (pool) {
+                      const imgD = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+                      const w = c.width, h = c.height;
+                      c.width = 0; c.height = 0;
+                      baseBuf = await pool.encode(
+                        imgD.data, w, h,
+                        isWebp ? { quality: q, method: 6, use_sharp_yuv: 1 } : { quality: q, speed: avifSp, subsample: 3, tileColsLog2: w >= 2560 ? 1 : 0 },
+                        true
+                      );
+                    } else {
+                      const bl = await new Promise((res) => c.toBlob(res, 'image/webp', q / 100));
+                      c.width = 0; c.height = 0;
+                      baseBuf = await bl.arrayBuffer();
+                    }
+                    totalMediaBytes += baseBuf.byteLength;
+                    specs.push({ baseExt: targetExt, baseBuf, x: fit.x, y: fit.y, cx: fit.cx, cy: fit.cy, patches: [] });
                   }
-                  slideSpecs.push({ baseExt: targetExt, baseBuf, x: fit.x, y: fit.y, cx: fit.cx, cy: fit.cy, patches: [] });
+                  const zip = buildPureImagePptxZip(specs, slideCx, slideCy);
+                  const blob = await zip.generateAsync({ type: 'blob' }, (m) => setP(0.88 + m.percent * 0.0012, `${meta.label}${passLabel}：打包 PPTX (${Math.round(m.percent)}%)...`));
+                  return { blob, totalMediaBytes };
+                };
+
+                let { blob: outBlob, totalMediaBytes } = await runFullEncode(chosen, '');
+                let noteWarn = '';
+
+                if (isTarget) {
+                  const maxPasses = isWebp ? 2 : 1;
+                  let pass = 0;
+                  while (pass < maxPasses) {
+                    const overLimit = outBlob.size > targetBytes;
+                    const atCeiling = chosen.t1w >= renderMaxDim && chosen.t2w >= renderMaxDim && chosen.t1q >= qMax && chosen.t2q >= qMax && chosen.t3q >= qMax;
+                    const underTarget = outBlob.size < targetBytes * 0.86;
+                    if (!overLimit && (!underTarget || atCeiling)) {
+                      if (underTarget && atCeiling) {
+                        noteWarn = `已达 ${renderMaxDim}px + q${qMax} 画质上限（内容简约）`;
+                        log(`ℹ️ [PDF → ${meta.label}] 实测 ${formatDualMb(outBlob.size)} 已达当前分辨率 (${renderMaxDim}px) 与画质上限 (q${qMax})，如需更高清晰度可将「渲染清晰度」切到 6K。`, 'info');
+                      }
+                      break;
+                    }
+                    const aimMedia = mediaBudget * 0.96;
+                    const ratio = aimMedia / Math.max(1, totalMediaBytes);
+                    let deltaQ = Math.round(Math.log(ratio) / (isWebp ? 0.032 : 0.04));
+                    if (overLimit) deltaQ = Math.min(-3, Math.max(-22, deltaQ));
+                    else deltaQ = Math.max(3, Math.min(20, deltaQ));
+
+                    const canRaiseRes = !overLimit && (chosen.t1w < renderMaxDim || chosen.t2w < renderMaxDim);
+                    const nextCfg = canRaiseRes && chosen.t1q >= 60
+                      ? {
+                          t1w: renderMaxDim,
+                          t2w: renderMaxDim,
+                          t3w: Math.min(renderMaxDim, Math.max(chosen.t3w, Math.round(renderMaxDim * 0.8))),
+                          t1q: chosen.t1q,
+                          t2q: chosen.t2q,
+                          t3q: chosen.t3q,
+                        }
+                      : {
+                          t1w: chosen.t1w,
+                          t2w: chosen.t2w,
+                          t3w: chosen.t3w,
+                          t1q: clampQ(chosen.t1q + deltaQ),
+                          t2q: clampQ(chosen.t2q + deltaQ),
+                          t3q: clampQ(chosen.t3q + deltaQ),
+                        };
+                    if (overLimit && nextCfg.t1q === chosen.t1q && nextCfg.t2q === chosen.t2q && nextCfg.t1w > 1600) {
+                      nextCfg.t1w = Math.max(1600, Math.round(chosen.t1w * 0.85));
+                      nextCfg.t2w = Math.max(1440, Math.round(chosen.t2w * 0.85));
+                      nextCfg.t3w = Math.max(1280, Math.round(chosen.t3w * 0.85));
+                    }
+                    if (
+                      nextCfg.t1w === chosen.t1w && nextCfg.t2w === chosen.t2w && nextCfg.t3w === chosen.t3w &&
+                      nextCfg.t1q === chosen.t1q && nextCfg.t2q === chosen.t2q && nextCfg.t3q === chosen.t3q
+                    ) {
+                      break;
+                    }
+                    pass++;
+                    const raisedResOnly = canRaiseRes && chosen.t1q >= 60;
+                    const actionTxt = overLimit ? '略超上限，微降画质' : (raisedResOnly ? `低于目标较多，先拉满分辨率至 ${renderMaxDim}px` : `低于目标较多，自动补强画质 Δq=${deltaQ > 0 ? '+' : ''}${deltaQ}`);
+                    log(`🔁 [PDF → ${meta.label}] 实测 ${formatDualMb(outBlob.size)}（${actionTxt}，第 ${pass + 1} 轮）...`, 'warn');
+                    const prevBlob = outBlob;
+                    const prevCfg = chosen;
+                    const retry = await runFullEncode(nextCfg, `·精调${pass}`);
+                    // Keep the valid smaller one if an upscaling retry accidentally crossed the strict cap
+                    if (!overLimit && retry.blob.size > targetBytes) {
+                      log(`ℹ️ [PDF → ${meta.label}] 提画质后为 ${formatDualMb(retry.blob.size)}（超目标上限），已回退保留安全版本 ${formatDualMb(prevBlob.size)}`, 'info');
+                      outBlob = prevBlob;
+                      chosen = prevCfg;
+                      break;
+                    }
+                    outBlob = retry.blob;
+                    totalMediaBytes = retry.totalMediaBytes;
+                    chosen = nextCfg;
+                  }
                 }
-                const outZip = buildPureImagePptxZip(slideSpecs, slideCx, slideCy);
-                const outBlob = await outZip.generateAsync({ type: 'blob' }, (m) => setP(0.88 + m.percent * 0.0012, `${meta.label}：打包 PPTX (${Math.round(m.percent)}%)...`));
+
                 const outName = makeOutputName(baseName + '_PDF转纯图', sc, isTarget, targetMb, outBlob.size);
                 const spec = `${pages.length}页 · ${isWebp ? 'WebP SharpYUV' : `AVIF 4:4:4 sp=${avifSp}`} · T1=${chosen.t1w}px q${chosen.t1q} / T2=${chosen.t2w}px q${chosen.t2q} / T3=${chosen.t3w}px q${chosen.t3q}`;
-                publishSchemeResult(sc, outBlob, outName, spec, isTarget && outBlob.size > targetMb * 1e6 ? `略超 ${targetMb} MB` : '');
+                const finalWarn = isTarget && outBlob.size > targetMb * 1e6 ? `略超 ${targetMb} MB` : noteWarn;
+                publishSchemeResult(sc, outBlob, outName, spec, finalWarn);
                 log(`✅ [PDF → ${meta.label}] 完成：${formatDualMb(outBlob.size)} | ${spec}`, 'success');
               } else {
                 // Classic MozJPEG 4:4:4 direct render
